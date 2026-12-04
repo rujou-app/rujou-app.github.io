@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>إحصائيات رجوع</title>
+<style>
+:root{--navy:#1b2a4a;--navy2:#243759;--cream:#faf6ee;--terra:#b95c33;--gold:#c9a24a;--line:#e2d8c4;--mut:#7a6a52;--ok:#3f8f5e;--bad:#b4453a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--navy);font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;padding:18px 14px 40px;
+     background-image:radial-gradient(circle at 100% 0%,rgba(185,92,51,.06),transparent 45%)}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;font-size:12.5px;color:var(--mut);line-height:1.7;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center}
+.card .k{font-size:12px;color:var(--mut);line-height:1.5}
+.card .v{font-size:30px;font-weight:800;margin:6px 0 2px;letter-spacing:-.5px}
+.card .d{font-size:11.5px;color:var(--mut)}
+.up{color:var(--ok)}.down{color:var(--bad)}.flat{color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 14px;margin-bottom:12px}
+.panel h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 small{font-weight:400;color:var(--mut);font-size:11px}
+.chart{position:relative;height:150px;display:flex;align-items:flex-end;gap:8px;padding-top:10px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .b{width:100%;max-width:34px;background:linear-gradient(180deg,#2f4a7a,var(--navy));border-radius:7px 7px 0 0;min-height:3px;transition:height .3s}
+.bar .n{font-size:11px;font-weight:700;margin-bottom:4px;color:var(--navy)}
+.xaxis{display:flex;gap:8px;margin-top:6px}
+.xaxis span{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}
+.line{position:absolute;inset:10px 0 0 0;pointer-events:none}
+.empty{text-align:center;color:var(--mut);font-size:13px;line-height:1.9;padding:14px 8px}
+.empty b{display:block;color:var(--navy);font-size:15px;margin-bottom:4px}
+ul.act{list-style:none;margin:0;padding:0}
+ul.act li{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:9px 0;border-top:1px solid var(--line)}
+ul.act li:first-child{border-top:0}
+ul.act .t{color:var(--mut);font-size:11.5px}
+button{margin:6px auto 0;display:block;background:var(--navy);color:var(--cream);border:0;border-radius:11px;padding:11px 26px;font-size:14px;font-family:inherit}
+.note{font-size:11.5px;color:var(--mut);line-height:1.9;text-align:center;margin-top:10px}
+.lock{max-width:320px;margin:60px auto;text-align:center}
+.lock input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);font-size:16px;font-family:inherit;text-align:center;margin-bottom:10px}
+</style></head><body>
+<div id="lock" class="lock">
+  <div style="font-size:34px">🔒</div>
+  <h1>إحصائيات رجوع</h1>
+  <input id="pw" type="password" placeholder="الرمز" autocomplete="off">
+  <button onclick="unlock()">دخول</button>
+</div>
+
+<div id="main" style="display:none"><div class="wrap">
+  <h1>📊 إحصائيات رجوع</h1>
+  <div class="sub" id="stamp">بيتحمّل…</div>
+
+  <div class="grid">
+    <div class="card"><div class="k">تحميلات التطبيق (APK)</div><div class="v" id="dl">…</div><div class="d" id="dlsub">من GitHub</div></div>
+    <div class="card"><div class="k">أجهزة فتحت التطبيق</div><div class="v" id="dev">…</div><div class="d">جهاز مختلف</div></div>
+    <div class="card"><div class="k">فتحات النهارده</div><div class="v" id="op">…</div><div class="d" id="opd">مقارنة بإمبارح</div></div>
+    <div class="card"><div class="k">فتحات آخر ٧ أيام</div><div class="v" id="w7">…</div><div class="d">مجموع الأيام</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>الفتحات آخر ٧ أيام <small>كل جهاز بيتحسب مرة في اليوم</small></h2>
+    <div class="chart" id="chart"><svg class="line" id="line" preserveAspectRatio="none"></svg></div>
+    <div class="xaxis" id="xaxis"></div>
+  </div>
+
+  <div class="panel">
+    <h2>آخر النشاط <small>الأسماء اللي كتبها المستخدمين</small></h2>
+    <div id="act"></div>
+  </div>
+
+  <button onclick="load()">تحديث</button>
+  <div class="note" id="note"></div>
+</div></div>
+
+<script>
+var N="rj-1f81be721bac", A="https://abacus.jasoncameron.dev/get/"+N+"/";
+var H="21ac7db249c5fda47f8ef178e9d3b6b2129a4fff622e57f712b697d37699e608";
+function $(i){return document.getElementById(i)}
+function g(k){return fetch(A+k,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return (j&&typeof j.value==="number")?j.value:0}).catch(function(){return null})}
+function dstr(o){var d=new Date(Date.now()-o*864e5);return d.toISOString().slice(0,10)}
+function ar(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+
+function load(){
+  var today=dstr(0), yest=dstr(1);
+  var days=[]; for(var i=6;i>=0;i--) days.push(dstr(i));
+
+  fetch("https://api.github.com/repos/rujou-app/rujou-app.github.io/releases",{cache:"no-store"})
+   .then(function(r){return r.json()}).then(function(rs){
+      var t=0,sub=[];
+      (rs||[]).forEach(function(r){(r.assets||[]).forEach(function(a){if(/\.apk$/i.test(a.name)){t+=a.download_count;sub.push(r.tag_name+" · "+a.download_count)}})});
+      $("dl").textContent=ar(t); $("dlsub").textContent=sub.join(" | ")||"من GitHub";
+   }).catch(function(){ $("dl").textContent="؟" });
+
+  Promise.all([g("devices"), g("opens"), g("opens-"+today), g("opens-"+yest)].concat(days.map(function(d){return g("opens-"+d)})))
+  .then(function(v){
+    var dev=v[0], opens=v[1], tdy=v[2], yst=v[3], series=v.slice(4);
+    $("dev").textContent = dev===null?"؟":ar(dev);
+    $("op").textContent = tdy===null?"؟":ar(tdy);
+    var sum=series.reduce(function(a,b){return a+(b||0)},0);
+    $("w7").textContent = ar(sum);
+
+    if(tdy===null||yst===null){ $("opd").textContent="مفيش بيانات للمقارنة"; }
+    else {
+      var diff=tdy-yst;
+      $("opd").innerHTML = diff>0 ? '<span class="up">▲ '+ar(diff)+' عن إمبارح</span>'
+        : diff<0 ? '<span class="down">▼ '+ar(-diff)+' عن إمبارح</span>'
+        : '<span class="flat">زي إمبارح</span>';
+    }
+
+    // bars
+    var max=Math.max.apply(null,series.concat([1]));
+    var ch=$("chart"), xa=$("xaxis"), svg=$("line");
+    ch.querySelectorAll(".bar").forEach(function(e){e.remove()});
+    xa.innerHTML=""; svg.innerHTML="";
+    var pts=[];
+    series.forEach(function(val,i){
+      var d=document.createElement("div"); d.className="bar";
+      var h=Math.round(((val||0)/max)*112)+3;
+      d.innerHTML='<span class="n">'+ar(val||0)+'</span><span class="b" style="height:'+h+'px"></span>';
+      ch.appendChild(d);
+      var s=document.createElement("span"); s.textContent=days[i].slice(5); xa.appendChild(s);
+      pts.push([ (i+0.5)*(100/series.length), 100-(((val||0)/max)*100) ]);
+    });
+    var poly=pts.map(function(p){return p[0].toFixed(2)+","+(p[1]*0.78+8).toFixed(2)}).join(" ");
+    svg.setAttribute("viewBox","0 0 100 100"); svg.setAttribute("preserveAspectRatio","none");
+    svg.innerHTML='<polyline points="'+poly+'" fill="none" stroke="#b95c33" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>';
+
+    var now=new Date();
+    $("stamp").textContent="آخر تحديث: "+now.toLocaleDateString("ar-EG")+" · "+now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  });
+
+  // أسماء المستخدمين: بتتجمع من وقت تفعيل السجل فقط
+  fetch("https://abacus.jasoncameron.dev/get/"+N+"/names",{cache:"no-store"})
+    .then(function(r){return r.json()}).then(function(j){
+      var n=(j&&typeof j.value==="number")?j.value:0;
+      $("act").innerHTML = n>0
+        ? '<div class="empty"><b>الأسماء بتظهر هنا</b>العداد شغال، بس قائمة الأسماء نفسها محتاجة مخزن بيانات.</div>'
+        : '<div class="empty"><b>مفيش أسماء متسجلة لحد الآن</b>التطبيق مابيسجّلش أسماء المستخدمين على السيرفر. الأسماء اللي بتكتب جوه التطبيق بتتحفظ على جهاز صاحبها بس، عشان كده مش بتظهر هنا.</div>';
+    }).catch(function(){});
+
+  $("note").innerHTML = "الأرقام دي حقيقية كلها: التحميلات من صفحة الإصدار على GitHub، والفتحات والأجهزة من عدّاد بيبدأ من ٤ ديسمبر ٢٠٢٦ الساعة ٥:٠٥ م. مفيش بيانات قبل الوقت ده، ومفيش أرقام مزوّقة.";
+}
+
+function unlock(){
+  var v=$("pw").value.trim();
+  crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(b){
+    var x=Array.from(new Uint8Array(b)).map(function(c){return("0"+c.toString(16)).slice(-2)}).join("");
+    if(x===H){ $("lock").style.display="none"; $("main").style.display="block"; load(); }
+    else { $("pw").value=""; $("pw").placeholder="الرمز غلط"; }
+  });
+}
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
+</script></body></html>
