@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>إحصائيات رجوع</title>
+<style>
+body{margin:0;background:#f6efe0;color:#0f2342;font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:20px}
+h1{text-align:center;margin:10px 0 20px}
+.c{max-width:480px;margin:0 auto 14px;background:#0f2342;color:#f6efe0;border-radius:16px;padding:18px;text-align:center}
+.c b{display:block;font-size:44px;margin:6px 0}
+.s{max-width:480px;margin:0 auto;font-size:13px;opacity:.75;text-align:center;line-height:1.8}
+table{width:100%;color:#f6efe0;border-collapse:collapse;margin-top:8px;font-size:14px}
+td{padding:5px;border-top:1px solid #ffffff33}
+button{margin:14px auto;display:block;background:#0f2342;color:#f6efe0;border:0;border-radius:10px;padding:10px 22px;font-size:15px}
+</style></head><body>
+<div id="lock" style="max-width:320px;margin:60px auto;text-align:center"><h1>🔒</h1><input id="pw" type="password" placeholder="الرمز" style="width:100%;padding:12px;border-radius:10px;border:1px solid #0f2342;box-sizing:border-box;font-size:16px"><button onclick="unlock()">دخول</button></div><div id="main" style="display:none"><h1>📊 إحصائيات رجوع</h1>
+<div class="c">تحميلات التطبيق (APK)<b id="dl">...</b><span id="dlsub"></span></div>
+<div class="c">عدد الأجهزة اللي فتحت الموقع/التطبيق<b id="dev">...</b><span>جهاز مختلف (من وقت تفعيل العداد)</span></div>
+<div class="c">مرات الفتح (مرة في اليوم لكل جهاز)<b id="op">...</b><span>آخر ٧ أيام:</span><table id="days"></table></div>
+<button onclick="load()">تحديث</button>
+<div class="s" style="display:block">العدادات بتبدأ من وقت إضافتها، والتحميلات بتتحسب من صفحة الإصدار على GitHub. الأرقام تقريبية.</div>
+<script>
+var N="rj-1f81be721bac",A="https://abacus.jasoncameron.dev/get/"+N+"/";
+function g(k){return fetch(A+k,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return j.value||0}).catch(function(){return 0})}
+function $(i){return document.getElementById(i)}
+function load(){
+fetch("https://api.github.com/repos/rujou-app/rujou-app.github.io/releases",{cache:"no-store"}).then(function(r){return r.json()}).then(function(rs){var t=0,sub=[];rs.forEach(function(r){(r.assets||[]).forEach(function(a){if(/\.apk$/i.test(a.name)){t+=a.download_count;sub.push(r.tag_name+": "+a.download_count)}})});$("dl").textContent=t;$("dlsub").textContent=sub.join(" | ")}).catch(function(){$("dl").textContent="؟"});
+g("devices").then(function(v){$("dev").textContent=v});
+g("opens").then(function(v){$("op").textContent=v});
+var rows="",ps=[];for(var i=0;i<7;i++){(function(i){var d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);ps.push(g("opens-"+d).then(function(v){return "<tr><td>"+d+"</td><td>"+v+"</td></tr>"}))})(i)}
+Promise.all(ps).then(function(r){$("days").innerHTML=r.join("")});
+}
+var H="21ac7db249c5fda47f8ef178e9d3b6b2129a4fff622e57f712b697d37699e608";
+function unlock(){var v=$("pw").value.trim();crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(c){return("0"+c.toString(16)).slice(-2)}).join("");if(x===H){$("lock").style.display="none";$("main").style.display="block";load()}else{$("pw").value="";$("pw").placeholder="الرمز غلط"}})}
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
+</script></div></body></html>
