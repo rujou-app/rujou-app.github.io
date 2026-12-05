@@ -16,7 +16,7 @@ self.addEventListener('install', function (e) {
       }));
     }).then(function () {
       return caches.open(AUDIO).then(function (a) {
-        return Promise.all(['./audio/adhan/a1.mp3', './audio/adhan/a2.mp3', './audio/adhan/a3.mp3'].map(function (u) {
+        return Promise.all(['./a1.mp3', './a2.mp3', './a3.mp3'].map(function (u) {
           return a.match(u).then(function (m) { return m || a.add(new Request(u, { cache: 'reload' })).catch(function () {}); });
         }));
       });
@@ -116,11 +116,15 @@ self.addEventListener('fetch', function (e) {
   }
 
   // صوت الأذان: من الكاش الأول (يشتغل من غير نت)
-  if (u.origin === location.origin && u.pathname.indexOf('/audio/adhan/') === 0) {
+  if (u.origin === location.origin && (u.pathname.indexOf('/audio/adhan/') === 0 || /^\/a[123]\.mp3$/.test(u.pathname))) {
+    // أي مسار قديم لملفات الأذان بيتحوّل لملف في الجذر
+    var am = u.pathname.match(/\/a([123])\.mp3$/);
+    var target = am ? new URL('/a' + am[1] + '.mp3', u.origin).href : u.href;
+    var areq = new Request(target, { mode: 'same-origin' });
     e.respondWith(caches.open(AUDIO).then(function (c) {
-      return c.match(r).then(function (m) {
+      return c.match(areq).then(function (m) {
         if (m) return m;
-        return fetch(r).then(function (res) { if (res && res.ok) save(AUDIO, r, res); return res; });
+        return fetch(areq).then(function (res) { if (res && res.ok) save(AUDIO, areq, res); return res; });
       });
     }));
     return;
