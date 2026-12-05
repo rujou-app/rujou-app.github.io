@@ -16,7 +16,7 @@ self.addEventListener('install', function (e) {
       }));
     }).then(function () {
       return caches.open(AUDIO).then(function (a) {
-        return Promise.all(['./a1.mp3', './a2.mp3', './a3.mp3'].map(function (u) {
+        return Promise.all(['./1-a1.mp3', './2-a2.mp3', './3-a3.mp3'].map(function (u) {
           return a.match(u).then(function (m) { return m || a.add(new Request(u, { cache: 'reload' })).catch(function () {}); });
         }));
       });
