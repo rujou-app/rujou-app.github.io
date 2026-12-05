@@ -119,7 +119,7 @@ self.addEventListener('fetch', function (e) {
   if (u.origin === location.origin && (u.pathname.indexOf('/audio/adhan/') === 0 || /^\/a[123]\.mp3$/.test(u.pathname))) {
     // أي مسار قديم لملفات الأذان بيتحوّل لملف في الجذر
     var am = u.pathname.match(/\/a([123])\.mp3$/);
-    var target = am ? new URL('/a' + am[1] + '.mp3', u.origin).href : u.href;
+    var target = am ? new URL('/' + am[1] + '-a' + am[1] + '.mp3', u.origin).href : u.href;
     var areq = new Request(target, { mode: 'same-origin' });
     e.respondWith(caches.open(AUDIO).then(function (c) {
       return c.match(areq).then(function (m) {
