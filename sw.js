@@ -1,5 +1,5 @@
 /* رجوع — عامل الخدمة: يخلي التطبيق يفتح من غير إنترنت بعد أول فتح */
-var V = 'roujou-v18';
+var V = 'roujou-v19';
 var AUDIO = 'rujou-audio';
 var QDATA = './quran-uthmani.json';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json'];
