@@ -1,0 +1,73 @@
+{
+  "id": "./",
+  "name": "سند — تطبيق واحد لكل ذوي الهمم",
+  "short_name": "سند",
+  "description": "خمس أوضاع في تطبيق واحد: مكفوف، أصم، مش بيتكلم، حركي، وتوحد. مجاني، بدون حساب، وبيشتغل من غير نت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0e1b2c",
+  "theme_color": "#0e1b2c",
+  "categories": [
+    "health",
+    "education",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أصم",
+      "short_name": "أصم",
+      "url": "./#deaf",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "مش بيتكلم",
+      "short_name": "مش بيتكلم",
+      "url": "./#speak",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "مكفوف",
+      "short_name": "مكفوف",
+      "url": "./#blind",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
