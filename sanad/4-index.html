@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سند">
+
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sanad.theme")||"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+<meta name="description" content="سند — تطبيق واحد فيه خمس أوضاع لذوي الهمم: مكفوف، أصم، مش بيتكلم، حركي، وتوحد.">
+<title>سند — تطبيق واحد لكل ذوي الهمم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e1b2c'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' fill='%23f0b429' font-family='sans-serif'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f2e9;
+    --card:#ffffff;
+    --card2:#efe9dc;
+    --line:#dcd4c4;
+    --text:#152538;
+    --muted:#5c6b7d;
+    --accent:#a86500;
+    --on-accent:#ffffff;
+    --ok:#2f7d5c;
+    --bad:#b23b3b;
+    --deafbg:#ffffff;
+    --deaftext:#0a0f16;
+    --deafcard:#f3f5f7;
+    --deafmuted:#5a6b7a;
+    --deafline:#e1e6ea;
+    --shadow:0 1px 2px rgba(18,30,45,.07);
+    --fs:1;
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1b2c;
+    --card:#16263c;
+    --card2:#1f3350;
+    --line:#2a3f5c;
+    --text:#f2ede1;
+    --muted:#a9b7c9;
+    --accent:#f0b429;
+    --on-accent:#1a1205;
+    --ok:#4caf82;
+    --bad:#e0616a;
+    --deafbg:#070d14;
+    --deaftext:#ffffff;
+    --deafcard:#0b131c;
+    --deafmuted:#8fa6bd;
+    --deafline:#1d2b39;
+    --shadow:none;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+    font-size:calc(17px * var(--fs));
+    line-height:1.6;
+    min-height:100vh;
+    min-height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);
+    -webkit-text-size-adjust:100%;
+    transition:background .18s ease,color .18s ease;
+  }
+  .topline{display:flex;justify-content:flex-end;margin-bottom:-6px}
+  .bi{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px;margin-inline-end:8px}
+  #b-video{width:100%;max-height:52vh;border-radius:16px;background:#000;object-fit:cover;display:block}
+  #b-cam-out{white-space:pre-wrap;line-height:1.9;max-height:38vh;overflow:auto}
+  .screen{display:none;padding:14px 14px 40px;max-width:760px;margin:0 auto}
+  .screen.on{display:block}
+
+  /* ---------- home ---------- */
+  .brand{padding:26px 6px 12px;text-align:center}
+  .brand h1{margin:0;font-size:calc(2.7rem * var(--fs));letter-spacing:.02em;line-height:1.1;font-weight:800}
+  .brand .mark{color:var(--accent)}
+  .brand p{margin:10px 0 0;color:var(--muted);font-size:calc(1rem * var(--fs))}
+  .q{text-align:center;margin:22px 0 12px;font-size:calc(1.12rem * var(--fs));color:var(--muted);font-weight:600}
+  .modes{display:grid;gap:11px}
+  .mode{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:right;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;color:var(--text);font-family:inherit;font-size:inherit;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .08s ease,background .15s ease
+  }
+  .mode:active{background:var(--card2);transform:scale(.995)}
+  .mode .ico{flex:0 0 auto;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+  .mode .ico svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mode b{display:block;font-size:calc(1.2rem * var(--fs));font-weight:700}
+  .mode span span{display:block;color:var(--muted);font-size:calc(.9rem * var(--fs));margin-top:2px}
+  .credit{margin:28px 0 6px;text-align:center;color:var(--muted);font-size:calc(.8rem * var(--fs));opacity:.85}
+
+  /* ---------- shared bars ---------- */
+  .bar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+    background:var(--bg);padding:10px 2px;border-bottom:1px solid var(--line);
+    margin:-14px -14px 14px;padding-inline:12px;
+  }
+  .bar h2{margin:0;font-size:calc(1.1rem * var(--fs));flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  .iconbtn{
+    background:var(--card);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;min-width:46px;min-height:46px;padding:0 12px;font-family:inherit;
+    font-size:calc(.95rem * var(--fs));cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow)
+  }
+  .iconbtn:active{background:var(--card2)}
+  .iconbtn.small{min-width:40px;min-height:40px;font-size:calc(.85rem * var(--fs))}
+  .iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  .btn{
+    display:block;width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);
+    border-radius:14px;padding:16px;font-family:inherit;font-size:calc(1.04rem * var(--fs));
+    cursor:pointer;text-align:center;box-shadow:var(--shadow)
+  }
+  .btn:active{background:var(--card2)}
+  .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+  .btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+  .btn.big{font-size:calc(1.28rem * var(--fs));padding:22px}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row>*{flex:1}
+  .hint{color:var(--muted);font-size:calc(.86rem * var(--fs));margin:10px 2px;line-height:1.55}
+  .note{background:var(--card2);border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:12px;padding:10px 12px;color:var(--text);font-size:calc(.88rem * var(--fs));margin:12px 0}
+  .note.warn{border-right-color:var(--bad)}
+  .hide{display:none !important}
+
+  /* ---------- deaf ---------- */
+  #s-deaf{background:var(--deafbg);color:var(--deaftext);min-height:100vh;min-height:100dvh;padding-bottom:24px}
+  #s-deaf .bar{background:var(--deafbg);border-bottom-color:var(--deafline)}
+  #s-deaf .iconbtn{background:var(--deafcard);border-color:var(--deafline);color:var(--deaftext);box-shadow:none}
+  #s-deaf .hint{color:var(--deafmuted)}
+  .live{
+    background:var(--deafcard);border:1px solid var(--deafline);border-radius:16px;
+    min-height:42vh;max-height:54vh;overflow:auto;padding:16px;
+    font-size:calc(1.85rem * var(--fs));line-height:1.45;color:var(--deaftext);
+    font-weight:600;letter-spacing:.01em;
+  }
+  .live .interim{color:var(--deafmuted);font-weight:400}
+  .live .empty{color:var(--deafmuted);font-size:calc(1.1rem * var(--fs));font-weight:400;line-height:1.6}
+  .micstate{display:flex;align-items:center;gap:10px;margin:10px 2px;color:var(--deafmuted);font-size:calc(.9rem * var(--fs))}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--deafline);flex:0 0 auto}
+  .dot.on{background:var(--bad);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,60,66,.5)}70%{box-shadow:0 0 0 12px rgba(176,60,66,0)}100%{box-shadow:0 0 0 0 rgba(176,60,66,0)}}
+  .replies{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .replies .btn{padding:13px 8px;font-size:calc(.95rem * var(--fs));border-radius:12px;background:var(--deafcard);border-color:var(--deafline);color:var(--deaftext);box-shadow:none}
+  .saybig{
+    position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;
+    align-items:center;justify-content:center;text-align:center;padding:28px;
+    font-size:calc(2.9rem * var(--fs));font-weight:800;line-height:1.3;cursor:pointer
+  }
+  .saybig.on{display:flex}
+  .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70;transition:opacity .08s}
+  .flash.on{opacity:.85;transition:none}
+  .typebox{width:100%;background:var(--deafcard);border:1px solid var(--deafline);border-radius:14px;color:var(--deaftext);padding:14px;font-family:inherit;font-size:calc(1.25rem * var(--fs));min-height:64px;resize:vertical}
+  #s-speak .typebox{background:var(--card);border-color:var(--line);color:var(--text)}
+  .switchrow{display:flex;align-items:center;gap:10px;background:var(--deafcard);border:1px solid var(--deafline);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:calc(.92rem * var(--fs));color:var(--deaftext)}
+  .switchrow input{width:22px;height:22px;accent-color:var(--bad)}
+
+  /* ---------- boards ---------- */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none;height:0}
+  .tab{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:calc(.92rem * var(--fs));cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;
+    color:var(--text);font-family:inherit;font-size:calc(1.02rem * var(--fs));cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;justify-content:center;
+    box-shadow:var(--shadow)
+  }
+  .card:active,.card.sel{background:var(--card2);border-color:var(--accent)}
+  .card .em{font-size:calc(3.9rem * var(--fs));line-height:1}
+  .em svg{width:1em;height:1em;display:block;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #sp-grid .card{min-height:168px;padding:18px 8px;gap:10px;font-size:calc(1.06rem * var(--fs))}
+  .strip{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:64px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:calc(.98rem * var(--fs))}
+  .strip .placeholder{color:var(--muted);font-size:calc(.9rem * var(--fs))}
+  .bigbtn{
+    width:100%;min-height:36vh;background:var(--card);border:2px solid var(--line);border-radius:22px;
+    color:var(--text);font-family:inherit;font-size:calc(1.7rem * var(--fs));font-weight:700;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+    box-shadow:var(--shadow)
+  }
+  .bigbtn .em{font-size:calc(3.4rem * var(--fs))}
+  .bigbtn.scanning{border-color:var(--accent);background:var(--card2)}
+  .bigbtn:active{border-color:var(--accent)}
+  .scanlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .scanlist .card{min-height:74px;font-size:calc(.82rem * var(--fs))}
+  .scanlist .card .em{font-size:calc(1.9rem * var(--fs))}
+
+  /* ---------- autism ---------- */
+  .stepcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 18px;text-align:center;margin-top:6px;box-shadow:var(--shadow)}
+  .stepcard .em{font-size:calc(4.4rem * var(--fs));line-height:1.1;display:flex;justify-content:center}
+  .stepcard .txt{font-size:calc(1.5rem * var(--fs));font-weight:700;margin:12px 0 4px;line-height:1.4}
+  .stepcard .num{color:var(--muted);font-size:calc(.92rem * var(--fs))}
+  .dots{display:flex;gap:7px;justify-content:center;margin:16px 0 4px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+  .dots i.on{background:var(--accent)}
+  .okbtn{background:var(--accent);color:var(--on-accent);border:none;border-radius:16px;padding:20px;width:100%;font-family:inherit;font-size:calc(1.22rem * var(--fs));font-weight:700;margin-top:14px;cursor:pointer}
+  .ghostbtn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;width:100%;font-family:inherit;font-size:calc(.98rem * var(--fs));margin-top:10px;cursor:pointer}
+  .feelgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  .feel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;font-family:inherit;font-size:calc(.92rem * var(--fs));color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:var(--shadow)}
+  .feel .em{font-size:calc(2.1rem * var(--fs))}
+  .feel:active{background:var(--card2)}
+
+  /* ---------- blind ---------- */
+  .blindlist{display:grid;gap:10px}
+  .blindlist .btn{font-size:calc(1.2rem * var(--fs));padding:20px;text-align:right;display:flex;align-items:center;gap:12px}
+  .blindlist .btn .em{font-size:calc(1.4rem * var(--fs))}
+  textarea.ta{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px;font-family:inherit;font-size:calc(1.18rem * var(--fs));min-height:120px;resize:vertical}
+
+  /* ---------- settings ---------- */
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .setrow .lbl{font-size:calc(.98rem * var(--fs));font-weight:600}
+  .setrow .sub{display:block;color:var(--muted);font-size:calc(.78rem * var(--fs));font-weight:400;margin-top:3px;line-height:1.45}
+  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
+  .seg button{background:none;border:0;color:var(--muted);font-family:inherit;font-size:calc(.86rem * var(--fs));padding:9px 14px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+  .sw{position:relative;width:54px;height:31px;flex:0 0 auto;display:block}
+  .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2;width:100%;height:100%}
+  .sw i{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:999px;transition:.15s}
+  .sw i:after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:var(--muted);transition:.15s}
+  .sw input:checked + i{background:var(--accent);border-color:var(--accent)}
+  .sw input:checked + i:after{right:calc(100% - 26px);background:#fff}
+  .remlist{display:grid;gap:8px;margin:4px 0 10px}
+  .rem{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:calc(.92rem * var(--fs));box-shadow:var(--shadow)}
+  .rem .t{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .rem .x{margin-inline-start:auto;background:none;border:0;color:var(--bad);font-size:calc(1.05rem * var(--fs));cursor:pointer;padding:4px 8px}
+  .remform{display:flex;gap:8px;margin-bottom:10px}
+  .remform input[type=time]{flex:0 0 120px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-family:inherit;font-size:calc(1rem * var(--fs))}
+  .remform input[type=text]{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-family:inherit;font-size:calc(.95rem * var(--fs));min-width:0}
+  .remform button{flex:0 0 auto;background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:0 16px;font-family:inherit;font-size:calc(.95rem * var(--fs));font-weight:700;cursor:pointer}
+
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);padding:12px 18px;border-radius:12px;font-size:calc(.92rem * var(--fs));z-index:80;border:1px solid var(--line);box-shadow:0 6px 24px rgba(10,20,35,.18);max-width:90vw;text-align:center;display:none}
+  .toast.on{display:block}
+
+  /* ---- splash ---- */
+  #splash{position:fixed;inset:0;z-index:9999;background:#0b1b2b;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;transition:opacity .45s ease}
+  #splash.out{opacity:0;pointer-events:none}
+  .sp-top{align-self:end;margin-bottom:22px;text-align:center}
+  .seedwrap{position:relative;width:62px;height:62px;margin:0 auto}
+  .seedhalf{position:absolute;inset:0;background-image:url("noya-logo.png");background-repeat:no-repeat;background-position:center;background-size:contain}
+  .seedhalf.hl{clip-path:inset(0 50% 0 0);animation:seedL .8s cubic-bezier(.22,.85,.3,1) both}
+  .seedhalf.hr{clip-path:inset(0 0 0 50%);animation:seedR .8s cubic-bezier(.22,.85,.3,1) both}
+  @keyframes seedL{from{transform:translateX(-30px);opacity:0}60%{opacity:1}to{transform:translateX(0);opacity:1}}
+  @keyframes seedR{from{transform:translateX(30px);opacity:0}60%{opacity:1}to{transform:translateX(0);opacity:1}}
+  .glow{position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,rgba(240,180,41,.5),rgba(240,180,41,0) 62%);opacity:0;animation:pulse .7s ease-out .74s 2}
+  @keyframes pulse{0%{opacity:0;transform:scale(.7)}45%{opacity:.9;transform:scale(1.05)}100%{opacity:0;transform:scale(1.18)}}
+  .noya-small{font-size:20px;font-weight:800;letter-spacing:.16em;color:#f0b429}
+  .sanad-mark{font-size:76px;font-weight:800;color:#f2ede1;letter-spacing:.02em;opacity:0;animation:rise .6s ease 1s both}
+  .sanad-mark .mark{color:#f0b429}
+  .sp-bottom{align-self:start;margin-top:18px;color:#9fb0c6;font-size:14px;letter-spacing:.1em;opacity:0;animation:rise .5s ease 1.4s both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion: reduce){
+    .seedhalf,.glow,.sanad-mark,.sp-bottom{animation:none!important;opacity:1!important;transform:none!important}
+    .glow{display:none}
+  }
+  .noya-mark{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto 4px}
+  .noya-mark.small{width:92px;height:92px;margin:0 auto 6px}
+  /* ---- about ---- */
+  .aboutmark{text-align:center;margin:22px 0 14px}
+  .aboutline{text-align:center;font-size:calc(1.02rem * var(--fs));margin:6px 0 0}
+  .aboutbox{margin-top:18px;padding:14px 16px;border-radius:16px;background:rgba(127,142,163,.1);line-height:1.9;font-size:calc(.9rem * var(--fs))}
+  .aboutbox p{margin:0 0 8px}
+  .aboutbox p:last-child{margin:0;color:#7f8ea3}
+</style>
+</head>
+<body>
+<div id="splash" role="presentation">
+  <div class="sp-top">
+    <div class="seedwrap" id="seedwrap">
+      <div class="seedhalf hl"></div>
+      <div class="seedhalf hr"></div>
+      <div class="glow" id="seedglow"></div>
+    </div>
+    <div class="noya-small" id="noya-fallback" style="display:none">نويا</div>
+  </div>
+  <div class="sp-center">
+    <div class="sanad-mark">س<span class="mark">ند</span></div>
+  </div>
+  <div class="sp-bottom" id="sp-sub">من نويا</div>
+</div>
+</div>
+  </div>
+</div>
+
+
+<!-- ============ HOME ============ -->
+<section class="screen on" id="s-home" data-speak="الصفحة الرئيسية. اختار الوضع اللي يناسبك: مكفوف، أصم، مش بيتكلم، حركي، توحد">
+  <div class="topline"><button class="iconbtn small" id="home-share" aria-label="شارك التطبيق"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg></button><button class="iconbtn small" id="home-gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="brand">
+    <h1>س<span class="mark">ند</span></h1>
+    <p>تطبيق واحد، خمس أوضاع، كل واحد شغال لوحده.</p>
+    <p style="margin-top:6px;color:#7f8ea3;font-size:calc(.86rem * var(--fs))">مجاني • بدون حساب • كل حاجة على الموبايل</p>
+  </div>
+  <p class="q">إيه اللي محتاجه؟</p>
+  <div class="modes">
+    <button class="mode" data-go="blind">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg></span>
+      <span><b>مكفوف</b><span>يسمع كل حاجة، ويتحكم بصوته</span></span>
+    </button>
+    <button class="mode" data-go="deaf">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.6-3 6a3 3 0 0 1-5.6 1.4"/><path d="M4.5 20.5c2.4-1.2 3-3 3-4.5"/><path d="M16.8 12.4c1.2.8 2 2 2 3.6a4 4 0 0 1-1.2 2.8"/></svg></span>
+      <span><b>أصم</b><span>الكلام يتحوّل كتابة كبيرة على الشاشة</span></span>
+    </button>
+    <button class="mode" data-go="speak">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg></span>
+      <span><b>مش بيتكلم</b><span>يضغط على صورة والموبايل ينطقها</span></span>
+    </button>
+    <button class="mode" data-go="motor">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V14c0 3.3-2.7 6-6 6h-1.2a5 5 0 0 1-3.9-1.9L4 15.5a1.6 1.6 0 0 1 2.5-2L9 16"/></svg></span>
+      <span><b>حركي</b><span>زرار واحد كبير يكفي، أو إسكان تلقائي</span></span>
+    </button>
+    <button class="mode" data-go="autism">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></span>
+      <span><b>توحد أو تأخر ذهني</b><span>خطوة واحدة كل مرة، وصور كبيرة</span></span>
+    </button>
+  </div>
+  <p class="credit"><a href="tel:+201152080027" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">تصميم وتطوير: هيام أيمن الطوخي</a></p>
+</section>
+
+<section class="screen" id="s-reminders" data-speak="التذكيرات اليومية">
+  <div class="bar">
+    <button class="iconbtn" data-go="settings" aria-label="رجوع">رجوع</button>
+    <h2>التذكيرات</h2>
+  </div>
+  <p class="hint" style="margin-top:0">اكتب التذكير واختار الميعاد. هيفضل يتكرر كل يوم في نفس الوقت.</p>
+  <div class="remlist" id="rem-list"></div>
+  <div class="remform">
+    <input type="time" id="rem-time" value="20:00" aria-label="ميعاد التذكير">
+    <input type="text" id="rem-text" placeholder="مثلاً: روتين قبل النوم" aria-label="نص التذكير">
+    <button id="rem-add">ضيف</button>
+  </div>
+  <p class="hint">الإشعار بيوصلك حتى لو التطبيق مقفول، لو مكنت مفعّلتش الإشعارات من الإعدادات.</p>
+</section>
+
+<section class="screen" id="s-about" data-speak="عن التطبيق. سند تطبيق لذوي الهمم بخمسة أوضاع. من نويا، شركة تطبيقات عربية. المؤسسة: هيام أيمن الطوخي، كاتبة روائية وسيناريست.">
+  <style>
+  .nuya-head2{display:flex;align-items:center;gap:10px;padding:16px 2px 14px;border-bottom:1px solid var(--line);margin-top:6px}
+  .nuya-dot2{width:8px;height:8px;border-radius:50%;background:#a8843f;flex:0 0 auto;margin-top:3px}
+  .nuya-mark2{font-size:calc(1.5rem * var(--fs));font-weight:800;letter-spacing:.5px;color:var(--text);line-height:1.2}
+  .nuya-tag2{margin-inline-start:auto;font-size:calc(.68rem * var(--fs));color:var(--muted);text-align:left;line-height:1.45;padding-top:4px}
+  .nuya-sec2{padding:18px 2px 16px;border-bottom:1px solid var(--line)}
+  .nuya-sec2:last-of-type{border-bottom:0}
+  .nuya-h2{font-size:calc(.78rem * var(--fs));font-weight:700;color:#a8843f;letter-spacing:.4px;margin:0 0 8px}
+  html[data-theme="dark"] .nuya-h2,html[data-theme="dark"] .nuya-dot2{color:#d9b169;background-color:#d9b169}
+  .nuya-h2{background:none}
+  .nuya-p2{margin:0;color:var(--muted);font-size:calc(.92rem * var(--fs));line-height:1.9}
+  .nuya-p2 + .nuya-p2{margin-top:9px}
+  .nuya-lead2{font-weight:700;color:var(--text);margin:0 0 3px;font-size:calc(1rem * var(--fs))}
+  .nuya-btn2{display:block;text-align:center;text-decoration:none;margin-top:12px;background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:12px;padding:14px;font-weight:700;font-size:calc(.95rem * var(--fs))}
+  .nuya-link2{display:block;text-align:center;text-decoration:none;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-size:calc(.9rem * var(--fs))}
+  .nuya-foot2{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:calc(.7rem * var(--fs));color:var(--muted)}
+  </style>
+
+  <div class="bar">
+    <button class="iconbtn" data-go="settings" aria-label="رجوع">رجوع</button>
+    <h2>عن التطبيق</h2>
+  </div>
+
+  <div class="nuya-head2">
+    <span class="nuya-dot2"></span>
+    <div class="nuya-mark2">نويا</div>
+    <div class="nuya-tag2">تطبيقات عربية<br>تُصنع بعناية</div>
+  </div>
+
+  <div class="nuya-sec2">
+    <div class="nuya-h2">عن التطبيق</div>
+    <p class="nuya-lead2">سند</p>
+    <p class="nuya-p2">تطبيق واحد لذوي الهمم، بخمسة أوضاع: للمكفوف، والأصم، ومن لا يستطيع الكلام، وأصحاب الإعاقة الحركية، والتوحد. كل وضع يغيّر طريقة عرض التطبيق واستخدامه بما يناسب صاحبه. يعمل دون إنترنت، ولا يطلب حسابًا ولا تسجيل دخول.</p>
+  </div>
+
+  <div class="nuya-sec2">
+    <div class="nuya-h2">عن نويا</div>
+    <p class="nuya-p2">«نويا» شركة تطبيقات عربية. نصنع تطبيقات تحلّ مشكلة واحدة بوضوح، وتعمل بلا إنترنت حين يمكن، ولا تأخذ من بيانات من يستخدمها إلا ما تحتاجه فعلًا. كل تطبيق يُبنى على مهل، ويُجرَّب قبل أن يُنشر.</p>
+  </div>
+
+  <div class="nuya-sec2">
+    <div class="nuya-h2">عن المؤسِّسة</div>
+    <p class="nuya-p2">هيام أيمن الطوخي، كاتبة روائية وسيناريست، ومؤسِّسة «نويا». من رواياتها «على الجانب الآخر من الهاتف» و«رجوعي كان بداية»، ومن أعمالها سلسلة «لعنة الحياة». تحوّل قصصها إلى أفلام كرتونية قصيرة على قناتها «حكايات بلا حدود» على يوتيوب، وهي التي تضع فكرة كل تطبيق هنا وتشرف على كل تفصيلة فيه.</p>
+    <a class="nuya-btn2" href="https://wa.me/201152080027">تواصل معنا على واتساب</a>
+    <a class="nuya-link2" href="https://www.youtube.com/@Hayam_ayman">قناة «حكايات بلا حدود»</a>
+  </div>
+
+  <a class="nuya-link2" href="privacy.html">سياسة الخصوصية</a>
+
+  <div class="nuya-foot2">
+    <span>الإصدار <span id="app-ver">1.0.5</span></span>
+    <span>نويا · ٢٠٢٦</span>
+  </div>
+</section>
+
+<!-- ============ BLIND ============ -->
+<section class="screen" id="s-blind" data-speak="وضع المكفوف">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>مكفوف</h2>
+    <button class="iconbtn small" data-fs="-" aria-label="تصغير الخط">أ-</button>
+    <button class="iconbtn small" data-fs="+" aria-label="تكبير الخط">أ+</button>
+  </div>
+  <div class="blindlist">
+    <button class="btn" id="b-hear"><svg class="bi" viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6L7 10H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg> اسمع اللي على الشاشة</button>
+    <button class="btn" id="b-read"><svg class="bi" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0-2.5-2.5H4V5z"/><path d="M20 5h-6a3 3 0 0 0-3 3v11a2.5 2.5 0 0 1 2.5-2.5H20V5z"/></svg> اقرا لي نص</button>
+    <button class="btn" id="b-cam"><svg class="bi" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.2-2h7l1.2 2h1.8A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8z"/><circle cx="12" cy="12.5" r="3.4"/></svg> اقرا ورقة بالكاميرا</button>
+    <button class="btn" id="b-voice"><svg class="bi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg> أوامر بالصوت</button>
+    <button class="btn" id="b-stop"><svg class="bi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> وقف الكلام</button>
+  </div>
+
+  <div id="b-read-panel" class="hide" style="margin-top:14px">
+    <textarea class="ta" id="b-text" placeholder="الصق أو اكتب النص هنا، وبعدين اضغط اسمع"></textarea>
+    <div class="row">
+      <button class="btn primary" id="b-read-go">اسمع النص</button>
+      <button class="btn" id="b-read-clear">مسح</button>
+    </div>
+  </div>
+
+  <div id="b-voice-panel" class="hide" style="margin-top:14px">
+    <div class="note" id="b-voice-state">دوس «ابدأ الاستماع» وقول أمرك.</div>
+    <button class="btn primary big" id="b-voice-go">ابدأ الاستماع</button>
+    <p class="hint">الأوامر: «اقرا الشاشة» • «وقف» • «رجوع» • «أصم» • «مش بيتكلم» • «حركي» • «توحد» • «مكفوف»</p>
+  </div>
+
+  <div id="b-cam-panel" class="hide" style="margin-top:14px">
+    <div class="note" id="b-cam-state">بفتح الكاميرا...</div>
+    <video id="b-video" playsinline muted></video>
+    <div class="row">
+      <button class="btn primary big" id="b-shoot">صوّر واقرا</button>
+      <button class="btn" id="b-cam-close">قفل الكاميرا</button>
+    </div>
+    <div class="note hide" id="b-cam-out" style="margin-top:12px"></div>
+  </div>
+
+  <p class="hint">وضع المكفوف بيقرا الشاشة، بيقرا أي نص بتكتبه، بيشتغل بأوامر الصوت، وبيقرا الورق بالكاميرا. قراءة الورق محتاجة نت أول مرة بس.</p>
+</section>
+
+<!-- ============ DEAF ============ -->
+<section class="screen" id="s-deaf" data-speak="وضع الأصم. الكلام بيتحول كتابة كبيرة على الشاشة">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>أصم</h2>
+    <button class="iconbtn small" data-fs="-" aria-label="تصغير الخط">أ-</button>
+    <button class="iconbtn small" data-fs="+" aria-label="تكبير الخط">أ+</button>
+  </div>
+
+  <div class="live" id="live" aria-live="polite">
+    <div class="empty">دوس «ابدأ» وخلّي اللي قدامك يتكلم. كلامه هيظهر هنا بخط كبير.</div>
+  </div>
+
+  <div class="micstate"><span class="dot" id="dot"></span><span id="miclabel">الميكروفون مقفول</span></div>
+  <p class="hint" style="margin-top:0">تحويل الكلام لكتابة بيستخدم خدمة الكلام اللي في الموبايل نفسه، فممكن تحتاج نت. مفيش حاجة بتتخزن على أي سيرفر.</p>
+
+  <button class="btn primary big" id="d-toggle">ابدأ</button>
+  <div class="row">
+    <button class="btn" id="d-clear">مسح</button>
+    <button class="btn" id="d-type">لو مفيش ميكروفون: اكتب</button>
+  </div>
+
+  <div id="d-type-panel" class="hide" style="margin-top:10px">
+    <textarea class="typebox" id="d-input" placeholder="اكتب هنا اللي بيتقال..."></textarea>
+    <button class="btn" id="d-add" style="margin-top:8px">ضيف على الشاشة</button>
+  </div>
+
+  <label class="switchrow"><input type="checkbox" id="d-alert"> فلاش واهتزاز لما الصوت يعلى</label>
+
+  <p class="hint" style="margin-top:16px;margin-bottom:8px">ردّك أنت — اكتبه هنا، واعرضه بحجم كبير قدام اللي بتكلمه، أو خلّي الموبايل ينطقه:</p>
+  <textarea class="typebox" id="d-reply" placeholder="اكتب ردك..."></textarea>
+  <div class="row">
+    <button class="btn primary" id="d-say">🔊 انطقه</button>
+    <button class="btn" id="d-show">👁️ اعرضه كبير</button>
+  </div>
+
+  <p class="hint" style="margin-top:16px">ردود سريعة — دوس على الجملة تظهر بحجم الشاشة قدام اللي بتكلمه:</p>
+  <div class="replies" id="d-replies"></div>
+
+  <div class="saybig" id="saybig"></div>
+  <div class="flash" id="flash"></div>
+</section>
+
+<!-- ============ NON-SPEAKING ============ -->
+<section class="screen" id="s-speak" data-speak="وضع مش بيتكلم. اضغط على صورة والموبايل ينطقها">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>مش بيتكلم</h2>
+    <button class="iconbtn small" data-fs="-" aria-label="تصغير الخط">أ-</button>
+    <button class="iconbtn small" data-fs="+" aria-label="تكبير الخط">أ+</button>
+  </div>
+
+  <div class="strip" id="strip"><span class="placeholder">الجملة هتتكتب هنا...</span></div>
+  <div class="row">
+    <button class="btn primary" id="sp-say">🔊 انطق الجملة</button>
+    <button class="btn" id="sp-clear">امسح</button>
+  </div>
+
+  <div class="tabs" id="sp-tabs" style="margin-top:14px"></div>
+  <div class="grid" id="sp-grid"></div>
+
+  <div style="margin-top:18px">
+    <p class="hint">أو اكتب براحتك والموبايل ينطقها:</p>
+    <textarea class="typebox" id="sp-text" placeholder="اكتب أي جملة..."></textarea>
+    <button class="btn" id="sp-say-text" style="margin-top:8px">انطق اللي كتبته</button>
+  </div>
+
+  <div class="row" style="margin-top:16px">
+    <button class="btn" id="sp-slower">🐢 أبطأ</button>
+    <button class="btn" id="sp-faster">🐇 أسرع</button>
+    <button class="btn" id="sp-test">🔊 جرّب الصوت</button>
+  </div>
+  <div class="note hide" id="sp-novoice"></div>
+</section>
+
+<!-- ============ MOTOR ============ -->
+<section class="screen" id="s-motor" data-speak="وضع حركي. زرار واحد كبير">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>حركي</h2>
+    <button class="iconbtn small" data-fs="-" aria-label="تصغير الخط">أ-</button>
+    <button class="iconbtn small" data-fs="+" aria-label="تكبير الخط">أ+</button>
+  </div>
+
+  <p class="hint" id="m-hint">دوس في أي حتة في الزرار الكبير، والموبايل هينطق الكلمة المعلّمة.</p>
+  <button class="bigbtn" id="m-big"><span class="em" id="m-em">💧</span><span id="m-word">ماية</span></button>
+  <div class="scanlist" id="m-list"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="m-scan">▶️ إسكان تلقائي</button>
+    <button class="btn" id="m-prev">◀️ السابق</button>
+    <button class="btn" id="m-next">التالي ▶️</button>
+  </div>
+  <p class="hint">الإسكان التلقائي بيعلّم على الكلمة كل شوية، وأنت بتدوس لما توصل للي عايزه.</p>
+</section>
+
+<!-- ============ AUTISM ============ -->
+<section class="screen" id="s-autism" data-speak="وضع توحد أو تأخر ذهني. خطوة واحدة كل مرة">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>توحد / تأخر ذهني</h2>
+    <button class="iconbtn small" data-fs="-" aria-label="تصغير الخط">أ-</button>
+    <button class="iconbtn small" data-fs="+" aria-label="تكبير الخط">أ+</button>
+  </div>
+
+  <div id="au-picker">
+    <p class="hint">اختار الروتين:</p>
+    <div class="grid" id="au-routines"></div>
+    <p class="hint" style="margin-top:18px">أو قول إحساسك:</p>
+    <div class="feelgrid" id="au-feel"></div>
+  </div>
+
+  <div id="au-run" class="hide">
+    <div class="stepcard">
+      <div class="em" id="au-em">🌞</div>
+      <div class="txt" id="au-txt">أصحى من النوم</div>
+      <div class="num" id="au-num">خطوة ١ من ٥</div>
+    </div>
+    <div class="dots" id="au-dots"></div>
+    <button class="okbtn" id="au-done">خلصت ✔️</button>
+    <button class="ghostbtn" id="au-back">رجوع للروتينات</button>
+  </div>
+</section>
+
+
+<!-- ============ SETTINGS ============ -->
+<section class="screen" id="s-settings" data-speak="الإعدادات">
+  <div class="bar">
+    <button class="iconbtn" data-go="home" aria-label="رجوع للرئيسية">رجوع</button>
+    <h2>الإعدادات</h2>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">الشكل</span><span class="sub">فاتح أو غامق</span></div>
+    <div class="seg" id="set-theme">
+      <button data-theme-set="light">فاتح</button>
+      <button data-theme-set="dark">غامق</button>
+    </div>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">حجم الخط</span><span class="sub">بيكبر في كل الشاشات</span></div>
+    <div class="seg" id="set-fs">
+      <button data-fs-set="0">عادي</button>
+      <button data-fs-set="1">كبير</button>
+      <button data-fs-set="2">أكبر</button>
+    </div>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">سرعة الصوت</span><span class="sub" id="set-rate-val">عادي</span></div>
+    <div class="seg" id="set-rate">
+      <button data-rate="-1">أبطأ</button>
+      <button data-rate="1">أسرع</button>
+    </div>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">الاهتزاز</span><span class="sub">مع الأزرار والتنبيهات</span></div>
+    <label class="sw"><input type="checkbox" id="set-vibrate"><i></i></label>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">التذكيرات</span><span class="sub">إشعار من المتصفح واهتزاز، والتطبيق مفتوح</span></div>
+    <label class="sw"><input type="checkbox" id="set-notif"><i></i></label>
+  </div>
+
+  <div class="setrow">
+    <div><span class="lbl">التذكيرات اليومية</span><span class="sub">مواعيد ثابتة كل يوم، والإشعار بيوصلك حتى لو التطبيق مقفول</span></div>
+    <button class="btn" data-go="reminders" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button>
+  </div>
+  <div class="setrow">
+    <div><span class="lbl">عن التطبيق</span><span class="sub">مين عمل سند</span></div>
+    <button class="btn" data-go="about" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button>
+  </div>
+
+  <div class="setrow hide" id="set-install-row">
+    <div><span class="lbl">ثبّت سند على الشاشة</span><span class="sub">يفتح زي أي تطبيق، من غير متصفح</span></div>
+    <button class="btn" id="set-install" style="width:auto;padding:10px 16px;flex:0 0 auto">ثبّت</button>
+  </div>
+
+
+  <button class="btn" id="set-test" style="margin-top:4px">🔊 جرّب الصوت</button>
+  <button class="btn danger" id="set-clear" style="margin-top:10px">امسح كل بيانات التطبيق</button>
+  <p class="credit"><a href="tel:+201152080027" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">تصميم وتطوير: هيام أيمن الطوخي</a></p>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  /* ---------------- hand-drawn line icons (48x48) ---------------- */
+  var ICONS = {
+    yes:'<path d="M10 25l10 9 18-19"/>',
+    no:'<path d="M12 12l24 24M36 12L12 36"/>',
+    hand:'<path d="M19 40V22a3 3 0 0 1 6 0v6"/><path d="M25 28V18a3 3 0 0 1 6 0v10"/><path d="M31 28v-5a3 3 0 0 1 6 0v11a10 10 0 0 1-10 10h-3a10 10 0 0 1-8-4l-5-7a3 3 0 0 1 5-3l3 4"/>',
+    stop:'<circle cx="24" cy="24" r="15"/><path d="M14 34L34 14"/>',
+    wait:'<path d="M16 8h16M16 40h16"/><path d="M18 8c0 7 12 9 12 16s-12 9-12 16"/><path d="M30 8c0 7-12 9-12 16s12 9 12 16"/>',
+    enough:'<path d="M17 7h14l10 10v14L31 41H17L7 31V17z"/>',
+    again:'<path d="M36 16a13 13 0 1 0 3 10"/><path d="M39 8v8h-8"/>',
+    help:'<circle cx="24" cy="11" r="4.5"/><path d="M24 16v11"/><path d="M24 19l-7 5"/><path d="M24 19l7-8"/><path d="M24 27l-5 12"/><path d="M24 27l5 12"/>',
+    water:'<path d="M14 10h20l-2 26a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/><path d="M16 24c4 3 8-3 12 0 2 1.5 3 1 4 .6"/>',
+    food:'<path d="M9 25h30a15 15 0 0 1-30 0z"/><path d="M7 25h34"/><path d="M18 12v8M30 12v8"/>',
+    juice:'<path d="M14 16h20l-2 22a4 4 0 0 1-4 3h-8a4 4 0 0 1-4-3z"/><path d="M15 26h18"/><path d="M28 16l6-10"/>',
+    tea:'<path d="M12 18h20v9a10 10 0 0 1-20 0z"/><path d="M32 20h4a5 5 0 0 1 0 10h-4"/><path d="M18 8c0 3 3 3 3 6M26 8c0 3 3 3 3 6"/>',
+    sweet:'<path d="M24 14l14 26H10z"/><path d="M18 26h12"/><circle cx="24" cy="10" r="3"/>',
+    fruit:'<path d="M24 17c-6-4-14 1-14 11s6 15 14 15 14-5 14-15-8-15-14-11z"/><path d="M24 17v-7"/><path d="M24 12c4 0 7-2 7-2"/>',
+    rice:'<path d="M9 24h30a15 15 0 0 1-30 0z"/><path d="M7 24h34"/><path d="M20 16h.1M26 14h.1M31 18h.1M17 18h.1"/>',
+    chicken:'<path d="M31 9a8 8 0 0 1 0 13l-5 5a8 8 0 0 1-12-12l5-5a8 8 0 0 1 12-1z"/><path d="M19 28l-8 10"/><path d="M34 10l6-2-2 6"/>',
+    tired:'<circle cx="24" cy="24" r="15"/><path d="M17 22c1.5-2 4.5-2 6 0M25 22c1.5-2 4.5-2 6 0"/><path d="M17 31c2-2 3-2 4-1s2 1 3 0 2-1 3 1"/>',
+    pain:'<rect x="10" y="18" width="28" height="12" rx="6" transform="rotate(-45 24 24)"/><circle cx="24" cy="24" r="1.6"/><circle cx="19" cy="24" r="1.2"/><circle cx="29" cy="24" r="1.2"/>',
+    pill:'<rect x="8" y="18" width="32" height="12" rx="6" transform="rotate(-45 24 24)"/><path d="M18 18l12 12"/>',
+    toilet:'<path d="M17 8h12v13H17z"/><path d="M12 21h24a12 12 0 0 1-24 0z"/><path d="M20 33v7"/>',
+    sleep:'<path d="M30 8a14 14 0 1 0 10 22A16 16 0 0 1 30 8z"/>',
+    hot:'<circle cx="24" cy="24" r="8"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',
+    cold:'<path d="M24 8v32M10 16l28 16M38 16L10 32"/>',
+    happy:'<circle cx="24" cy="24" r="15"/><path d="M17 21h.1M31 21h.1"/><path d="M15 27c3 6 15 6 18 0"/>',
+    sad:'<circle cx="24" cy="24" r="15"/><path d="M17 21h.1M31 21h.1"/><path d="M15 33c3-6 15-6 18 0"/>',
+    scared:'<circle cx="24" cy="24" r="15"/><circle cx="18" cy="21" r="2"/><circle cx="30" cy="21" r="2"/><ellipse cx="24" cy="31" rx="3" ry="4"/>',
+    upset:'<circle cx="24" cy="24" r="15"/><path d="M14 18l6 3M34 18l-6 3"/><path d="M17 32c4-3 10-3 14 0"/>',
+    love:'<path d="M24 38s-13-8-13-17a7.5 7.5 0 0 1 13-5 7.5 7.5 0 0 1 13 5c0 9-13 17-13 17z"/>',
+    hug:'<circle cx="17" cy="15" r="5"/><circle cx="31" cy="15" r="5"/><path d="M8 38c0-6 4-11 9-11M40 38c0-6-4-11-9-11"/><path d="M18 27h12"/>',
+    dontknow:'<path d="M17 18a7 7 0 1 1 9 6.6c-2.4.8-2.4 2.4-2.4 3.4"/><circle cx="23.6" cy="34" r="1.8"/>',
+    handup:'<path d="M18 40V24a3 3 0 0 1 6 0"/><path d="M24 40V10"/><path d="M30 40V26a3 3 0 0 1 6 0v6a8 8 0 0 1-8 8z"/><path d="M18 40h6"/>',
+    done:'<circle cx="24" cy="24" r="15"/><path d="M16 24l6 6 11-12"/>',
+    draw:'<path d="M12 34c0-14 10-22 20-22 5 0 8 3 8 7 0 6-8 6-8 11 0 3 2 4 2 7 0 3-3 5-7 5-8 0-15-3-15-8z"/><circle cx="18" cy="20" r="2"/><circle cx="27" cy="17" r="2"/>',
+    door:'<path d="M16 8h14v32H16z"/><path d="M30 24h10"/><path d="M36 20l4 4-4 4"/>',
+    book:'<path d="M24 12c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V10c-4-1-10-1-14 2z"/><path d="M24 12v24"/>',
+    flask:'<path d="M20 8h8v9l9 16a4 4 0 0 1-3.5 6H14.5A4 4 0 0 1 11 33l9-16z"/><path d="M17 30h14"/>',
+    clock:'<circle cx="24" cy="24" r="15"/><path d="M24 14v10l7 4"/>',
+    walk:'<circle cx="26" cy="10" r="4"/><path d="M24 17l-4 8 6 4 3 10"/><path d="M20 25l-6 6"/><path d="M26 29l-6 10"/>',
+    pin:'<path d="M24 40s12-12 12-21a12 12 0 0 0-24 0c0 9 12 21 12 21z"/><circle cx="24" cy="19" r="4"/>',
+    search:'<circle cx="21" cy="21" r="11"/><path d="M29 29l9 9"/>',
+    house:'<path d="M8 22L24 9l16 13"/><path d="M12 20v19h24V20"/><path d="M20 39V28h8v11"/>',
+    phone:'<rect x="16" y="7" width="16" height="34" rx="4"/><path d="M21 36h6"/>',
+    car:'<path d="M8 30l3-9a4 4 0 0 1 4-3h18a4 4 0 0 1 4 3l3 9"/><rect x="7" y="30" width="34" height="8" rx="3"/><circle cx="15" cy="38" r="2"/><circle cx="33" cy="38" r="2"/>',
+    bag:'<path d="M12 18h24l-2 21H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4"/>',
+    alarm:'<circle cx="24" cy="26" r="12"/><path d="M24 20v6l4 3"/><path d="M10 12l5 4M38 12l-5 4"/><path d="M18 40l-2 4M30 40l2 4"/>',
+    shower:'<path d="M12 14h8a6 6 0 0 1 6 6v4"/><path d="M8 22h14"/><path d="M14 30v4M20 30v6M26 30v4"/>',
+    shirt:'<path d="M18 8l6 3 6-3 8 6-4 6-4-2v20H18V18l-4 2-4-6z"/>',
+    egg:'<path d="M24 8c7 0 12 11 12 18a12 12 0 0 1-24 0c0-7 5-18 12-18z"/>',
+    backpack:'<rect x="12" y="16" width="24" height="24" rx="6"/><path d="M18 16v-4a6 6 0 0 1 12 0v4"/><path d="M18 28h12"/>',
+    sofa:'<path d="M8 32v-8a4 4 0 0 1 8 0v4h16v-4a4 4 0 0 1 8 0v8"/><path d="M8 32h32v6H8z"/>',
+    blocks:'<rect x="8" y="26" width="14" height="14" rx="2"/><rect x="26" y="26" width="14" height="14" rx="2"/><rect x="17" y="8" width="14" height="14" rx="2"/>',
+    bath:'<path d="M8 24h32v6a10 10 0 0 1-10 10H18a10 10 0 0 1-10-10z"/><path d="M14 24V12a4 4 0 0 1 8 0"/>',
+    bed:'<path d="M8 34V16"/><path d="M8 26h32v8"/><path d="M40 34v-6a4 4 0 0 0-4-4H22v6"/>',
+    sun:'<circle cx="24" cy="24" r="9"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',
+    moon:'<path d="M30 8a14 14 0 1 0 10 22A16 16 0 0 1 30 8z"/>',
+    party:'<path d="M10 38l10-24 14 14z"/><path d="M30 10l2 4M38 16l-4 2M36 26l4 3"/>'
+  };
+  function ic(name){
+    var p = ICONS[name] || ICONS.dontknow;
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' + p + '</svg>';
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastEl = $("#toast"), toastTimer = null;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, ms || 2600);
+  }
+
+  /* ---------------- speech synthesis ---------------- */
+  var synth = window.speechSynthesis || null;
+  var voices = [], arVoice = null, rate = 1;
+
+  function loadVoices(){
+    if(!synth) return;
+    voices = synth.getVoices() || [];
+    var ar = voices.filter(function(v){ return /^ar/i.test(v.lang); });
+    arVoice = ar.filter(function(v){ return /ar[-_]?EG|ar[-_]?eg/i.test(v.lang); })[0] || ar[0] || null;
+    if(!arVoice && $("#sp-novoice")){
+      $("#sp-novoice").textContent = "جهازك مش لاقي صوت عربي. نزّل «تحويل النص لكلام» العربي من إعدادات الأندرويد ← اللغة والإدخال ← تحويل النص لكلام. الكلمات هتظهر مكتوبة لحد ما تنزّله.";
+      $("#sp-novoice").classList.remove("hide");
+    }
+  }
+  if(synth){
+    loadVoices();
+    synth.addEventListener("voiceschanged", loadVoices);
+    setTimeout(loadVoices, 600);
+  }
+
+  function speak(text, opts){
+    opts = opts || {};
+    if(!synth){ toast("جهازك مش بيدعم النطق"); return; }
+    try{ synth.cancel(); }catch(e){}
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-EG";
+    if(arVoice) u.voice = arVoice;
+    u.rate = opts.rate || rate;
+    u.pitch = 1;
+    u.onerror = function(){ /* ignore aborts */ };
+    synth.speak(u);
+  }
+  function stopSpeech(){ if(synth){ try{ synth.cancel(); }catch(e){} } }
+
+  /* ---------------- font size ---------------- */
+  var fsLevels = [1, 1.15, 1.32], fsIdx = 0;
+  try{
+    var savedFs = parseInt(localStorage.getItem("ma3aya.fs"), 10);
+    if(!isNaN(savedFs) && savedFs >= 0 && savedFs < fsLevels.length) fsIdx = savedFs;
+  }catch(e){}
+  function applyFs(){
+    document.documentElement.style.setProperty("--fs", String(fsLevels[fsIdx]));
+    try{ localStorage.setItem("ma3aya.fs", String(fsIdx)); }catch(e){}
+  }
+  applyFs();
+  $$("[data-fs]").forEach(function(b){
+    b.addEventListener("click", function(){
+      fsIdx = Math.max(0, Math.min(fsLevels.length-1, fsIdx + (b.getAttribute("data-fs") === "+" ? 1 : -1)));
+      applyFs();
+      toast(fsIdx === 0 ? "خط عادي" : fsIdx === 1 ? "خط أكبر" : "أكبر خط");
+    });
+  });
+
+
+  /* ---------------- version ---------------- */
+  (function(){
+    try{
+      if(window.Sanad && typeof window.Sanad.version === "function"){
+        var v = window.Sanad.version();
+        if(v){ var el = document.getElementById("app-ver"); if(el) el.textContent = v; }
+      }
+    }catch(e){}
+  })();
+
+  /* ---------------- splash + share ---------------- */
+  (function(){
+    var sp = $("#splash");
+    if(!sp) return;
+    var img = new Image();
+    var slow = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var done = false;
+    function hideSp(){
+      if(done) return; done = true;
+      sp.classList.add("out");
+      setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 500);
+    }
+    img.onerror = function(){
+      var sw = $("#seedwrap"); if(sw) sw.style.display = "none";
+      var fb = $("#noya-fallback"); if(fb) fb.style.display = "block";
+    };
+    img.onload = function(){};
+    img.src = "noya-logo.png";
+    setTimeout(hideSp, slow ? 900 : 2500);
+    sp.addEventListener("click", hideSp);
+  })();
+
+  var shareBtn = $("#home-share");
+  if(shareBtn) shareBtn.addEventListener("click", function(){
+    var text = "سند: تطبيق مجاني لخمس أوضاع إعاقة (مكفوف، أصم، مش بيتكلم، حركي، توحد). " + location.origin;
+    if(window.Sanad && window.Sanad.share){ try{ window.Sanad.share("سند", text); return; }catch(e){} }
+    if(navigator.share){ navigator.share({title:"سند", text:text}).catch(function(){}); return; }
+    try{ if(navigator.clipboard){ navigator.clipboard.writeText(text); alert("تم نسخ اللينك"); } }catch(e){}
+  });
+
+  /* ---------------- router ---------------- */
+  var current = "home";
+  function screenEl(name){ return $("#s-" + name); }
+
+  function show(name){
+    if(!screenEl(name)) name = "home";
+    stopListening();
+    stopScan();
+    stopLevelWatch();
+    stopSpeech();
+    if(typeof closeCam === "function") closeCam();
+    $$(".screen").forEach(function(s){ s.classList.remove("on"); });
+    screenEl(name).classList.add("on");
+    current = name;
+    if(location.hash !== "#" + name) {
+      try{ history.replaceState(null, "", "#" + name); }catch(e){ location.hash = name; }
+    }
+    window.scrollTo(0, 0);
+    if(name === "blind") announceBlind();
+    if(name === "speak" && !$("#sp-grid").children.length) renderBoard(0);
+    if(name === "autism") renderRoutines();
+    if(name === "settings") renderSettings();
+    if(name === "reminders" && typeof renderReminders === "function") renderReminders();
+  }
+
+  $$("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.getAttribute("data-go")); });
+  });
+  window.addEventListener("hashchange", function(){
+    var h = (location.hash || "").replace("#", "") || "home";
+    if(h !== current) show(h);
+  });
+
+  /* ---------------- BLIND ---------------- */
+  var blindHelp = "أزرار الصفحة: اسمع اللي على الشاشة، اقرا لي نص، أوامر بالصوت، وقف الكلام. دوس على أي زرار تسمع اسمه.";
+  function announceBlind(){
+    setTimeout(function(){ speak("وضع المكفوف. " + blindHelp); }, 350);
+  }
+  $$("#s-blind .btn, #s-blind textarea").forEach(function(el){
+    el.addEventListener("focus", function(){
+      var t = (el.textContent || el.placeholder || "").trim();
+      if(t) speak(t);
+    });
+  });
+  $("#b-hear").addEventListener("click", function(){
+    var el = screenEl("blind");
+    var extra = $("#b-read-panel").classList.contains("hide") ? "" : " خانة النص مفتوحة.";
+    speak("وضع المكفوف. " + blindHelp + extra);
+  });
+  $("#b-read").addEventListener("click", function(){
+    var p = $("#b-read-panel");
+    p.classList.toggle("hide");
+    if(!p.classList.contains("hide")){ $("#b-text").focus(); speak("خانة النص مفتوحة. اكتب أو الصق النص، وبعدين دوس اسمع النص."); }
+  });
+  $("#b-read-go").addEventListener("click", function(){
+    var txt = $("#b-text").value.trim();
+    if(!txt){ toast("مفيش نص"); speak("مفيش نص"); return; }
+    speak(txt);
+  });
+  $("#b-read-clear").addEventListener("click", function(){
+    $("#b-text").value = "";
+    speak("اتمسح");
+  });
+  $("#b-stop").addEventListener("click", function(){ stopSpeech(); toast("اتوقف"); });
+
+  $("#b-voice").addEventListener("click", function(){
+    var p = $("#b-voice-panel");
+    p.classList.toggle("hide");
+    if(!p.classList.contains("hide")) speak("أوامر الصوت. دوس ابدأ الاستماع، وبعدين قول أمرك.");
+  });
+  $("#b-voice-go").addEventListener("click", function(){
+    if(!SR){ toast("المتصفح مش بيدعم الاستماع"); speak("المتصفح مش بيدعم الاستماع للصوت. جرّب كروم."); return; }
+    startCommandListen();
+  });
+
+  var cmdRec = null, cmdOn = false;
+  function startCommandListen(){
+    stopCommandListen();
+    try{
+      cmdRec = new SR();
+      cmdRec.lang = "ar-EG";
+      cmdRec.continuous = false;
+      cmdRec.interimResults = false;
+      cmdRec.maxAlternatives = 3;
+      cmdRec.onstart = function(){ cmdOn = true; $("#b-voice-state").textContent = "بسمع... قول أمرك."; };
+      cmdRec.onerror = function(e){
+        $("#b-voice-state").textContent = "حصلت مشكلة: " + (e.error || "خطأ") + ". جرّب تاني.";
+        cmdOn = false;
+      };
+      cmdRec.onend = function(){ cmdOn = false; if($("#b-voice-state").textContent.indexOf("بسمع") === 0) $("#b-voice-state").textContent = "خلص الاستماع. دوس تاني لو عايز."; };
+      cmdRec.onresult = function(ev){
+        var txt = "";
+        for(var i = 0; i < ev.results.length; i++){ txt += " " + ev.results[i][0].transcript; }
+        txt = txt.trim();
+        $("#b-voice-state").textContent = "سمعت: " + txt;
+        runCommand(txt);
+      };
+      cmdRec.start();
+    }catch(e){
+      toast("مش قادر أشغّل الميكروفون");
+      $("#b-voice-state").textContent = "مش قادر أشغّل الميكروفون. اتأكد إنك سمحت للموقع بالمايك.";
+    }
+  }
+  function stopCommandListen(){ if(cmdRec){ try{ cmdRec.abort(); }catch(e){} cmdRec = null; } cmdOn = false; }
+
+  function runCommand(txt){
+    var t = txt.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+    function has(){ for(var i = 0; i < arguments.length; i++){ if(t.indexOf(arguments[i]) > -1) return true; } return false; }
+    if(has("وقف", "اسكت", "بس كده")){ stopSpeech(); speak("اتوقف"); return; }
+    if(has("رجوع", "الرئيسيه", "الرئيسية", "بره")){ speak("رجعت للرئيسية"); show("home"); return; }
+    if(has("اقرا", "اقرالي", "الشاشه")){ $("#b-hear").click(); return; }
+    if(has("اصم")){ speak("فتحت وضع الأصم"); show("deaf"); return; }
+    if(has("بيتكلم", "نطق", "الكلام")){ speak("فتحت وضع مش بيتكلم"); show("speak"); return; }
+    if(has("حركي")){ speak("فتحت الوضع الحركي"); show("motor"); return; }
+    if(has("توحد", "ذهني")){ speak("فتحت وضع التوحد"); show("autism"); return; }
+    if(has("مكفوف", "اعمي", "المكفوف")){ speak("أنت في وضع المكفوف"); return; }
+    speak("مش فاهم الأمر. جرّب: اقرا الشاشة، أو وقف، أو رجوع.");
+  }
+
+  /* ---------------- DEAF ---------------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var rec = null, listening = false, wantListen = false;
+
+  var liveEl = $("#live"), dotEl = $("#dot"), micLabel = $("#miclabel"), toggleBtn = $("#d-toggle");
+
+  function liveEmpty(){
+    liveEl.innerHTML = '<div class="empty">دوس «ابدأ» وخلّي اللي قدامك يتكلم. كلامه هيظهر هنا بخط كبير.</div>';
+  }
+  function appendLine(text, interim){
+    var empty = liveEl.querySelector(".empty");
+    if(empty) liveEl.removeChild(empty);
+    var div = document.createElement("div");
+    if(interim) div.className = "interim";
+    div.textContent = text;
+    liveEl.appendChild(div);
+    liveEl.scrollTop = liveEl.scrollHeight;
+    return div;
+  }
+
+  if(!SR){
+    micLabel.textContent = "المتصفح ده مش بيدعم تحويل الكلام لكتابة";
+    toggleBtn.textContent = "الميكروفون مش متاح — اكتب";
+    toggleBtn.addEventListener("click", function(){ $("#d-type-panel").classList.remove("hide"); $("#d-input").focus(); });
+    $("#d-type").classList.add("hide");
+  }
+
+  function setMicUi(on){
+    dotEl.classList.toggle("on", !!on);
+    micLabel.textContent = on ? "بسمع دلوقتي..." : "الميكروفون مقفول";
+    toggleBtn.textContent = on ? "قف" : "ابدأ";
+    toggleBtn.classList.toggle("danger", !!on);
+    toggleBtn.classList.toggle("primary", !on);
+  }
+
+  var srLangs = ["ar-EG", "ar", "ar-SA"], srLangIdx = 0;
+  function startListening(){
+    if(!SR){ return; }
+    wantListen = true;
+    try{ stopLevelWatch(); }catch(e){}
+    rec = new SR();
+    rec.lang = srLangs[srLangIdx];
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    var lastInterim = null;
+    rec.onstart = function(){ listening = true; setMicUi(true); };
+    rec.onresult = function(ev){
+      var interimText = "";
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        var r = ev.results[i];
+        if(r.isFinal){
+          var finalText = (r[0].transcript || "").trim();
+          if(finalText) appendLine(finalText, false);
+          if(lastInterim && lastInterim.parentNode) lastInterim.parentNode.removeChild(lastInterim);
+          lastInterim = null;
+        } else {
+          interimText += r[0].transcript;
+        }
+      }
+      if(interimText){
+        if(!lastInterim) lastInterim = appendLine(interimText, true);
+        else lastInterim.textContent = interimText;
+      }
+    };
+    rec.onerror = function(e){
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+        wantListen = false;
+        listening = false;
+        setMicUi(false);
+        toast("لازم تسمح للموقع بالميكروفون");
+      } else if(e.error === "no-speech"){
+        /* keep going */
+      } else if(e.error === "language-not-supported"){
+        if(srLangIdx < srLangs.length - 1){
+          srLangIdx++;
+          wantListen = false;
+          try{ rec.abort(); }catch(_e){}
+          setTimeout(startListening, 300);
+        } else {
+          wantListen = false;
+          setMicUi(false);
+          toast("خدمة الكلام على الجهاز ده مش بتدعم العربي");
+        }
+      }
+    };
+    rec.onend = function(){
+      listening = false;
+      if(wantListen){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 350); }
+      else setMicUi(false);
+    };
+    try{ rec.start(); }catch(e){ toast("مش قادر أشغّل الميكروفون"); }
+  }
+  function stopListening(){
+    wantListen = false;
+    if(rec){ try{ rec.abort(); }catch(e){} rec = null; }
+    listening = false;
+    if(dotEl) setMicUi(false);
+  }
+
+  toggleBtn.addEventListener("click", function(){
+    if(!SR){ return; }
+    if(wantListen){ stopListening(); stopLevelWatch(); }
+    else { startListening(); if($("#d-alert").checked) startLevelWatch(); }
+  });
+  $("#d-clear").addEventListener("click", liveEmpty);
+  $("#d-type").addEventListener("click", function(){
+    var p = $("#d-type-panel");
+    p.classList.toggle("hide");
+    if(!p.classList.contains("hide")) $("#d-input").focus();
+  });
+  $("#d-add").addEventListener("click", function(){
+    var v = $("#d-input").value.trim();
+    if(!v) return;
+    appendLine(v, false);
+    $("#d-input").value = "";
+    $("#d-input").focus();
+  });
+
+  var replyList = ["أنا أصم، اكتب لي لو سمحت", "ممكن تعيد تاني؟", "مش سامع، اكتب أبطأ", "تمام، فهمت", "استنى لحظة", "شكراً"];
+  var saybig = $("#saybig");
+  replyList.forEach(function(txt){
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = txt;
+    b.addEventListener("click", function(){
+      saybig.textContent = txt;
+      saybig.classList.add("on");
+      vib(60);
+    });
+    $("#d-replies").appendChild(b);
+  });
+  saybig.addEventListener("click", function(){ saybig.classList.remove("on"); });
+
+  $("#d-say").addEventListener("click", function(){
+    var v = $("#d-reply").value.trim();
+    if(!v){ toast("اكتب رد الأول"); return; }
+    speak(v);
+    appendLine("أنا: " + v, false);
+    $("#d-reply").value = "";
+  });
+  $("#d-show").addEventListener("click", function(){
+    var v = $("#d-reply").value.trim();
+    if(!v){ toast("اكتب رد الأول"); return; }
+    saybig.textContent = v;
+    saybig.classList.add("on");
+    appendLine("أنا: " + v, false);
+  });
+
+  /* loud-sound flash + vibrate */
+  var levelStream = null, levelCtx = null, levelRaf = null, flashEl = $("#flash"), flashTimer = null;
+  function flashNow(){
+    flashEl.classList.add("on");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function(){ flashEl.classList.remove("on"); }, 220);
+    vib([90, 60, 90]);
+  }
+  function startLevelWatch(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("التنبيه بالصوت مش متاح"); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      levelStream = stream;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      levelCtx = new AC();
+      var src = levelCtx.createMediaStreamSource(stream);
+      var an = levelCtx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an);
+      var buf = new Uint8Array(an.fftSize);
+      var lastFlash = 0;
+      function tick(){
+        an.getByteTimeDomainData(buf);
+        var peak = 0;
+        for(var i = 0; i < buf.length; i++){
+          var v = Math.abs(buf[i] - 128) / 128;
+          if(v > peak) peak = v;
+        }
+        var now = Date.now();
+        if(peak > 0.35 && now - lastFlash > 1200){ lastFlash = now; flashNow(); }
+        levelRaf = requestAnimationFrame(tick);
+      }
+      tick();
+    }).catch(function(){
+      toast("مش قادر أستخدم الميكروفون للتنبيه");
+    });
+  }
+  function stopLevelWatch(){
+    if(levelRaf) cancelAnimationFrame(levelRaf);
+    levelRaf = null;
+    if(levelCtx){ try{ levelCtx.close(); }catch(e){} levelCtx = null; }
+    if(levelStream){ levelStream.getTracks().forEach(function(t){ t.stop(); }); levelStream = null; }
+  }
+  $("#d-alert").addEventListener("change", function(){
+    if(this.checked){
+      toast("التنبيه شغال. لو النص وقف، اقفله وشغّله تاني.");
+      if(wantListen) startLevelWatch();
+    } else { stopLevelWatch(); }
+  });
+
+  /* keep screen awake in deaf mode */
+  var wakeLock = null;
+  async function requestWake(){
+    try{
+      if("wakeLock" in navigator && current === "deaf") wakeLock = await navigator.wakeLock.request("screen");
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && current === "deaf") requestWake();
+  });
+
+  /* ---------------- NON-SPEAKING ---------------- */
+  var boardData = [
+    { name: "أساسيات", items: [
+      { em: "yes", w: "أيوه" }, { em: "no", w: "لأ" },
+      { em: "hand", w: "عايز" }, { em: "stop", w: "مش عايز" },
+      { em: "wait", w: "استنى" }, { em: "enough", w: "كفاية" },
+      { em: "again", w: "تاني" }, { em: "help", w: "ساعدني" }
+    ]},
+    { name: "أكل وشرب", items: [
+      { em: "water", w: "ماية" }, { em: "food", w: "أكل" },
+      { em: "juice", w: "عصير" }, { em: "tea", w: "شاي" },
+      { em: "sweet", w: "حلو" }, { em: "rice", w: "رز" },
+      { em: "chicken", w: "فراخ" }, { em: "fruit", w: "فاكهة" }
+    ]},
+    { name: "جسم وتعب", items: [
+      { em: "tired", w: "تعبان" }, { em: "pain", w: "عندي وجع" },
+      { em: "pill", w: "عايز دوا" }, { em: "toilet", w: "عايز الحمام" },
+      { em: "sleep", w: "عايز أنام" }, { em: "hot", w: "حر" },
+      { em: "cold", w: "برد" }, { em: "help", w: "محتاج مساعدة" }
+    ]},
+    { name: "إحساسي", items: [
+      { em: "happy", w: "أنا مبسوط" }, { em: "sad", w: "أنا زعلان" },
+      { em: "scared", w: "أنا خايف" }, { em: "upset", w: "أنا متضايق" },
+      { em: "love", w: "أنا بحبك" }, { em: "hug", w: "عايز حضن" },
+      { em: "happy", w: "أنا مبسوط أوي" }, { em: "dontknow", w: "مش عارف" }
+    ]},
+    { name: "مدرسة", items: [
+      { em: "dontknow", w: "مش فاهم" }, { em: "handup", w: "ممكن تساعدني" },
+      { em: "done", w: "خلصت" }, { em: "draw", w: "عايز أرسم" },
+      { em: "door", w: "عايز أخرج" }, { em: "book", w: "عايز أذاكر" },
+      { em: "flask", w: "حصة علوم" }, { em: "clock", w: "امتى الحصة تخلص" }
+    ]},
+    { name: "بره البيت", items: [
+      { em: "walk", w: "يلا نمشي" }, { em: "pin", w: "استنى هنا" },
+      { em: "search", w: "فين؟" }, { em: "house", w: "عايز أروح البيت" },
+      { em: "phone", w: "عايز أتصل" }, { em: "car", w: "عايز عربية" },
+      { em: "bag", w: "عايز أشتري" }, { em: "clock", w: "عايز أمشي دلوقتي" }
+    ]}
+  ];
+  var strip = [], stripEl = $("#strip");
+
+  function renderTabs(active){
+    var t = $("#sp-tabs");
+    t.innerHTML = "";
+    boardData.forEach(function(cat, i){
+      var b = document.createElement("button");
+      b.className = "tab" + (i === active ? " on" : "");
+      b.textContent = cat.name;
+      b.addEventListener("click", function(){ renderBoard(i); });
+      t.appendChild(b);
+    });
+  }
+  function renderBoard(i){
+    renderTabs(i);
+    var g = $("#sp-grid");
+    g.innerHTML = "";
+    boardData[i].items.forEach(function(it){
+      var b = document.createElement("button");
+      b.className = "card";
+      b.innerHTML = '<span class="em">' + ic(it.em) + '</span><span>' + it.w + '</span>';
+      b.addEventListener("click", function(){
+        speak(it.w);
+        addToStrip(it.w);
+      });
+      g.appendChild(b);
+    });
+  }
+  function renderStrip(){
+    if(!strip.length){ stripEl.innerHTML = '<span class="placeholder">الجملة هتتكتب هنا...</span>'; return; }
+    stripEl.innerHTML = "";
+    strip.forEach(function(w){
+      var s = document.createElement("span");
+      s.className = "chip";
+      s.textContent = w;
+      stripEl.appendChild(s);
+    });
+  }
+  function addToStrip(w){ strip.push(w); renderStrip(); }
+  $("#sp-say").addEventListener("click", function(){
+    if(!strip.length){ toast("اختار كلمة الأول"); return; }
+    speak(strip.join("، "));
+  });
+  $("#sp-clear").addEventListener("click", function(){ strip = []; renderStrip(); });
+  $("#sp-say-text").addEventListener("click", function(){
+    var v = $("#sp-text").value.trim();
+    if(!v){ toast("اكتب حاجة الأول"); return; }
+    speak(v);
+  });
+  $("#sp-test").addEventListener("click", function(){ speak("أنا سند، والصوت شغال تمام"); });
+  $("#sp-slower").addEventListener("click", function(){ rate = Math.max(0.5, +(rate - 0.15).toFixed(2)); toast("سرعة النطق: " + rate.toFixed(2)); speak("أهلاً بيك"); });
+  $("#sp-faster").addEventListener("click", function(){ rate = Math.min(1.6, +(rate + 0.15).toFixed(2)); toast("سرعة النطق: " + rate.toFixed(2)); speak("أهلاً بيك"); });
+  renderStrip();
+
+  /* ---------------- MOTOR ---------------- */
+  var motorItems = [
+    { em: "water", w: "ماية" }, { em: "food", w: "أكل" }, { em: "toilet", w: "الحمام" },
+    { em: "tired", w: "تعبان" }, { em: "yes", w: "أيوه" }, { em: "no", w: "لأ" },
+    { em: "help", w: "ساعدني" }, { em: "sleep", w: "عايز أنام" }, { em: "love", w: "بحبك" }
+  ];
+  var mIdx = 0, scanTimer = null, scanning = false;
+
+  function renderMotor(){
+    var it = motorItems[mIdx];
+    $("#m-em").innerHTML = ic(it.em);
+    $("#m-word").textContent = it.w;
+    var list = $("#m-list");
+    list.innerHTML = "";
+    motorItems.forEach(function(o, i){
+      var b = document.createElement("button");
+      b.className = "card" + (i === mIdx ? " sel" : "");
+      b.innerHTML = '<span class="em">' + ic(o.em) + '</span><span>' + o.w + '</span>';
+      b.addEventListener("click", function(){ mIdx = i; renderMotor(); speak(o.w); });
+      list.appendChild(b);
+    });
+  }
+  function speakCurrent(){ speak(motorItems[mIdx].w); }
+  $("#m-big").addEventListener("click", speakCurrent);
+  $("#m-prev").addEventListener("click", function(){ mIdx = (mIdx - 1 + motorItems.length) % motorItems.length; renderMotor(); });
+  $("#m-next").addEventListener("click", function(){ mIdx = (mIdx + 1) % motorItems.length; renderMotor(); });
+  $("#m-scan").addEventListener("click", function(){
+    if(scanning){ stopScan(); return; }
+    scanning = true;
+    $("#m-scan").textContent = "⏸️ وقف الإسكان";
+    $("#m-big").classList.add("scanning");
+    scanTimer = setInterval(function(){
+      mIdx = (mIdx + 1) % motorItems.length;
+      renderMotor();
+      vib(25);
+    }, 2200);
+    toast("الإسكان شغال: دوس في أي حتة في الزرار الكبير");
+  });
+  function stopScan(){
+    scanning = false;
+    if(scanTimer) clearInterval(scanTimer);
+    scanTimer = null;
+    var b = $("#m-big");
+    if(b) b.classList.remove("scanning");
+    var s = $("#m-scan");
+    if(s) s.textContent = "▶️ إسكان تلقائي";
+  }
+  renderMotor();
+
+  /* ---------------- AUTISM ---------------- */
+  var routines = [
+    { name: "الصبح", em: "sun", steps: [
+      { em: "alarm", t: "أصحى من النوم" },
+      { em: "shower", t: "أغسل وشي" },
+      { em: "shirt", t: "ألبس هدومي" },
+      { em: "egg", t: "أفطر" },
+      { em: "backpack", t: "أروح المدرسة" }
+    ]},
+    { name: "بعد المدرسة", em: "house", steps: [
+      { em: "sofa", t: "أستريح شوية" },
+      { em: "food", t: "آكل" },
+      { em: "book", t: "أعمل الواجب" },
+      { em: "blocks", t: "ألعب" }
+    ]},
+    { name: "قبل النوم", em: "moon", steps: [
+      { em: "bath", t: "أستحمى" },
+      { em: "shirt", t: "ألبس البيجامة" },
+      { em: "book", t: "أسمع حكاية" },
+      { em: "bed", t: "أنام" }
+    ]}
+  ];
+  var feelings = [
+    { em: "happy", t: "أنا مبسوط" }, { em: "sad", t: "أنا زعلان" }, { em: "scared", t: "أنا خايف" },
+    { em: "upset", t: "أنا متضايق" }, { em: "tired", t: "أنا تعبان" }, { em: "hug", t: "عايز حضن" }
+  ];
+  var auRoutine = null, auStep = 0;
+
+  function renderRoutines(){
+    var g = $("#au-routines");
+    if(!g.children.length){
+      routines.forEach(function(r, i){
+        var b = document.createElement("button");
+        b.className = "card";
+        b.innerHTML = '<span class="em">' + ic(r.em) + '</span><span>' + r.name + '</span>';
+        b.addEventListener("click", function(){ startRoutine(i); });
+        g.appendChild(b);
+      });
+      var f = $("#au-feel");
+      feelings.forEach(function(x){
+        var b = document.createElement("button");
+        b.className = "feel";
+        b.innerHTML = '<span class="em">' + ic(x.em) + '</span><span>' + x.t + '</span>';
+        b.addEventListener("click", function(){ speak(x.t); });
+        f.appendChild(b);
+      });
+    }
+  }
+  function startRoutine(i){
+    auRoutine = routines[i];
+    auStep = 0;
+    $("#au-picker").classList.add("hide");
+    $("#au-run").classList.remove("hide");
+    renderStep();
+  }
+  function renderStep(){
+    var st = auRoutine.steps[auStep];
+    $("#au-em").innerHTML = ic(st.em);
+    $("#au-txt").textContent = st.t;
+    $("#au-num").textContent = "خطوة " + (auStep + 1) + " من " + auRoutine.steps.length;
+    var d = $("#au-dots");
+    d.innerHTML = "";
+    auRoutine.steps.forEach(function(_, i){
+      var i2 = document.createElement("i");
+      if(i <= auStep) i2.className = "on";
+      d.appendChild(i2);
+    });
+    speak(st.t);
+  }
+  $("#au-done").addEventListener("click", function(){
+    if(auStep < auRoutine.steps.length - 1){
+      auStep++;
+      renderStep();
+    } else {
+      $("#au-txt").textContent = "خلصت روتين " + auRoutine.name + " كله 👏";
+      $("#au-em").innerHTML = ic("party");
+      $("#au-num").textContent = "تمام!";
+      speak("برافو عليك، خلصت روتين " + auRoutine.name);
+      vib([80, 60, 80]);
+    }
+  });
+  $("#au-back").addEventListener("click", function(){
+    $("#au-run").classList.add("hide");
+    $("#au-picker").classList.remove("hide");
+    stopSpeech();
+  });
+
+
+  /* ---------------- theme, settings, reminders ---------------- */
+  var state = { theme: "light", vibrate: true, notif: false };
+  try{
+    state.theme = localStorage.getItem("sanad.theme") || "light";
+    state.vibrate = localStorage.getItem("sanad.vibrate") !== "0";
+    state.notif = localStorage.getItem("sanad.notif") === "1";
+    var savedRate = parseFloat(localStorage.getItem("sanad.rate"));
+    if(!isNaN(savedRate) && savedRate >= 0.5 && savedRate <= 1.6) rate = savedRate;
+  }catch(e){}
+
+  function saveState(){
+    try{
+      localStorage.setItem("sanad.theme", state.theme);
+      localStorage.setItem("sanad.vibrate", state.vibrate ? "1" : "0");
+      localStorage.setItem("sanad.notif", state.notif ? "1" : "0");
+      localStorage.setItem("sanad.rate", String(rate));
+    }catch(e){}
+  }
+
+  function applyTheme(t){
+    state.theme = (t === "dark") ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute("content", state.theme === "dark" ? "#0e1b2c" : "#f6f2e9");
+    $$("#set-theme button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-theme-set") === state.theme);
+    });
+    saveState();
+  }
+  applyTheme(state.theme);
+
+  function vib(p){ if(state.vibrate && navigator.vibrate) navigator.vibrate(p); }
+
+  /* reminders */
+  var reminders = [];
+  try{ reminders = JSON.parse(localStorage.getItem("sanad.reminders") || "[]"); }catch(e){ reminders = []; }
+  if(!Array.isArray(reminders)) reminders = [];
+
+  function saveReminders(){
+    try{ localStorage.setItem("sanad.reminders", JSON.stringify(reminders)); }catch(e){}
+    try{ if(window.Sanad && Sanad.setReminders) Sanad.setReminders(JSON.stringify(reminders)); }catch(e){}
+  }
+
+  function renderReminders(){
+    var l = $("#rem-list");
+    if(!l) return;
+    l.innerHTML = "";
+    if(!reminders.length){
+      l.innerHTML = '<p class="hint" style="margin:0 0 6px">مفيش تذكيرات لسه.</p>';
+      return;
+    }
+    reminders.forEach(function(r, i){
+      var d = document.createElement("div");
+      d.className = "rem";
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = r.time;
+      var x = document.createElement("button");
+      x.className = "x";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "امسح التذكير");
+      x.addEventListener("click", function(){
+        reminders.splice(i, 1);
+        saveReminders();
+        renderReminders();
+      });
+      d.appendChild(t);
+      var body = document.createElement("span");
+      body.textContent = r.text || "تذكير";
+      d.appendChild(body);
+      d.appendChild(x);
+      l.appendChild(d);
+    });
+  }
+
+  var firedKeys = {};
+  setInterval(function(){
+    if(!reminders.length) return;
+    var now = new Date();
+    var hh = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+    var day = now.toDateString();
+    reminders.forEach(function(r){
+      if(r.time !== hh) return;
+      var key = r.time + "|" + day;
+      if(firedKeys[key]) return;
+      firedKeys[key] = true;
+      var msg = r.text || "تذكير";
+      toast("⏰ " + msg, 6000);
+      vib([120, 80, 120]);
+      if(state.notif && "Notification" in window && Notification.permission === "granted"){
+        try{ new Notification("سند — تذكير", { body: msg, dir: "rtl", lang: "ar" }); }catch(e){}
+      }
+      if(synth) speak(msg);
+    });
+  }, 20000);
+
+  function renderSettings(){
+    applyTheme(state.theme);
+    $$("#set-fs button").forEach(function(b){
+      b.classList.toggle("on", +b.getAttribute("data-fs-set") === fsIdx);
+    });
+    var rv = $("#set-rate-val");
+    if(rv) rv.textContent = rate <= 0.8 ? "بطيء" : (rate >= 1.2 ? "سريع" : "عادي");
+    var v = $("#set-vibrate"); if(v) v.checked = state.vibrate;
+    var n = $("#set-notif"); if(n) n.checked = state.notif;
+    renderReminders();
+  }
+
+  $$("#set-theme button").forEach(function(b){
+    b.addEventListener("click", function(){
+      applyTheme(b.getAttribute("data-theme-set"));
+      toast(state.theme === "dark" ? "الشكل الغامق" : "الشكل الفاتح");
+    });
+  });
+  $$("#set-fs button").forEach(function(b){
+    b.addEventListener("click", function(){
+      fsIdx = +b.getAttribute("data-fs-set");
+      applyFs();
+      renderSettings();
+    });
+  });
+  $$("#set-rate button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var dir = +b.getAttribute("data-rate");
+      rate = Math.max(0.5, Math.min(1.6, +(rate + dir * 0.15).toFixed(2)));
+      saveState();
+      renderSettings();
+      speak("أهلاً بيك");
+    });
+  });
+  $("#set-vibrate").addEventListener("change", function(){
+    state.vibrate = this.checked;
+    saveState();
+    if(state.vibrate) vib(60);
+  });
+  $("#set-notif").addEventListener("change", function(){
+    var box = this;
+    if(!box.checked){ state.notif = false; saveState(); return; }
+    if(!("Notification" in window)){ toast("المتصفح مش بيدعم الإشعارات"); box.checked = false; return; }
+    if(Notification.permission === "granted"){ state.notif = true; saveState(); toast("الإشعارات شغالة"); return; }
+    Notification.requestPermission().then(function(pr){
+      state.notif = (pr === "granted");
+      box.checked = state.notif;
+      saveState();
+      toast(state.notif ? "الإشعارات شغالة" : "الإشعارات مرفوضة من المتصفح");
+    });
+  });
+  $("#rem-add").addEventListener("click", function(){
+    var t = $("#rem-time").value;
+    var txt = $("#rem-text").value.trim();
+    if(!t){ toast("اختار وقت الأول"); return; }
+    if(!txt) txt = "تذكير";
+    reminders.push({ time: t, text: txt });
+    reminders.sort(function(a, b){ return a.time < b.time ? -1 : 1; });
+    saveReminders();
+    $("#rem-text").value = "";
+    renderReminders();
+    toast("اتضاف: " + t + " — " + txt);
+  });
+  $("#set-test").addEventListener("click", function(){ speak("أنا سند، والصوت شغال تمام"); });
+  $("#set-clear").addEventListener("click", function(){
+    var b = $("#set-clear");
+    if(b.getAttribute("data-armed") !== "1"){
+      b.setAttribute("data-armed", "1");
+      b.textContent = "متأكد؟ دوس تاني";
+      setTimeout(function(){
+        b.removeAttribute("data-armed");
+        b.textContent = "امسح كل بيانات التطبيق";
+      }, 4000);
+      return;
+    }
+    try{
+      ["sanad.theme", "sanad.vibrate", "sanad.notif", "sanad.rate", "sanad.reminders", "ma3aya.fs"].forEach(function(k){ localStorage.removeItem(k); });
+    }catch(e){}
+    toast("اتمسحت البيانات");
+    setTimeout(function(){ location.reload(); }, 700);
+  });
+
+
+  /* ---------------- camera OCR (blind mode) ---------------- */
+  var camStream = null, tessLoading = null, camBusy = false;
+  function camState(t){ var el = $("#b-cam-state"); if(el) el.textContent = t; }
+  function speakLong(txt){
+    if(!synth) return;
+    var parts = txt.match(/[^.!?؟\n]+[.!?؟\n]?/g) || [txt];
+    var buf = "", chunks = [];
+    parts.forEach(function(p){
+      if((buf + p).length > 170){ if(buf.trim()) chunks.push(buf); buf = p; }
+      else buf += p;
+    });
+    if(buf.trim()) chunks.push(buf);
+    chunks.slice(0, 80).forEach(function(t){
+      var u = new SpeechSynthesisUtterance(t.trim());
+      u.lang = "ar-EG";
+      if(arVoice) u.voice = arVoice;
+      u.rate = rate; u.pitch = 1;
+      u.onerror = function(){};
+      synth.speak(u);
+    });
+  }
+  function loadTess(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    if(tessLoading) return tessLoading;
+    tessLoading = new Promise(function(res, rej){
+      var sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      sc.onload = function(){ window.Tesseract ? res(window.Tesseract) : rej(new Error("no lib")); };
+      sc.onerror = function(){ tessLoading = null; rej(new Error("load fail")); };
+      document.head.appendChild(sc);
+    });
+    return tessLoading;
+  }
+  function closeCam(){
+    if(camStream){ try{ camStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} camStream = null; }
+    var v = $("#b-video"); if(v) v.srcObject = null;
+    var p = $("#b-cam-panel"); if(p) p.classList.add("hide");
+  }
+  function openCam(){
+    var panel = $("#b-cam-panel");
+    if(!panel) return;
+    panel.classList.remove("hide");
+    $("#b-cam-out").classList.add("hide");
+    if(camStream){ camState("الكاميرا شغالة. ثبّت الورقة واضغط «صوّر واقرا»."); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      camState("المتصفح ده مش بيدعم الكاميرا. افتح التطبيق من كروم أو سفاري.");
+      speak("المتصفح ده مش بيدعم الكاميرا. افتح التطبيق من كروم أو سفاري.");
+      return;
+    }
+    camState("بفتح الكاميرا...");
+    speak("بفتح الكاميرا. ثبّت الورقة قدام الكاميرا، خلي الإضاءة كويسة، وبعدين اضغط صوّر واقرا.");
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    }).then(function(st){
+      camStream = st;
+      var v = $("#b-video");
+      v.srcObject = st;
+      var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+      camState("ثبّت الورقة في نص الشاشة، وبعدين اضغط «صوّر واقرا».");
+    }).catch(function(e){
+      camState("مش قادر أفتح الكاميرا. لازم تسمح للموقع باستخدام الكاميرا من إعدادات المتصفح، وتتأكد إن الصفحة مفتوحة على https.");
+      speak("مش قادر أفتح الكاميرا. لازم تسمح للموقع باستخدام الكاميرا.");
+    });
+  }
+  function shootPaper(){
+    if(camBusy) return;
+    var v = $("#b-video");
+    if(!camStream || !v.videoWidth){
+      camState("الكاميرا لسه مش جاهزة. استنى لحظة وجرّب تاني.");
+      speak("الكاميرا لسه مش جاهزة. استنى لحظة وجرب تاني.");
+      return;
+    }
+    camBusy = true;
+    var scale = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+    var c = document.createElement("canvas");
+    c.width = Math.round(v.videoWidth * scale);
+    c.height = Math.round(v.videoHeight * scale);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    camState("بقرا الصورة. أول مرة بيحمّل بيانات اللغة العربية، ممكن ياخد دقيقة.");
+    speak("بقرا الصورة. استنى شوية.");
+    loadTess().then(function(T){
+      return T.recognize(c, "ara", { logger: function(m){
+        if(m && m.status === "recognizing text") camState("بقرا... " + Math.round((m.progress || 0) * 100) + "%");
+      }});
+    }).then(function(r){
+      camBusy = false;
+      var txt = ((r && r.data && r.data.text) || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      if(txt.length < 3){
+        camState("مقدرتش أقرا حاجة واضحة. قرّب الورقة، حسّن الإضاءة، وخلي الورقة مفرودة ومش مايلة.");
+        speak("مقدرتش أقرا حاجة واضحة. قرّب الورقة وحسن الإضاءة وجرب تاني.");
+        return;
+      }
+      var out = $("#b-cam-out");
+      out.classList.remove("hide");
+      out.textContent = txt;
+      camState("خلصت. بقرا عليك النص.");
+      speakLong(txt);
+    }).catch(function(e){
+      camBusy = false;
+      camState("مش قادر أحمّل قارئ النصوص. أول مرة محتاج نت، وبعد كده بيشتغل من غير نت.");
+      speak("مش قادر أحمّل قارئ النصوص. محتاج نت أول مرة بس.");
+    });
+  }
+  var camBtn = $("#b-cam");
+  if(camBtn) camBtn.addEventListener("click", openCam);
+  var shootBtn = $("#b-shoot");
+  if(shootBtn) shootBtn.addEventListener("click", shootPaper);
+  var camClose = $("#b-cam-close");
+  if(camClose) camClose.addEventListener("click", function(){ closeCam(); camState("الكاميرا مقفولة."); });
+
+  /* settings button in every bar */
+  var gearSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  $$(".bar").forEach(function(bar){
+    if(bar.closest("#s-settings")) return;
+    if(bar.querySelector("[data-gear]")) return;
+    var b = document.createElement("button");
+    b.className = "iconbtn small";
+    b.setAttribute("data-gear", "1");
+    b.setAttribute("aria-label", "الإعدادات");
+    b.innerHTML = gearSvg;
+    b.addEventListener("click", function(){ show("settings"); });
+    bar.appendChild(b);
+  });
+
+
+  var homeGear = $("#home-gear");
+  if(homeGear) homeGear.addEventListener("click", function(){ show("settings"); });
+
+
+  /* ---------------- install (PWA) ---------------- */
+  var installEvent = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    installEvent = e;
+    var row = $("#set-install-row");
+    if(row) row.classList.remove("hide");
+  });
+  window.addEventListener("appinstalled", function(){
+    var row = $("#set-install-row");
+    if(row) row.classList.add("hide");
+    toast("سند اشتغل من الشاشة الرئيسية");
+  });
+  var installBtn = $("#set-install");
+  if(installBtn){
+    installBtn.addEventListener("click", function(){
+      if(!installEvent){ toast("التثبيت مش متاح من المتصفح ده. من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»."); return; }
+      installEvent.prompt();
+      installEvent = null;
+    });
+  }
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  var h = (location.hash || "").replace("#", "");
+  if(h && screenEl(h)) show(h); else { current = "home"; }
+  try{ ["sanad.counter","sanad.device","sanad.counted","sanad.pending"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  try{ if(window.Sanad && Sanad.setReminders) Sanad.setReminders(JSON.stringify(reminders)); }catch(e){}
+  if(!synth) toast("المتصفح مش بيدعم النطق، الكتابة شغالة عادي");
+
+  /* announce taps in blind mode for other buttons too */
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") show("home");
+  });
+})();
+</script>
+</body>
+</html>
