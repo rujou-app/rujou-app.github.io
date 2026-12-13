@@ -438,7 +438,7 @@ async function streamModel({ messages, system, onDelta, maxTokens = 2048 }) {
   if (!model) throw new Error("مفيش موديل محدد. افتح الإعدادات واضغط «جلب الموديلات المتاحة».");
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 90000);
+  const timer = setTimeout(() => ctrl.abort(), 150000);
   let res;
   try {
     if (state.provider === "gemini") {
@@ -468,7 +468,7 @@ async function streamModel({ messages, system, onDelta, maxTokens = 2048 }) {
     }
   } catch (e) {
     clearTimeout(timer);
-    if (e.name === "AbortError") throw new Error("الطلب خد وقت أطول من ٩٠ ثانية واتوقف. جرّب تاني.");
+    if (e.name === "AbortError") throw new Error("الطلب خد وقت أطول من دقيقتين ونص واتوقف. جرّب تاني.");
     throw new Error("مش قادر أوصل للمزوّد. اتأكد من النت وجرّب تاني.");
   }
   clearTimeout(timer);
