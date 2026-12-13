@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFDF8">
+<title>نويا — مساعد الكتابة المصرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16233A; --text:#41506A; --paper:#FFFDF8; --cream:#F8F4EC; --gold:#A8843F;
+  --line:#E3DCCB; --line-soft:#EDE7D9; --danger:#8C3B2E;
+  --kufi:"Noto Kufi Arabic",system-ui,"Segoe UI",sans-serif;
+  --sans:"Noto Sans Arabic",system-ui,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--text);
+  font-family:var(--sans); font-size:15px; line-height:1.85;
+  -webkit-text-size-adjust:100%;
+}
+.app{max-width:720px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+header.top{border-bottom:1px solid var(--line);background:var(--cream);padding:14px 18px 12px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-family:var(--kufi);font-weight:700;font-size:22px;color:var(--ink);margin:0;letter-spacing:0}
+.brand .rule{width:22px;height:2px;background:var(--gold);display:inline-block;transform:translateY(-5px)}
+.brand .sub{font-size:12px;color:var(--gold);font-family:var(--kufi);font-weight:600}
+.tabs{display:flex;gap:22px;margin-top:12px}
+.tab{
+  background:none;border:0;padding:6px 0 8px;font-family:var(--kufi);font-weight:600;font-size:14px;
+  color:var(--text);border-bottom:2px solid transparent;cursor:pointer
+}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.pane{display:none;flex:1;min-height:0;flex-direction:column}
+.pane.active{display:flex}
+.pad{padding:16px 18px}
+.hint{font-size:13px;color:#6B7793;margin:0}
+.label{font-family:var(--kufi);font-size:12px;font-weight:600;color:var(--gold);margin:0 0 6px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px 15px}
+.card + .card{margin-top:12px}
+.card h3{font-family:var(--kufi);font-size:14px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.card p{margin:0 0 10px}
+a{color:var(--ink);text-decoration-color:var(--gold);text-underline-offset:3px}
+button{font-family:var(--sans);font-size:14px}
+.btn{
+  background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:6px;
+  padding:10px 16px;cursor:pointer;font-family:var(--kufi);font-weight:600;font-size:13px
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:6px 12px;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.row .btn{width:auto}
+input[type=text],input[type=password],textarea,select{
+  width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  padding:11px 12px;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7
+}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:-2px}
+textarea{resize:vertical}
+.field{margin-bottom:14px}
+.field .label{display:block}
+/* chat */
+.chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-start;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:var(--ink)}
+.msg.bot{align-self:flex-end;padding:2px 2px 2px 10px;border-right:2px solid var(--gold);color:var(--ink)}
+.msg.bot .who{display:block;font-family:var(--kufi);font-size:11px;font-weight:600;color:var(--gold);margin-bottom:2px}
+.msg.err{align-self:stretch;border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:10px 13px;font-size:14px;background:var(--paper)}
+.composer{border-top:1px solid var(--line);background:var(--cream);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;min-height:44px;max-height:120px;background:var(--paper)}
+.empty{padding:22px 18px;color:#6B7793}
+.empty h2{font-family:var(--kufi);font-size:16px;color:var(--ink);margin:0 0 8px;font-weight:600}
+/* story */
+.out-block{margin-top:14px}
+.out-block .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.out-block h3{font-family:var(--kufi);font-size:13px;font-weight:600;color:var(--gold);margin:0}
+.out-body{white-space:pre-wrap;border-right:2px solid var(--line);padding-right:12px;color:var(--ink);font-size:15px}
+.status{font-size:13px;color:#6B7793;margin-top:10px;min-height:20px}
+.status.bad{color:var(--danger)}
+footer{border-top:1px solid var(--line);padding:12px 18px;font-size:11.5px;color:#8A93A8;text-align:center;background:var(--cream)}
+.kv{font-size:13px;color:var(--text);margin:0 0 6px}
+.kv b{font-family:var(--kufi);font-weight:600;color:var(--ink);font-size:12px}
+.soon{font-size:12.5px;color:#8A93A8;border-top:1px dashed var(--line);padding-top:10px;margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:760px){ body{font-size:16px} .app{border-inline:1px solid var(--line-soft)} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="rule"></span>
+      <h1>نويا</h1>
+      <span class="sub">مساعد الكتابة المصرية</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="أقسام نويا">
+      <button class="tab" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected="true" data-pane="chat">شات</button>
+      <button class="tab" role="tab" id="tab-story" aria-controls="pane-story" aria-selected="false" data-pane="story">حكاية</button>
+      <button class="tab" role="tab" id="tab-study" aria-controls="pane-study" aria-selected="false" data-pane="study">مذاكرة</button>
+      <button class="tab" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="false" data-pane="library">مكتبة</button>
+      <button class="tab" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" data-pane="settings">الإعدادات</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= شات ================= -->
+    <section class="pane active" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="chatInput" rows="1" placeholder="اكتب رسالتك بالمصري…" aria-label="رسالتك"></textarea>
+        <button class="btn" id="sendBtn">إرسال</button>
+      </div>
+    </section>
+
+    <!-- ================= حكاية ================= -->
+    <section class="pane" id="pane-story" role="tabpanel" aria-labelledby="tab-story">
+      <div class="pad">
+        <div class="field">
+          <label class="label" for="storyInput">حكايتك</label>
+          <textarea id="storyInput" rows="7" placeholder="الصق الحكاية هنا، أو اكتب فكرتها في سطرين…"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="storyBtn">حوّل الحكاية</button>
+          <button class="btn ghost" id="ideasBtn">أفكار من الموضوع</button>
+          <button class="btn ghost small" id="storyClear">تفريغ</button>
+        </div>
+        <div class="status" id="storyStatus"></div>
+        <div id="storyOut"></div>
+        <p class="soon">الفيديو وتوليد الصور مش في النسخة دي. اللي بيطلع هنا: نص السكريبت والمشاهد والكابشن، وتصوّرهم بنفسك.</p>
+      </div>
+    </section>
+
+
+    <!-- ================= مذاكرة ================= -->
+    <section class="pane" id="pane-study" role="tabpanel" aria-labelledby="tab-study">
+      <div class="pad">
+        <div class="field">
+          <label class="label" for="studyInput">النوت أو الموضوع</label>
+          <textarea id="studyInput" rows="7" placeholder="الصق النوت، أو اكتب اسم الدرس…"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="studyBtn">بسّط واعمل أسئلة</button>
+        </div>
+        <div class="status" id="studyStatus"></div>
+        <div id="studyOut"></div>
+      </div>
+    </section>
+
+    <!-- ================= مكتبة ================= -->
+    <section class="pane" id="pane-library" role="tabpanel" aria-labelledby="tab-library">
+      <div class="pad">
+        <p class="hint">كل اللي بتحفظه هنا بيتخزن على جهازك بس، ومفيش حاجة بتترفع على أي سيرفر.</p>
+        <div id="libraryList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ================= الإعدادات ================= -->
+    <section class="pane" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="pad">
+        <div class="card">
+          <h3>المفتاح والمزوّد</h3>
+          <div class="field">
+            <label class="label" for="provider">المزوّد</label>
+            <select id="provider">
+              <option value="groq">Groq (مجاني)</option>
+              <option value="gemini">Google AI Studio — Gemini (مجاني)</option>
+              <option value="openrouter">OpenRouter (موديلات مجانية)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="apiKey">المفتاح</label>
+            <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="الصق المفتاح هنا">
+          </div>
+          <div class="field">
+            <label class="label" for="model">الموديل</label>
+            <input type="text" id="model" autocomplete="off" spellcheck="false" placeholder="اسم الموديل">
+            <div class="row" style="margin-top:8px">
+              <button class="btn ghost small" id="listModels">جلب الموديلات المتاحة</button>
+            </div>
+            <select id="modelPick" style="display:none;margin-top:8px"></select>
+          </div>
+          <div class="row">
+            <button class="btn" id="saveKey">حفظ</button>
+            <button class="btn ghost small" id="clearKey">حذف المفتاح</button>
+          </div>
+          <div class="status" id="keyStatus"></div>
+          <p class="hint" id="providerNote"></p>
+        </div>
+
+        <div class="card" id="setupCard">
+          <h3>مفيش مفتاح لسه؟</h3>
+          <p>١. افتح <a id="keyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> وسجّل بحساب جوجل.</p>
+          <p>٢. اضغط «Create API key» وانسخ المفتاح.</p>
+          <p>٣. ارجع هنا، الصقه في خانة المفتاح، واضغط حفظ.</p>
+          <p class="hint">مجاني، ومن غير كارت. المفتاح بيتخزن على جهازك بس ومش بيتبعت لأي مكان غير المزوّد نفسه.</p>
+        </div>
+
+        <div class="card">
+          <h3>حالة التشغيل</h3>
+          <p class="kv"><b>المزوّد:</b> <span id="stProvider">—</span></p>
+          <p class="kv"><b>الموديل:</b> <span id="stModel">—</span></p>
+          <p class="kv"><b>المفتاح:</b> <span id="stKey">—</span></p>
+          <div class="soon">
+            المرحلة الجاية (مش موجودة هنا): توليد صور المشاهد بستايل القناة، وربط يوتيوب وتيك توك برفع بموافقتك.
+            كل واحدة فيهم محتاجة تسجيل تطبيق عندهم وموافقة صريحة منك، فمفيش أي ربط متعمول في النسخة دي.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>نويا — المفتاح على جهازك، ومفيش سيرفر بيعدّي عليه كلامك. صُمّم بواسطة هيام أيمن</footer>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   نويا — النسخة الأولى (بروتوتايب صفحة واحدة، بدون سيرفر)
+   المفتاح بيتخزن في localStorage على جهاز المستخدم بس.
+   ===================================================================== */
+
+/* ---------- مزوّدون: كل واحد ليه طبقة مجانية، والاتصال من المتصفح مباشر ---------- */
+const PROVIDERS = {
+  gemini: {
+    label: "Google AI Studio — Gemini",
+    base: "https://generativelanguage.googleapis.com",
+    keyUrl: "https://aistudio.google.com/apikey",
+    defaultModel: "gemini-3.8-flash",
+    note: "طبقة مجانية من غير كارت. جوجل مبقتش تنشر الأرقام، وبتظهر في AI Studio بتاعك. قياسات مستقلة بتقول حوالي ٢٠ رسالة في اليوم — لو محتاج أكتر، حوّل لـGroq.",
+    modelsPath: "/v1beta/models?pageSize=200",
+    pickModels: j => (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => m.name.replace(/^models\//, ""))
+  },
+  groq: {
+    label: "Groq",
+    base: "https://api.groq.com",
+    keyUrl: "https://console.groq.com/keys",
+    defaultModel: "openai/gpt-oss-120b",
+    note: "طبقة مجانية من غير كارت. الحدود اليومية لكل موديل بتظهر في صفحة Limits في حسابك.",
+    modelsPath: "/openai/v1/models",
+    pickModels: j => (j.data || []).map(m => m.id)
+  },
+  openrouter: {
+    label: "OpenRouter",
+    base: "https://openrouter.ai",
+    keyUrl: "https://openrouter.ai/keys",
+    defaultModel: "",
+    note: "الموديلات اللي آخر اسمها :free مجانية: ٢٠ طلب في الدقيقة و٥٠ في اليوم. بيرتفعوا لـ١٠٠٠ في اليوم بعد شراء رصيد ١٠ دولار مرة واحدة.",
+    modelsPath: "/api/v1/models",
+    pickModels: j => (j.data || []).filter(m => /:free$/.test(m.id)).map(m => m.id)
+  }
+};
+
+const LS = {
+  provider: "noya.provider",
+  key: p => "noya.key." + p,
+  model: p => "noya.model." + p,
+  chat: "noya.chat",
+  library: "noya.library"
+};
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nowISO = () => new Date().toISOString();
+
+/* قراءة آمنة من localStorage (متصفحات الموبايل بتمنع أحيانًا) */
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+const state = {
+  provider: lsGet(LS.provider, "groq"),
+  busy: false
+};
+if (!PROVIDERS[state.provider]) state.provider = "groq";
+
+function currentKey() { return lsGet(LS.key(state.provider), ""); }
+function currentModel() { return lsGet(LS.model(state.provider), PROVIDERS[state.provider].defaultModel); }
+
+/* ---------- التابات ---------- */
+function showPane(name) {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.pane === name)));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + name));
+  if (name === "library") renderLibrary();
+  if (name === "settings") refreshSettingsUI();
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showPane(t.dataset.pane)));
+
+/* ---------- الإعدادات ---------- */
+function refreshSettingsUI() {
+  const P = PROVIDERS[state.provider];
+  $("#provider").value = state.provider;
+  $("#apiKey").value = currentKey();
+  $("#model").value = currentModel();
+  $("#providerNote").textContent = P.note;
+  $("#keyLink").href = P.keyUrl;
+  $("#keyLink").textContent = state.provider === "gemini" ? "Google AI Studio" : P.label;
+  $("#stProvider").textContent = P.label;
+  $("#stModel").textContent = currentModel() || "مش محدد";
+  $("#stKey").textContent = currentKey() ? "محفوظ على الجهاز" : "مفيش مفتاح";
+  $("#setupCard").style.display = currentKey() ? "none" : "";
+}
+
+$("#provider").addEventListener("change", e => {
+  state.provider = e.target.value;
+  lsSet(LS.provider, state.provider);
+  $("#modelPick").style.display = "none";
+  refreshSettingsUI();
+  renderChatEmptyState();
+});
+
+$("#saveKey").addEventListener("click", () => {
+  const key = $("#apiKey").value.trim();
+  const model = $("#model").value.trim();
+  if (!key) { setStatus("#keyStatus", "اكتب المفتاح الأول.", true); return; }
+  lsSet(LS.key(state.provider), key);
+  if (model) lsSet(LS.model(state.provider), model);
+  setStatus("#keyStatus", "اتحفظ على الجهاز.", false);
+  refreshSettingsUI();
+  renderChatEmptyState();
+});
+
+$("#clearKey").addEventListener("click", () => {
+  lsDel(LS.key(state.provider));
+  setStatus("#keyStatus", "اتحذف المفتاح من الجهاز.", false);
+  refreshSettingsUI();
+  renderChatEmptyState();
+});
+
+$("#listModels").addEventListener("click", async () => {
+  const key = $("#apiKey").value.trim() || currentKey();
+  if (!key) { setStatus("#keyStatus", "محتاج المفتاح الأول عشان أجيب الموديلات.", true); return; }
+  const P = PROVIDERS[state.provider];
+  setStatus("#keyStatus", "بجيب الموديلات…", false);
+  try {
+    const res = await fetch(apiBase(P) + P.modelsPath, { headers: authHeaders(state.provider, key) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(friendlyError(res.status, j));
+    const list = P.pickModels(j);
+    if (!list.length) { setStatus("#keyStatus", "مفيش موديلات نصّية ظاهرة على المفتاح ده.", true); return; }
+    const sel = $("#modelPick");
+    sel.innerHTML = "";
+    list.sort().forEach(m => { const o = el("option", null, m); o.value = m; sel.appendChild(o); });
+    sel.style.display = "";
+    sel.value = currentModel() && list.includes(currentModel()) ? currentModel() : list[0];
+    setStatus("#keyStatus", "اختار الموديل من القائمة.", false);
+  } catch (e) {
+    setStatus("#keyStatus", e.message || "معرفتش أجيب الموديلات.", true);
+  }
+});
+
+$("#modelPick").addEventListener("change", e => {
+  $("#model").value = e.target.value;
+  lsSet(LS.model(state.provider), e.target.value);
+  setStatus("#keyStatus", "الموديل اتحدد. اضغط حفظ.", false);
+  refreshSettingsUI();
+});
+
+function setStatus(sel, text, bad) {
+  const n = $(sel);
+  n.textContent = text;
+  n.classList.toggle("bad", !!bad);
+}
+
+/* العنوان اللي بنكلّم بيه المزوّد — قابل للتغيير في الاختبار المحلي بس */
+function apiBase(P) {
+  const dev = isDev();
+  if (dev) {
+    const q = new URLSearchParams(location.search).get("base");
+    if (q) return q.replace(/\/$/, "");
+  }
+  return P.base;
+}
+function isDev() {
+  return location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+}
+function authHeaders(provider, key) {
+  if (provider === "gemini") return { "x-goog-api-key": key };
+  const h = { Authorization: "Bearer " + key };
+  if (provider === "openrouter") { h["X-Title"] = "Noya"; h["HTTP-Referer"] = location.origin; }
+  return h;
+}
+function friendlyError(status, body) {
+  const msg = (body && (body.error && (body.error.message || body.error)) || body && body.message || "").toString().slice(0, 300);
+  if (status === 400 && /api key|API_KEY|invalid/i.test(msg)) return "المفتاح مش مقبول. اتأكد إنك نسخته كامل.";
+  if (status === 401 || status === 403) return "المفتاح مش مسموح بيه أو منتهي. اعمل مفتاح جديد من نفس الصفحة.";
+  if (status === 429) return "خلص حد الاستخدام المجاني دلوقتي. استنى شوية، أو حوّل لمزوّد تاني من الإعدادات.";
+  if (status === 404) return "الموديل ده مش موجود على المفتاح. اضغط «جلب الموديلات المتاحة» واختار واحد.";
+  if (status >= 500) return "المزوّد عنده مشكلة دلوقتي. جرّب تاني بعد شوية.";
+  return "حصل خطأ (" + status + ")" + (msg ? ": " + msg : "");
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   محرّك الكلام مع الموديل — تدفّق حرف بحرف (SSE) على طول من المتصفح
+   ===================================================================== */
+const NOYA_SYSTEM = [
+  "انت «نويا»، مساعد كتابة مصري. بتتكلم مصري بسيط وودود، ومختصر.",
+  "بتساعد كتّاب مبتدئين في الحكايات والسيناريو والكلمات.",
+  "لو الطلب ناقص تفصيلة مهمة، اسأل سؤال واحد بس قبل ما تكمل.",
+  "مبتدّعش معلومات ولا أرقام، ولو مش متأكد قول مش متأكد.",
+  "استخدم صيغة المذكر المحايدة في الكلام عن المستخدم."
+].join(" ");
+
+async function streamModel({ messages, system, onDelta, maxTokens = 2048 }) {
+  const P = PROVIDERS[state.provider];
+  const key = currentKey();
+  const model = currentModel();
+  if (!key) throw new Error("مفيش مفتاح. افتح الإعدادات وحط مفتاح مجاني الأول.");
+  if (!model) throw new Error("مفيش موديل محدد. افتح الإعدادات واضغط «جلب الموديلات المتاحة».");
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  let res;
+  try {
+    if (state.provider === "gemini") {
+      res = await fetch(apiBase(P) + "/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: Object.assign({ "content-type": "application/json" }, authHeaders("gemini", key)),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system || NOYA_SYSTEM }] },
+          contents: messages.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+          generationConfig: { temperature: 0.9, maxOutputTokens: maxTokens }
+        })
+      });
+    } else {
+      res = await fetch(apiBase(P) + (state.provider === "groq" ? "/openai/v1/chat/completions" : "/api/v1/chat/completions"), {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: Object.assign({ "content-type": "application/json" }, authHeaders(state.provider, key)),
+        body: JSON.stringify({
+          model,
+          stream: true,
+          temperature: 0.9,
+          max_tokens: maxTokens,
+          messages: [{ role: "system", content: system || NOYA_SYSTEM }].concat(messages)
+        })
+      });
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    if (e.name === "AbortError") throw new Error("الطلب خد وقت أطول من ٩٠ ثانية واتوقف. جرّب تاني.");
+    throw new Error("مش قادر أوصل للمزوّد. اتأكد من النت وجرّب تاني.");
+  }
+  clearTimeout(timer);
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(friendlyError(res.status, body));
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", full = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (!data || data === "[DONE]") continue;
+      let j; try { j = JSON.parse(data); } catch (e) { continue; }
+      const piece = state.provider === "gemini"
+        ? ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || "").join("")
+        : ((j.choices && j.choices[0] && (j.choices[0].delta && j.choices[0].delta.content || j.choices[0].message && j.choices[0].message.content)) || "");
+      if (piece) { full += piece; onDelta && onDelta(piece, full); }
+    }
+  }
+  return full;
+}
+
+/* =====================================================================
+   تاب الشات
+   ===================================================================== */
+let chat = [];
+try { chat = JSON.parse(lsGet(LS.chat, "[]")) || []; } catch (e) { chat = []; }
+
+function renderChatEmptyState() {
+  const log = $("#chatLog");
+  log.innerHTML = "";
+  if (!chat.length) {
+    const box = el("div", "empty");
+    box.appendChild(el("h2", null, "ابدأ من هنا"));
+    if (!currentKey()) {
+      box.appendChild(el("p", null, "نويا محتاج مفتاح مجاني عشان يشتغل. المفتاح بيتحفظ على جهازك، ومفيش سيرفر بيعدّي عليه كلامك."));
+      const b = el("button", "btn", "افتح الإعدادات");
+      b.addEventListener("click", () => showPane("settings"));
+      box.appendChild(b);
+    } else {
+      box.appendChild(el("p", null, "اسأل عن حكايتك، أو اطلب فكرة، أو خلّيه يظبط جملة مش مظبوطة."));
+    }
+    log.appendChild(box);
+    return;
+  }
+  chat.forEach(m => log.appendChild(bubble(m.role, m.content)));
+}
+
+function bubble(role, text) {
+  if (role === "error") return el("div", "msg err", text);
+  if (role === "user") return el("div", "msg user", text);
+  const n = el("div", "msg bot");
+  n.appendChild(el("span", "who", "نويا"));
+  n.appendChild(document.createTextNode(text));
+  return n;
+}
+
+function appendBubble(role, text) {
+  const log = $("#chatLog");
+  const empty = log.querySelector(".empty");
+  if (empty) empty.remove();
+  const n = bubble(role, text);
+  log.appendChild(n);
+  log.scrollTop = log.scrollHeight;
+  return n;
+}
+
+function setBotText(node, text) {
+  node.textContent = "";
+  node.appendChild(el("span", "who", "نويا"));
+  node.appendChild(document.createTextNode(text));
+  $("#chatLog").scrollTop = $("#chatLog").scrollHeight;
+}
+
+async function sendChat() {
+  if (state.busy) return;
+  const input = $("#chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!currentKey()) {
+    appendBubble("error", "مفيش مفتاح محفوظ. افتح الإعدادات وحط مفتاح مجاني الأول.");
+    return;
+  }
+  input.value = "";
+  input.style.height = "auto";
+  chat.push({ role: "user", content: text });
+  appendBubble("user", text);
+  const node = appendBubble("bot", "…");
+  state.busy = true;
+  $("#sendBtn").disabled = true;
+  let acc = "";
+  try {
+    await streamModel({
+      messages: chat.slice(-20),
+      onDelta: (_d, full) => { acc = full; setBotText(node, full); }
+    });
+    chat.push({ role: "assistant", content: acc });
+  } catch (e) {
+    node.remove();
+    appendBubble("error", e.message || "حصل خطأ.");
+  } finally {
+    state.busy = false;
+    $("#sendBtn").disabled = false;
+    lsSet(LS.chat, JSON.stringify(chat.slice(-40)));
+  }
+}
+
+$("#sendBtn").addEventListener("click", sendChat);
+$("#chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+$("#chatInput").addEventListener("input", e => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+});
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   تاب حكاية + أفكار + مذاكرة
+   ===================================================================== */
+const MARK = /^###\s*(.+?)\s*$/gm;
+
+function parseSections(text) {
+  const out = [];
+  let m, last = null, idx = 0;
+  MARK.lastIndex = 0;
+  const marks = [];
+  while ((m = MARK.exec(text)) !== null) marks.push({ title: m[1], start: m.index, end: MARK.lastIndex });
+  if (!marks.length) return [{ title: "", body: text.trim() }];
+  if (marks[0].start > 0) {
+    const pre = text.slice(0, marks[0].start).trim();
+    if (pre) out.push({ title: "", body: pre });
+  }
+  marks.forEach((mk, i) => {
+    const body = text.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : text.length).trim();
+    out.push({ title: mk.title, body });
+  });
+  return out.filter(s => s.body || s.title);
+}
+
+const STORY_PROMPT = `حوّل الحكاية دي لشغل جاهز لقناة شورتس.
+اكتب بالمصري، بأسلوب راوي بيحكي بسرعة وتشويق، جمل قصيرة.
+رجّع الأقسام دي بالظبط وبالترتيب ده، وكل قسم يبدأ بسطر فيه ### وبعده اسم القسم:
+###عنوان
+عنوان واحد جذاب للفيديو، أقل من ٦٠ حرف.
+###سكريبت
+من ٥ لـ٧ سطور تعليق صوتي بس، كل سطر في سطر لوحده، بدون أرقام ولا كلام إخراجي.
+###مشاهد
+وصف المشهد لكل سطر من السكريبت، كل مشهد في سطر: مكان + اللي بيتحرك + إحساس الصورة.
+###كابشن
+كابشن قصير للشورت، أقل من ١٥٠ حرف، وجملة تشويق في الآخر.
+###وصف
+وصف الفيديو ليوتيوب في ٣ سطور.
+###هاشتاجات
+من ٨ لـ١٢ هاشتاج مفصولة بمسافة، عربي وإنجليزي.
+لو الحكاية ناقصة تفصيلة مهمة، اكتب في أول سطر: «محتاج توضيح:» واسأل سؤال واحد بس، وبعدها كمّل بافتراض معقول.`;
+
+const IDEAS_PROMPT = `الموضوع اللي هكتبه لك محتاج أفكار حكايات قصيرة لقناة شورتس مصرية.
+رجّع القسم ده بس:
+###أفكار
+من ٦ لـ٨ أفكار، كل فكرة في سطرين: اسم الفكرة، وبعدها جملة واحدة عن الحبكة واللحظة اللي بتقلب الحكاية.
+خلي الأفكار مختلفة عن بعضها في النوع (تشويق، عائلي، فانتازيا، كوميدي خفيف)، ومناسبة لحكاية تتقال في دقيقة.`;
+
+const STUDY_PROMPT = `انت بتبسّط مادة دراسية لطالب.
+رجّع الأقسام دي بالظبط:
+###شرح
+شرح مبسّط بالمصري في فقرات قصيرة، بمثال من الحياة اليومية، وبعدها أهم ٣ نقاط للحفظ.
+###أسئلة
+من ٦ لـ٨ أسئلة مراجعة (خليط اختيار من متعدد وصح/غلط وأسئلة قصيرة)، وكل سؤال وبعده إجابته في سطر منفصل يبدأ بـ«الإجابة:».
+لو النص ناقص أو مش واضح، قول كده في أول سطر ومتألّفش محتوى.`;
+
+function renderSections(container, sections, kind) {
+  container.innerHTML = "";
+  sections.forEach(s => {
+    const wrap = el("div", "out-block");
+    const head = el("div", "head");
+    head.appendChild(el("h3", null, s.title || "النص"));
+    const btns = el("div", "row");
+    const copy = el("button", "btn ghost small", "نسخ");
+    copy.addEventListener("click", () => copyText(s.body, copy));
+    btns.appendChild(copy);
+    const listen = el("button", "btn ghost small", "اسمع");
+    listen.addEventListener("click", () => toggleSpeak(s.body, listen));
+    btns.appendChild(listen);
+    head.appendChild(btns);
+    wrap.appendChild(head);
+    wrap.appendChild(el("div", "out-body", s.body));
+    container.appendChild(wrap);
+  });
+
+  const bar = el("div", "row");
+  bar.style.marginTop = "18px";
+  const save = el("button", "btn", "احفظ في المكتبة");
+  save.addEventListener("click", () => {
+    const titleSec = sections.find(s => /عنوان/.test(s.title));
+    const title = (titleSec ? titleSec.body.split("\n")[0] : (sections[0].body || "").split("\n")[0]).slice(0, 70) || "بدون عنوان";
+    saveToLibrary({ kind, title, raw: sections.map(s => (s.title ? "###" + s.title + "\n" : "") + s.body).join("\n\n") });
+    save.textContent = "اتحفظ ✓";
+    save.disabled = true;
+  });
+  bar.appendChild(save);
+  container.appendChild(bar);
+}
+
+async function copyText(text, btn) {
+  const old = btn.textContent;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = el("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    btn.textContent = "اتنسخ ✓";
+  } catch (e) { btn.textContent = "منسخش"; }
+  setTimeout(() => { btn.textContent = old; }, 1600);
+}
+
+/* ---------- الصوت: TTS بتاع المتصفح، مجاني، بدون مفتاح ---------- */
+let speakingBtn = null;
+function ttsSupported() { return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function"; }
+function arabicVoice() {
+  try { return (speechSynthesis.getVoices() || []).find(v => /^ar/i.test(v.lang)) || null; } catch (e) { return null; }
+}
+function toggleSpeak(text, btn) {
+  if (!ttsSupported()) {
+    setStatus("#storyStatus", "الصوت مش متاح على المتصفح ده. النص موجود، وتقدر تنسخه وتسمعه من تطبيق تاني.", true);
+    return;
+  }
+  if (speechSynthesis.speaking && speakingBtn === btn) {
+    speechSynthesis.cancel(); btn.textContent = "اسمع"; speakingBtn = null; return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/###.*$/gm, ""));
+  const v = arabicVoice();
+  u.lang = v ? v.lang : "ar-EG";
+  if (v) u.voice = v;
+  u.rate = 0.95;
+  u.onend = () => { btn.textContent = "اسمع"; speakingBtn = null; };
+  u.onerror = () => { btn.textContent = "اسمع"; speakingBtn = null; setStatus("#storyStatus", "الصوت العربي مش متاح على الجهاز ده. جرّب تثبيت صوت عربي من إعدادات الجهاز.", true); };
+  btn.textContent = "وقف";
+  speakingBtn = btn;
+  speechSynthesis.speak(u);
+  if (!v) setStatus("#storyStatus", "مفيش صوت عربي مثبّت على الجهاز، فهيتقرا بصوت المتصفح الافتراضي.", false);
+}
+
+/* ---------- تشغيل التوليد ---------- */
+async function runPrompt({ promptText, targetSel, statusSel, kind, maxTokens }) {
+  if (state.busy) return;
+  if (!currentKey()) { setStatus(statusSel, "محتاج مفتاح الأول. افتح الإعدادات.", true); showPane("settings"); return; }
+  const target = $(targetSel);
+  target.innerHTML = "";
+  setStatus(statusSel, "بيكتب…", false);
+  state.busy = true;
+  let acc = "";
+  const live = el("div", "out-block");
+  const body = el("div", "out-body", "");
+  live.appendChild(body);
+  target.appendChild(live);
+  try {
+    await streamModel({
+      messages: [{ role: "user", content: promptText }],
+      maxTokens: maxTokens || 2048,
+      onDelta: (_d, full) => { acc = full; body.textContent = full; }
+    });
+    const sections = parseSections(acc);
+    renderSections(target, sections, kind);
+    setStatus(statusSel, "تم. راجع النص قبل ما تنشره.", false);
+  } catch (e) {
+    target.innerHTML = "";
+    setStatus(statusSel, e.message || "حصل خطأ.", true);
+  } finally {
+    state.busy = false;
+  }
+}
+
+$("#storyBtn").addEventListener("click", () => {
+  const v = $("#storyInput").value.trim();
+  if (!v) { setStatus("#storyStatus", "اكتب الحكاية أو فكرتها الأول.", true); return; }
+  runPrompt({ promptText: STORY_PROMPT + "\n\nالحكاية:\n" + v, targetSel: "#storyOut", statusSel: "#storyStatus", kind: "story" });
+});
+$("#ideasBtn").addEventListener("click", () => {
+  const v = $("#storyInput").value.trim();
+  if (!v) { setStatus("#storyStatus", "اكتب الموضوع الأول.", true); return; }
+  runPrompt({ promptText: IDEAS_PROMPT + "\n\nالموضوع:\n" + v, targetSel: "#storyOut", statusSel: "#storyStatus", kind: "ideas", maxTokens: 1500 });
+});
+$("#storyClear").addEventListener("click", () => { $("#storyInput").value = ""; $("#storyOut").innerHTML = ""; setStatus("#storyStatus", "", false); });
+
+$("#studyBtn").addEventListener("click", () => {
+  const v = $("#studyInput").value.trim();
+  if (!v) { setStatus("#studyStatus", "الصق النوت أو اكتب الموضوع الأول.", true); return; }
+  runPrompt({ promptText: STUDY_PROMPT + "\n\nالمادة:\n" + v, targetSel: "#studyOut", statusSel: "#studyStatus", kind: "study", maxTokens: 2500 });
+});
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   المكتبة — محفوظات على الجهاز بس
+   ===================================================================== */
+function library() { try { return JSON.parse(lsGet(LS.library, "[]")) || []; } catch (e) { return []; } }
+function saveToLibrary({ kind, title, raw }) {
+  const list = library();
+  list.unshift({ id: "s" + Date.now(), at: nowISO(), kind, title, raw });
+  lsSet(LS.library, JSON.stringify(list.slice(0, 200)));
+}
+function renderLibrary() {
+  const box = $("#libraryList");
+  const list = library();
+  box.innerHTML = "";
+  if (!list.length) {
+    box.appendChild(el("p", "hint", "المكتبة فاضية. أي حكاية أو مذاكرة تعملها، اضغط «احفظ في المكتبة» وهتلاقيها هنا."));
+    return;
+  }
+  const kindName = { story: "حكاية", ideas: "أفكار", study: "مذاكرة" };
+  list.forEach(item => {
+    const card = el("div", "card");
+    const h = el("h3", null, item.title || "بدون عنوان");
+    card.appendChild(h);
+    const d = new Date(item.at);
+    card.appendChild(el("p", "hint", (kindName[item.kind] || "") + " — " + d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })));
+    const row = el("div", "row");
+    const open = el("button", "btn ghost small", "افتح");
+    const body = el("div");
+    open.addEventListener("click", () => {
+      if (body.childElementCount) { body.innerHTML = ""; open.textContent = "افتح"; return; }
+      renderSections(body, parseSections(item.raw), item.kind);
+      open.textContent = "اقفل";
+    });
+    const del = el("button", "btn ghost small", "حذف");
+    del.addEventListener("click", () => {
+      const rest = library().filter(x => x.id !== item.id);
+      lsSet(LS.library, JSON.stringify(rest));
+      renderLibrary();
+    });
+    row.appendChild(open); row.appendChild(del);
+    card.appendChild(row);
+    card.appendChild(body);
+    box.appendChild(card);
+  });
+}
+
+/* =====================================================================
+   أماكن المراحل الجاية — متوصّلة عمدًا لسه (مفيش صور ولا رفع)
+   ===================================================================== */
+async function generateSceneImages(/* scenes, style */) {
+  throw new Error("صور المشاهد مش متوصّلة في النسخة دي.");
+}
+async function publishToYouTube(/* payload */) {
+  throw new Error("الرفع على يوتيوب مش متوصّل. محتاج تسجيل تطبيق وموافقة صريحة.");
+}
+async function publishToTikTok(/* payload */) {
+  throw new Error("الرفع على تيك توك مش متوصّل. محتاج تسجيل تطبيق وموافقة صريحة.");
+}
+
+/* =====================================================================
+   تشغيل
+   ===================================================================== */
+function devHarness() {
+  if (!isDev()) return;
+  const q = new URLSearchParams(location.search);
+  if (q.get("provider") && PROVIDERS[q.get("provider")]) { state.provider = q.get("provider"); lsSet(LS.provider, state.provider); }
+  if (q.get("key")) lsSet(LS.key(state.provider), q.get("key"));
+  if (q.get("model")) lsSet(LS.model(state.provider), q.get("model"));
+  refreshSettingsUI();
+  const pane = q.get("pane");
+  if (pane) showPane(pane);
+  if (q.get("ask")) { $("#chatInput").value = q.get("ask"); setTimeout(sendChat, 60); }
+  if (q.get("story")) {
+    $("#storyInput").value = q.get("story");
+    setTimeout(() => (q.get("mode") === "ideas" ? $("#ideasBtn") : $("#storyBtn")).click(), 60);
+  }
+  if (q.get("seed")) {
+    saveToLibrary({ kind: "story", title: "اللي فتح الباب", raw: "###عنوان\nاللي فتح الباب\n###سكريبت\nفي بيت قديم على طرف البلد، كان في باب محدش بيفتحه." });
+    saveToLibrary({ kind: "study", title: "دورة الماء في الطبيعة", raw: "###شرح\nالمية بتتبخر، بتتكاثف، بتنزل مطر." });
+    showPane("library");
+  }
+  if (q.get("study")) {
+    $("#studyInput").value = q.get("study");
+    setTimeout(() => $("#studyBtn").click(), 60);
+  }
+}
+
+renderChatEmptyState();
+refreshSettingsUI();
+if (typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+devHarness();
+</script>
+</body>
+</html>
