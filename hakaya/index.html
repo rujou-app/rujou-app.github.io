@@ -10,82 +10,77 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#16233A; --text:#41506A; --paper:#FFFDF8; --cream:#F8F4EC; --gold:#A8843F;
-  --line:#E3DCCB; --line-soft:#EDE7D9; --danger:#8C3B2E;
+  --ink:#16233A; --text:#41506A; --paper:#FFFDF8; --cream:#FAF6EE; --gold:#A8843F;
+  --line:#E6DECC; --line-soft:#EFE9DB; --muted:#6E7893; --danger:#8C3B2E;
+  --r:14px; --r-sm:10px;
   --kufi:"Noto Kufi Arabic",system-ui,"Segoe UI",sans-serif;
   --sans:"Noto Sans Arabic",system-ui,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:var(--paper); color:var(--text);
-  font-family:var(--sans); font-size:15px; line-height:1.85;
-  -webkit-text-size-adjust:100%;
-}
-.app{max-width:720px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
-header.top{border-bottom:1px solid var(--line);background:var(--cream);padding:14px 18px 12px}
-.brand{display:flex;align-items:baseline;gap:10px}
-.brand h1{font-family:var(--kufi);font-weight:700;font-size:22px;color:var(--ink);margin:0;letter-spacing:0}
-.brand .rule{width:22px;height:2px;background:var(--gold);display:inline-block;transform:translateY(-5px)}
-.brand .sub{font-size:12px;color:var(--gold);font-family:var(--kufi);font-weight:600}
-.tabs{display:flex;gap:22px;margin-top:12px}
-.tab{
-  background:none;border:0;padding:6px 0 8px;font-family:var(--kufi);font-weight:600;font-size:14px;
-  color:var(--text);border-bottom:2px solid transparent;cursor:pointer
-}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.9;-webkit-text-size-adjust:100%}
+.app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+header.top{position:sticky;top:0;z-index:6;background:var(--cream);border-bottom:1px solid var(--line);padding:16px 20px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:36px;height:36px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:var(--kufi);font-weight:700;font-size:15px;color:var(--gold);flex:0 0 auto}
+.brand h1{font-family:var(--kufi);font-weight:700;font-size:20px;color:var(--ink);margin:0;line-height:1.2}
+.brand .sub{display:block;font-family:var(--kufi);font-weight:600;font-size:11px;color:var(--gold);margin-top:5px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 13px 12px;font-family:var(--kufi);font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 .pane{display:none;flex:1;min-height:0;flex-direction:column}
 .pane.active{display:flex}
-.pad{padding:16px 18px}
-.hint{font-size:13px;color:#6B7793;margin:0}
-.label{font-family:var(--kufi);font-size:12px;font-weight:600;color:var(--gold);margin:0 0 6px}
-.card{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px 15px}
-.card + .card{margin-top:12px}
-.card h3{font-family:var(--kufi);font-size:14px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.pad{padding:22px 20px 30px}
+.hint{font-size:13px;color:var(--muted);margin:0;line-height:1.8}
+.label{display:block;font-family:var(--kufi);font-size:12px;font-weight:600;color:var(--gold);margin:0 0 8px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card + .card{margin-top:14px}
+.card h3{font-family:var(--kufi);font-size:14.5px;font-weight:600;color:var(--ink);margin:0 0 12px}
 .card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
 a{color:var(--ink);text-decoration-color:var(--gold);text-underline-offset:3px}
-button{font-family:var(--sans);font-size:14px}
-.btn{
-  background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:6px;
-  padding:10px 16px;cursor:pointer;font-family:var(--kufi);font-weight:600;font-size:13px
-}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.small{padding:6px 12px;font-size:12px}
+.btn{background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:var(--r-sm);min-height:46px;padding:0 20px;cursor:pointer;font-family:var(--kufi);font-weight:600;font-size:13.5px}
+.btn:active{opacity:.9}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.small{min-height:36px;padding:0 14px;font-size:12px;border-radius:8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
 .row .btn{width:auto}
-input[type=text],input[type=password],textarea,select{
-  width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;
-  padding:11px 12px;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7
-}
+input[type=text],input[type=password],textarea,select{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 14px;color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.8}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:-2px}
 textarea{resize:vertical}
-.field{margin-bottom:14px}
-.field .label{display:block}
-/* chat */
-.chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
-.msg{max-width:88%;white-space:pre-wrap;word-wrap:break-word}
-.msg.user{align-self:flex-start;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:var(--ink)}
-.msg.bot{align-self:flex-end;padding:2px 2px 2px 10px;border-right:2px solid var(--gold);color:var(--ink)}
-.msg.bot .who{display:block;font-family:var(--kufi);font-size:11px;font-weight:600;color:var(--gold);margin-bottom:2px}
-.msg.err{align-self:stretch;border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:10px 13px;font-size:14px;background:var(--paper)}
-.composer{border-top:1px solid var(--line);background:var(--cream);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
-.composer textarea{flex:1;min-height:44px;max-height:120px;background:var(--paper)}
-.empty{padding:22px 18px;color:#6B7793}
-.empty h2{font-family:var(--kufi);font-size:16px;color:var(--ink);margin:0 0 8px;font-weight:600}
-/* story */
-.out-block{margin-top:14px}
-.out-block .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.out-block h3{font-family:var(--kufi);font-size:13px;font-weight:600;color:var(--gold);margin:0}
-.out-body{white-space:pre-wrap;border-right:2px solid var(--line);padding-right:12px;color:var(--ink);font-size:15px}
-.status{font-size:13px;color:#6B7793;margin-top:10px;min-height:20px}
+.field{margin-bottom:16px}
+.seg{display:flex;gap:6px;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:5px;margin-bottom:20px}
+.seg-btn{flex:1;min-height:42px;border:1px solid transparent;background:transparent;border-radius:9px;font-family:var(--kufi);font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg-btn.active{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.mode{display:none}
+.mode.active{display:block}
+.chat-log{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px}
+.msg{max-width:90%;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-start;background:var(--cream);border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;color:var(--ink)}
+.msg.bot{align-self:flex-end;padding:2px 2px 2px 14px;border-right:2px solid var(--gold);color:var(--ink)}
+.msg.bot .who{display:block;font-family:var(--kufi);font-size:11px;font-weight:600;color:var(--gold);margin-bottom:3px}
+.msg.err{align-self:stretch;border:1px solid var(--danger);color:var(--danger);border-radius:var(--r);padding:13px 16px;font-size:14px;background:var(--paper)}
+.composer{border-top:1px solid var(--line);background:var(--cream);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;min-height:46px;max-height:130px;background:var(--paper);border-radius:12px;resize:none}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 24px;gap:12px}
+.empty::before{content:"";width:26px;height:2px;background:var(--gold);display:block;margin-bottom:6px}
+.empty .kicker{font-family:var(--kufi);font-size:10.5px;font-weight:600;color:var(--gold)}
+.empty h2{font-family:var(--kufi);font-size:19px;font-weight:700;color:var(--ink);margin:0;line-height:1.5}
+.empty p{margin:0;color:var(--muted);font-size:14px;max-width:32ch}
+.out-block{border-top:1px solid var(--line-soft);padding-top:16px;margin-top:18px}
+.out-block:first-child{border-top:0;padding-top:0;margin-top:0}
+.out-block .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.out-block h3{font-family:var(--kufi);font-size:12.5px;font-weight:600;color:var(--gold);margin:0}
+.out-body{white-space:pre-wrap;color:var(--ink);font-size:15px;padding-right:12px;border-right:1px solid var(--line-soft)}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:22px}
 .status.bad{color:var(--danger)}
-footer{border-top:1px solid var(--line);padding:12px 18px;font-size:11.5px;color:#8A93A8;text-align:center;background:var(--cream)}
-.kv{font-size:13px;color:var(--text);margin:0 0 6px}
+footer{border-top:1px solid var(--line);padding:16px 20px;font-size:11.5px;color:#93A0B5;text-align:center;background:var(--cream)}
+.kv{font-size:13px;color:var(--text);margin:0 0 8px}
 .kv b{font-family:var(--kufi);font-weight:600;color:var(--ink);font-size:12px}
-.soon{font-size:12.5px;color:#8A93A8;border-top:1px dashed var(--line);padding-top:10px;margin-top:12px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.soon{font-size:12.5px;color:#8A93A8;border-top:1px dashed var(--line);padding-top:12px;margin-top:16px;line-height:1.8}
 @media (min-width:760px){ body{font-size:16px} .app{border-inline:1px solid var(--line-soft)} }
 </style>
 </head>
@@ -93,14 +88,16 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:11.5px;color
 <div class="app">
   <header class="top">
     <div class="brand">
-      <span class="rule"></span>
-      <h1>نويا</h1>
-      <span class="sub">مساعد الكتابة المصرية</span>
+      <span class="mark">ن</span>
+      <div>
+        <h1>نويا</h1>
+        <span class="sub">مساعد الكتابة المصرية</span>
+      </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="أقسام نويا">
       <button class="tab" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected="true" data-pane="chat">شات</button>
       <button class="tab" role="tab" id="tab-story" aria-controls="pane-story" aria-selected="false" data-pane="story">حكاية</button>
-      <button class="tab" role="tab" id="tab-study" aria-controls="pane-study" aria-selected="false" data-pane="study">مذاكرة</button>
+      <button class="tab" role="tab" id="tab-tools" aria-controls="pane-tools" aria-selected="false" data-pane="tools">أدوات</button>
       <button class="tab" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="false" data-pane="library">مكتبة</button>
       <button class="tab" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" data-pane="settings">الإعدادات</button>
     </nav>
@@ -135,18 +132,38 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:11.5px;color
     </section>
 
 
-    <!-- ================= مذاكرة ================= -->
-    <section class="pane" id="pane-study" role="tabpanel" aria-labelledby="tab-study">
+    <!-- ================= أدوات ================= -->
+    <section class="pane" id="pane-tools" role="tabpanel" aria-labelledby="tab-tools">
       <div class="pad">
-        <div class="field">
+        <div class="seg" role="tablist" aria-label="اختيار الأداة">
+          <button class="seg-btn active" data-mode="reply">رد على رسالة</button>
+          <button class="seg-btn" data-mode="summary">تلخيص</button>
+          <button class="seg-btn" data-mode="study">مذاكرة</button>
+        </div>
+
+        <div class="mode active" data-mode="reply">
+          <label class="label" for="replyInput">الرسالة اللي وصلتك</label>
+          <textarea id="replyInput" rows="6" placeholder="الصق الرسالة زي ما هي، ولو فيه سياق مهم اكتبه في سطر تحت."></textarea>
+          <div class="row" style="margin-top:14px"><button class="btn" id="replyBtn">اقترح ٣ ردود</button></div>
+          <div class="status" id="replyStatus"></div>
+          <div id="replyOut"></div>
+        </div>
+
+        <div class="mode" data-mode="summary">
+          <label class="label" for="summaryInput">النص الطويل</label>
+          <textarea id="summaryInput" rows="8" placeholder="الصق المحاضرة، المقال، أو المحادثة الطويلة…"></textarea>
+          <div class="row" style="margin-top:14px"><button class="btn" id="summaryBtn">لخّص في نقاط</button></div>
+          <div class="status" id="summaryStatus"></div>
+          <div id="summaryOut"></div>
+        </div>
+
+        <div class="mode" data-mode="study">
           <label class="label" for="studyInput">النوت أو الموضوع</label>
           <textarea id="studyInput" rows="7" placeholder="الصق النوت، أو اكتب اسم الدرس…"></textarea>
+          <div class="row" style="margin-top:14px"><button class="btn" id="studyBtn">بسّط واعمل أسئلة</button></div>
+          <div class="status" id="studyStatus"></div>
+          <div id="studyOut"></div>
         </div>
-        <div class="row">
-          <button class="btn" id="studyBtn">بسّط واعمل أسئلة</button>
-        </div>
-        <div class="status" id="studyStatus"></div>
-        <div id="studyOut"></div>
       </div>
     </section>
 
@@ -166,8 +183,8 @@ footer{border-top:1px solid var(--line);padding:12px 18px;font-size:11.5px;color
           <div class="field">
             <label class="label" for="provider">المزوّد</label>
             <select id="provider">
-              <option value="groq">Groq (مجاني)</option>
               <option value="gemini">Google AI Studio — Gemini (مجاني)</option>
+              <option value="groq">Groq (مجاني)</option>
               <option value="openrouter">OpenRouter (موديلات مجانية)</option>
             </select>
           </div>
@@ -279,10 +296,10 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e
 function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 const state = {
-  provider: lsGet(LS.provider, "groq"),
+  provider: lsGet(LS.provider, "gemini"),
   busy: false
 };
-if (!PROVIDERS[state.provider]) state.provider = "groq";
+if (!PROVIDERS[state.provider]) state.provider = "gemini";
 
 function currentKey() { return lsGet(LS.key(state.provider), ""); }
 function currentModel() { return lsGet(LS.model(state.provider), PROVIDERS[state.provider].defaultModel); }
@@ -635,6 +652,26 @@ const STUDY_PROMPT = `انت بتبسّط مادة دراسية لطالب.
 من ٦ لـ٨ أسئلة مراجعة (خليط اختيار من متعدد وصح/غلط وأسئلة قصيرة)، وكل سؤال وبعده إجابته في سطر منفصل يبدأ بـ«الإجابة:».
 لو النص ناقص أو مش واضح، قول كده في أول سطر ومتألّفش محتوى.`;
 
+
+const REPLY_PROMPT = `وصلت للمستخدم رسالة وهو محتاج يرد عليها. ساعده يرد رد مناسب.
+رجّع ٣ ردود بأساليب مختلفة، وكل واحد في قسم لوحده:
+###دافي ومتفهّم
+الرد، وبعده سطر: «امتى تختاره: …»
+###مختصر وحاسم
+الرد، وبعده سطر: «امتى تختاره: …»
+###لبِق ومحترم
+الرد، وبعده سطر: «امتى تختاره: …»
+اكتب بالمصري اللي بيتكتب في الرسايل، وقصير قد ما تقدر، ومن غير ما تزوّد وعود أو تفاصيل مش في الرسالة.
+لو الرسالة غامضة، اكتب في أول سطر «محتاج توضيح:» واسأل سؤال واحد.`;
+
+const SUMMARY_PROMPT = `لخّص النص اللي جاي للمستخدم.
+رجّع الأقسام دي بالظبط:
+###نقاط
+من ٦ لـ٨ نقاط قصيرة، كل نقطة في سطر، بأهم المعلومات والأرقام اللي في النص بس.
+###خلاصة
+سطرين بسيطين بيقولوا النص بيتكلم عن إيه في الآخر.
+متضيفش معلومات من عندك، ولو النص ناقص قول كده.`;
+
 function renderSections(container, sections, kind) {
   container.innerHTML = "";
   sections.forEach(s => {
@@ -751,6 +788,23 @@ $("#ideasBtn").addEventListener("click", () => {
 });
 $("#storyClear").addEventListener("click", () => { $("#storyInput").value = ""; $("#storyOut").innerHTML = ""; setStatus("#storyStatus", "", false); });
 
+
+/* مبدّل الأدوات */
+document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".mode").forEach(m => m.classList.toggle("active", m.dataset.mode === b.dataset.mode));
+}));
+
+$("#replyBtn").addEventListener("click", () => {
+  const v = $("#replyInput").value.trim();
+  if (!v) { setStatus("#replyStatus", "الصق الرسالة الأول.", true); return; }
+  runPrompt({ promptText: REPLY_PROMPT + "\n\nالرسالة:\n" + v, targetSel: "#replyOut", statusSel: "#replyStatus", kind: "reply", maxTokens: 1600 });
+});
+$("#summaryBtn").addEventListener("click", () => {
+  const v = $("#summaryInput").value.trim();
+  if (!v) { setStatus("#summaryStatus", "الصق النص الأول.", true); return; }
+  runPrompt({ promptText: SUMMARY_PROMPT + "\n\nالنص:\n" + v, targetSel: "#summaryOut", statusSel: "#summaryStatus", kind: "summary", maxTokens: 1600 });
+});
 $("#studyBtn").addEventListener("click", () => {
   const v = $("#studyInput").value.trim();
   if (!v) { setStatus("#studyStatus", "الصق النوت أو اكتب الموضوع الأول.", true); return; }
@@ -776,7 +830,7 @@ function renderLibrary() {
     box.appendChild(el("p", "hint", "المكتبة فاضية. أي حكاية أو مذاكرة تعملها، اضغط «احفظ في المكتبة» وهتلاقيها هنا."));
     return;
   }
-  const kindName = { story: "حكاية", ideas: "أفكار", study: "مذاكرة" };
+  const kindName = { story: "حكاية", ideas: "أفكار", study: "مذاكرة", reply: "رد", summary: "تلخيص" };
   list.forEach(item => {
     const card = el("div", "card");
     const h = el("h3", null, item.title || "بدون عنوان");
@@ -839,6 +893,8 @@ function devHarness() {
     saveToLibrary({ kind: "study", title: "دورة الماء في الطبيعة", raw: "###شرح\nالمية بتتبخر، بتتكاثف، بتنزل مطر." });
     showPane("library");
   }
+  if (q.get("reply")) { document.querySelector('.seg-btn[data-mode="reply"]').click(); $("#replyInput").value = q.get("reply"); setTimeout(() => $("#replyBtn").click(), 60); }
+  if (q.get("summary")) { document.querySelector('.seg-btn[data-mode="summary"]').click(); $("#summaryInput").value = q.get("summary"); setTimeout(() => $("#summaryBtn").click(), 60); }
   if (q.get("study")) {
     $("#studyInput").value = q.get("study");
     setTimeout(() => $("#studyBtn").click(), 60);
