@@ -1,5 +1,5 @@
 /* رجوع — عامل الخدمة: يخلي التطبيق يفتح من غير إنترنت بعد أول فتح */
-var V = 'roujou-v20';
+var V = 'roujou-v21';
 var AUDIO = 'rujou-audio';
 var QDATA = './quran-uthmani.json';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json'];
@@ -103,8 +103,8 @@ self.addEventListener('fetch', function (e) {
   var u;
   try { u = new URL(r.url); } catch (err) { return; }
 
-  // الموقع الفرعي «سند» (/sanad/) مالوش علاقة بعامل الخدمة ده — نسيبه للشبكة
-  if (u.origin === location.origin && u.pathname.indexOf('/sanad/') === 0) return;
+  // المواقع الفرعية على نفس النطاق (/sanad/، /courses/، /harfa/، /athar/) مالهاش علاقة بعامل الخدمة ده — نسيها للشبكة
+  if (u.origin === location.origin && /^\/(sanad|courses|harfa|athar)\//.test(u.pathname)) return;
 
   if (u.hostname === 'cdn.mp3quran.net' && AUDIO_RE.test(u.pathname)) {
     e.respondWith(audioFromCache(r, u));
@@ -147,7 +147,7 @@ self.addEventListener('fetch', function (e) {
       e.respondWith(
         Promise.race([fetch(r), slow(3500).then(function () { throw new Error('slow'); })])
           .then(function (res) {
-            if (res && res.ok) save(V, './index.html', res);
+            if (res && res.ok && (u.pathname === '/' || u.pathname === '/index.html')) save(V, './index.html', res);
             return res;
           })
           .catch(function () {
