@@ -28,9 +28,28 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build debug APK
+      - name: Decode keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RJ_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "no keystore secret"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/android/rujoo-ke.jks"
+          ls -l "$GITHUB_WORKSPACE/android/rujoo-ke.jks"
+
+      - name: Build APK
         working-directory: android
+        env:
+          RJ_KEYSTORE_PATH: ${{ github.workspace }}/android/rujoo-ke.jks
+          RJ_STORE_PASS: ${{ secrets.RJ_STORE_PASS }}
+          RJ_KEY_ALIAS: ${{ secrets.RJ_KEY_ALIAS }}
+          RJ_KEY_PASS: ${{ secrets.RJ_KEY_PASS }}
         run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Show signing certificate
+        run: |
+          BT=$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)
+          "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" verify --print-certs \
+            android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -43,12 +62,12 @@ jobs:
         run: |
           mkdir -p download
           cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo-1.2.0.apk
-          ls -l download/
+          ls -l download/rujoo-1.2.0.apk
 
       - name: Commit APK
         run: |
           git config user.name "rujou-app"
           git config user.email "rujou-app@users.noreply.github.com"
           git add download/rujoo-1.2.0.apk
-          git diff --staged --quiet || git commit -m "بناء نسخة 1.2.0 من التطبيق (APK)"
+          git diff --staged --quiet || git commit -m "بناء نسخة 1.2.0 من التطبيق (APK) بالتوقيع الأصلي"
           git push
