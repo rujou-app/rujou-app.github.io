@@ -7,6 +7,9 @@ on:
       - 'android/**'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,9 +32,23 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: rujoo-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Copy APK into download/
+        run: |
+          mkdir -p download
+          cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo-1.2.0.apk
+          ls -l download/
+
+      - name: Commit APK
+        run: |
+          git config user.name "rujou-app"
+          git config user.email "rujou-app@users.noreply.github.com"
+          git add download/rujoo-1.2.0.apk
+          git diff --staged --quiet || git commit -m "بناء نسخة 1.2.0 من التطبيق (APK)"
+          git push
