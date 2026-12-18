@@ -2,21 +2,42 @@ plugins {
     id 'com.android.application'
 }
 
+def ksPath = System.getenv("RJ_KEYSTORE_PATH")
+def ksPass = System.getenv("RJ_STORE_PASS")
+def kAlias = System.getenv("RJ_KEY_ALIAS")
+def kPass  = System.getenv("RJ_KEY_PASS")
+def hasKey = (ksPath != null && file(ksPath).exists())
+
 android {
     namespace 'io.github.rujou.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "io.github.rujou.app"
+        applicationId "io.github.rujou_app.twa"
         minSdk 24
         targetSdk 34
-        versionCode 2
+        versionCode 100
         versionName "1.2.0"
+    }
+
+    signingConfigs {
+        rujoo {
+            if (hasKey) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (hasKey) signingConfig signingConfigs.rujoo
+        }
+        debug {
+            if (hasKey) signingConfig signingConfigs.rujoo
         }
     }
 
