@@ -181,11 +181,11 @@ text-align:justify;text-align-last:center;font-size:var(--mq-size,21px);line-hei
 /* أزرار القراءة المتواصلة والتكرار */
 .mshaf-zone{position:relative}
 .mshaf-prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--morn);opacity:0;z-index:6;pointer-events:none}
-.mshaf-modes{display:flex;gap:8px;margin:0 0 10px}
-.mshaf-modes .mode{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;
-border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;
-font-weight:700;padding:0 6px;cursor:pointer;white-space:nowrap}
-.mshaf-modes .mode svg{width:16px;height:16px;flex:none}
+.mshaf-modes{display:flex;gap:8px;margin:0 0 10px;justify-content:flex-start}
+.mshaf-modes .mode{width:46px;height:42px;display:grid;place-items:center;
+border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mshaf-modes .mode svg{width:19px;height:19px}
 .mshaf-modes .mode.on{background:var(--navy);border-color:var(--navy);color:#fbf3ea}
 html[data-theme="dark"] .mshaf-modes .mode.on{background:var(--gold);border-color:var(--gold);color:#171310}
 @media(max-width:400px){
@@ -1541,13 +1541,11 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     var a = document.getElementById('mcont'), b = document.getElementById('mloop');
     if (a) {
       a.classList.toggle('on', CONT.active && CONT.mode === 'all');
-      a.innerHTML = icon(CONT.active && CONT.mode === 'all' ? 'pause' : 'next') +
-        '<span>' + (CONT.active && CONT.mode === 'all' ? 'إيقاف' : 'كمّل للآخر') + '</span>';
+      a.innerHTML = icon(CONT.active && CONT.mode === 'all' ? 'pause' : 'next');
     }
     if (b) {
       b.classList.toggle('on', CONT.active && CONT.mode === 'loop');
-      b.innerHTML = icon(CONT.active && CONT.mode === 'loop' ? 'pause' : 'loop') +
-        '<span>' + (CONT.active && CONT.mode === 'loop' ? 'إيقاف' : 'كرّر السورة') + '</span>';
+      b.innerHTML = icon(CONT.active && CONT.mode === 'loop' ? 'pause' : 'loop');
     }
   }
 
@@ -1590,15 +1588,19 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     stopProg(); paintBtns(); savePos();
   }
 
-  function buildModes(bar) {
-    if (document.getElementById('mcont')) return;
-    var wrap = el('div', 'mshaf-modes');
-    var a = el('button', 'mode', ''); a.type = 'button'; a.id = 'mcont';
-    var b = el('button', 'mode', ''); b.type = 'button'; b.id = 'mloop';
-    wrap.appendChild(a); wrap.appendChild(b);
-    bar.parentNode.insertBefore(wrap, bar.nextSibling);
-    a.onclick = function () { (CONT.active && CONT.mode === 'all') ? stopCont() : startCont('all'); };
-    b.onclick = function () { (CONT.active && CONT.mode === 'loop') ? stopCont() : startCont('loop'); };
+  function buildModes(zone) {
+    var wrap = document.getElementById('mshaf-modes');
+    if (!wrap) {
+      wrap = el('div', 'mshaf-modes'); wrap.id = 'mshaf-modes';
+      var a = el('button', 'mode', ''); a.type = 'button'; a.id = 'mcont';
+      a.setAttribute('aria-label', 'كمّل للآخر');
+      var b = el('button', 'mode', ''); b.type = 'button'; b.id = 'mloop';
+      b.setAttribute('aria-label', 'كرّر السورة');
+      wrap.appendChild(a); wrap.appendChild(b);
+      a.onclick = function () { (CONT.active && CONT.mode === 'all') ? stopCont() : startCont('all'); };
+      b.onclick = function () { (CONT.active && CONT.mode === 'loop') ? stopCont() : startCont('loop'); };
+    }
+    if (zone && wrap.parentNode !== zone.parentNode) zone.parentNode.insertBefore(wrap, zone);
     paintBtns();
   }
 
@@ -1624,7 +1626,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
       play: '<path d="M8 5.6v12.8L19 12z"/>',
       cont: '<rect x="4" y="4" width="10.5" height="16" rx="1.6"/><path d="M17.4 8.4 20.6 12l-3.2 3.6"/>',
       loop: '<path d="M5 9.4A4.4 4.4 0 0 1 9.4 5H18"/><path d="M15.6 2.6 18 5l-2.4 2.4"/><path d="M19 14.6A4.4 4.4 0 0 1 14.6 19H6"/><path d="M8.4 16.6 6 19l2.4 2.4"/>',
-      next: '<rect x="4" y="4" width="10" height="16" rx="1.6"/><path d="M17 8.6 20.4 12 17 15.4"/>',
+      next: '<rect x="3.6" y="3.6" width="9.6" height="16.8" rx="1.6"/><path d="M6.4 8h4M6.4 11.6h4"/><path d="M16.6 8.6 20.4 12l-3.8 3.4"/>',
       pause: '<path d="M9 5.4v13.2M15 5.4v13.2"/>',
       down: '<path d="M6 9.4l6 6 6-6"/>'
     };
@@ -1648,7 +1650,6 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     var phones = el('button', 'tb', icon('phones')); phones.type = 'button'; phones.setAttribute('aria-label', 'الاستماع');
     tools.appendChild(heart); tools.appendChild(minus); tools.appendChild(plus); tools.appendChild(phones);
     bar.appendChild(tools);
-    buildModes(bar);
 
     heart.onclick = function () {
       if (fsChip) fsChip.click();
@@ -1779,6 +1780,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     zone.appendChild(pages);
     q.parentNode.insertBefore(zone, q);
     q.style.display = 'none';
+    buildModes(zone);
 
     var doneBtn = qbody.querySelector('button[onclick*="doneS("]');
     if (doneBtn) doneBtn.classList.add('mshaf-done');
