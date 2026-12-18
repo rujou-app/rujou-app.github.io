@@ -107,9 +107,9 @@ html[data-theme="dark"]{--mpaper:#131c2e;--mpline:#26314b;--morn:#d98b66;--mqink
 display:grid;place-items:center;font:inherit;font-size:12px;font-weight:800;padding:0;cursor:pointer;line-height:1}
 .mshaf-bar .tb svg{width:17px;height:17px}
 .mshaf-bar .tb.on{background:var(--sand);border-color:var(--gold);color:var(--gold)}
-.mshaf-chips{direction:rtl;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;margin:0 0 10px!important}
+.mshaf-chips{direction:rtl;gap:4px!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;margin:0 0 10px!important}
 .mshaf-chips::-webkit-scrollbar{display:none}
-.mshaf-chips .chip{flex:none;white-space:nowrap;font-size:12.5px;padding:5px 11px}
+.mshaf-chips .chip{flex:none;white-space:nowrap;font-size:11.5px;padding:4px 7px}
 
 /* شريط الاستماع */
 .mshaf-listen{margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:7px 11px}
@@ -161,6 +161,8 @@ text-align:justify;text-align-last:center;font-size:var(--mq-size,21px);line-hei
 #qbody.mshaf-mode>.hd{display:none}
 #qbody.mshaf-mode .mshaf-done{margin-top:16px}
 
+
+@media(max-width:379px){.mshaf-chips .chip{font-size:10.5px;padding:4px 5px}}
 @media(min-width:900px){
  body.mshaf-on #app{max-width:880px}
  body.mshaf-on .strip{margin:0 -24px}
