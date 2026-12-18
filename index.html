@@ -1416,7 +1416,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
       var nt = nav.getBoundingClientRect().top;
       if (nt > 0 && nt < limit) limit = nt;
     }
-    var avail = limit - top - nonText - 12;
+    var avail = limit - top - nonText - 2;
     if (window.innerWidth >= 900) avail = Math.min(avail, 760);
     avail = Math.max(avail, 150);
     avail = Math.floor(avail);
