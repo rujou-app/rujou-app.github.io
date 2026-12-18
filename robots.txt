@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rujou-app.github.io/sitemap.xml
+Sitemap: https://rujou.web.app/sitemap.xml
