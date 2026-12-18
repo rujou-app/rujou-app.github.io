@@ -304,7 +304,19 @@ if(q){
   /* ---------- صوت الأذان ---------- */
   var AU = null;
   function stopAdhan() {
-    if (AU) { try { AU.pause(); AU.currentTime = 0; } catch (e) {} AU = null; }
+    if (AU) {
+      try { AU.pause(); AU.currentTime = 0; AU.removeAttribute('src'); AU.load(); } catch (e) {}
+      AU = null;
+    }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.metadata = null;
+        try { navigator.mediaSession.setActionHandler('pause', null); } catch (e) {}
+        try { navigator.mediaSession.setActionHandler('stop', null); } catch (e) {}
+      }
+    } catch (e) {}
     var b = D.getElementById('adhn-play');
     if (b) b.textContent = '▶ تشغيل الأذان';
   }
@@ -314,6 +326,15 @@ if(q){
     try {
       AU = new Audio(src || SND[c.sound] || SND.s1);
       AU.preload = 'auto';
+      try {
+        if (navigator.mediaSession) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: 'الأذان — رجوع', artist: 'رجوع', album: 'الأذان' });
+          navigator.mediaSession.setActionHandler('pause', function () { stopAdhan(); });
+          navigator.mediaSession.setActionHandler('stop', function () { stopAdhan(); });
+          navigator.mediaSession.playbackState = 'playing';
+        }
+      } catch (e) {}
+      AU.onended = function () { stopAdhan(); };
       var p = AU.play();
       var b = D.getElementById('adhn-play');
       if (b) b.textContent = '⏸ إيقاف الأذان';
@@ -333,7 +354,7 @@ if(q){
       '<div class="tm" id="adhn-time">١٢:٠٥ م</div>' +
       '<div class="q">اللهُ أكبرُ اللهُ أكبر · أشهدُ أن لا إله إلا الله</div>' +
       '<button class="p1" id="adhn-play" onclick="ADHplay()">▶ تشغيل الأذان</button>' +
-      '<button class="p2" onclick="ADHstop()">إيقاف الصوت</button>' +
+      '<button class="p1" id="adhn-stop" style="background:#b5573b;color:#fff" onclick="ADHstop()">■ إيقاف الأذان</button>' +
       '<button class="p1" style="background:#57a97c;color:#fff" onclick="ADHprayed()">صلّيت دلوقتي ✓</button>' +
       '</div>';
     D.body.appendChild(d);
@@ -348,7 +369,10 @@ if(q){
   }
   window.ADHclose = function () { var e = D.getElementById('adhan'); if (e) e.classList.remove('show'); stopAdhan(); };
   window.ADHplay = function () { playAdhan(); };
-  window.ADHstop = function () { stopAdhan(); };
+  window.ADHstop = function () { stopAdhan(); var e = D.getElementById('adhan'); if (e) e.classList.remove('show'); };
+  window.ADHshow = function (k, n, t) { openAdhan(k || 'fajr', n || 'الظهر', t || ''); };
+  window.addEventListener('pagehide', function () { try { stopAdhan(); } catch (e) {} });
+
   window.ADHprayed = function () {
     var k = ADHKEY || nextPKey();
     window.ADHclose();
