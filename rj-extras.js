@@ -9,6 +9,25 @@
   var isAndroid = /android/i.test(ua);
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+  /* هل إحنا جوه التطبيق نفسه (APK/PWA) ولا في متصفح عادي؟ */
+  function inApp() {
+    try {
+      var mq = window.matchMedia;
+      if (mq) {
+        if (mq('(display-mode: standalone)').matches) return true;
+        if (mq('(display-mode: fullscreen)').matches) return true;
+        if (mq('(display-mode: minimal-ui)').matches) return true;
+      }
+      if (navigator.standalone === true) return true;
+      if (window.Android || window.AndroidBridge || window.RJApp || window.RJAndroid ||
+          window.rujooApp || window.rujoo || window.ReactNativeWebView || window.__RJ_NATIVE__) return true;
+      var u = navigator.userAgent || '';
+      if (/;\s*wv\)/.test(u) || /rujooapp|rujoo-app|rujoo\/\d/i.test(u)) return true;
+    } catch (e) {}
+    return false;
+  }
+  var DL_KEY = 'rj_dl_off';
+
   function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   var css = document.createElement('style');
@@ -71,6 +90,8 @@
   /* ---------- الزرار فوق ---------- */
   function buildBar() {
     if (document.getElementById('rjdl')) return;
+    if (inApp()) return;
+    try { if (localStorage.getItem(DL_KEY) === '1') return; } catch (e) {}
     var bar = mk('div', null, '');
     bar.id = 'rjdl';
     var main = mk('button', 'rjdl-main', DL_ICON + '<span>تنزيل التطبيق</span>');
@@ -89,7 +110,7 @@
     }
     var x = mk('button', 'rjdl-x', '×');
     x.setAttribute('aria-label', 'إغلاق');
-    x.onclick = function () { bar.style.display = 'none'; };
+    x.onclick = function () { bar.style.display = 'none'; try { localStorage.setItem(DL_KEY, '1'); } catch (e) {} };
     bar.appendChild(x);
 
     var app = document.getElementById('app');
