@@ -1393,7 +1393,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
       var before = tx.childNodes.length;
       tx.appendChild(verseNode(verses[i]));
       tx.appendChild(document.createTextNode(' '));
-      if (tx.scrollHeight > h && cur.length) {
+      if (tx.scrollHeight > h + 1.5 && cur.length) {
         while (tx.childNodes.length > before) tx.removeChild(tx.lastChild);
         pages.push(cur);
         cur = [];
@@ -1453,7 +1453,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
       var pg = zone.children[i];
       if (!pg) break;
       var t = pg.querySelector('.mshaf-tx');
-      if (t.scrollHeight > t.clientHeight && pages[i].length > 1) {
+      if (t.scrollHeight > t.clientHeight + 1 && pages[i].length > 1) {
         var v = pages[i].pop();
         if (!pages[i + 1]) pages[i + 1] = [];
         pages[i + 1].unshift(v);
@@ -1476,7 +1476,7 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     var fs = cs.fontSize;
     var lh = cs.lineHeight === 'normal' ? (parseFloat(fs) * 2.2) + 'px' : cs.lineHeight;
     var lhPx = parseFloat(lh) || 0;
-    if (lhPx > 0) { h = Math.max(lhPx, Math.floor(h / lhPx) * lhPx); zone.style.setProperty('--mth', h + 'px'); }
+    if (lhPx > 0) { h = Math.floor(Math.max(lhPx, Math.floor(h / lhPx) * lhPx)); zone.style.setProperty('--mth', h + 'px'); }
     var w = first.offsetWidth;
     var pages = paginate(first, st.verses, w, h, fs, lh);
     zone.innerHTML = '';
