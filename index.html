@@ -100,7 +100,8 @@ select.sel{min-width:132px;max-width:160px}
 html[data-theme="dark"]{--mpaper:#241f1a;--mpline:#4a3d31;--morn:#e0a077;--mqink:#f0e4cd;--mgrain:.05;--tafink:#f0cda6;--tafbg:#2b231c}
 
 /* شريط الأدوات فوق الصفحة */
-.mshaf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
+.mshaf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;
+position:sticky;top:var(--rj-top,0px);z-index:30;background:var(--bg,#fbf3ea);padding:4px 0}
 .mshaf-bar .back{margin:0;display:flex;align-items:center;gap:5px}
 .mshaf-bar .tools{display:flex;gap:6px;align-items:center}
 .mshaf-bar .tb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -131,12 +132,11 @@ background:0 0;color:var(--ink);font-family:inherit;display:flex;align-items:cen
 
 /* الورقة */
 .mshaf-zone{background:0 0;border-radius:0;padding:0;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-.mshaf-pages{direction:ltr;display:flex;flex-direction:row;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
+.mshaf-pages{direction:rtl;display:block;gap:0;overflow:visible}
 .mshaf-pages::-webkit-scrollbar{display:none;width:0;height:0}
 .mshaf-page{position:relative;direction:rtl;background:var(--mpaper);border:0;border-radius:0;
-flex:0 0 100%;min-width:100%;scroll-snap-align:start;
-padding:22px 16px 8px;display:flex;flex-direction:column;overflow:hidden}
+min-width:0;
+padding:22px 16px 26px;display:block;overflow:visible}
 .mshaf-page::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:var(--mgrain);
 background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
 background-size:200px 200px}
@@ -157,7 +157,7 @@ background-size:200px 200px}
 .mshaf-bas .tx{font-family:'AmiriQuranRJ','Amiri Quran',Amiri,serif;font-size:16px;white-space:nowrap}
 .mshaf-bas .dm{width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg);opacity:.8;flex:none}
 .mshaf-tx{position:relative;z-index:1;font-family:'AmiriQuranRJ','Amiri Quran',Amiri,'Noto Naskh Arabic',serif;color:var(--mqink);
-text-align:justify;text-align-last:center;font-size:var(--mq-size,21px);line-height:2.2;margin-top:6px;height:var(--mth,420px);overflow:hidden}
+text-align:justify;text-align-last:center;font-size:var(--mq-size,21px);line-height:2.2;margin-top:6px;height:auto;overflow:visible}
 .mshaf-tx .an{display:inline-block;vertical-align:-5px;margin:0 2px;color:var(--morn)}
 .mshaf-tx .an svg{width:23px;height:23px;display:block}
 .mshaf-foot{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--morn);margin-top:10px;font-size:11px;position:relative;z-index:1}
@@ -180,7 +180,7 @@ text-align:justify;text-align-last:center;font-size:var(--mq-size,21px);line-hei
 
 /* أزرار القراءة المتواصلة والتكرار */
 .mshaf-zone{position:relative}
-.mshaf-prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--morn);opacity:0;z-index:6;pointer-events:none}
+.mshaf-prog{position:fixed;left:0;right:0;bottom:0;height:2px;width:0;background:var(--morn);opacity:0;z-index:60;pointer-events:none;transition:width .2s linear,opacity .2s}
 .mshaf-modes{display:flex;gap:8px;margin:0 0 10px;justify-content:flex-start}
 .mshaf-modes .mode{width:46px;height:42px;display:grid;place-items:center;
 border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -1466,31 +1466,15 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
 
   function fillPages(st) {
     var zone = st.zone;
-    var keep = zone.clientWidth ? Math.round(zone.scrollLeft / zone.clientWidth) : 0;
     zone.innerHTML = '';
-    var first = pageSkeleton(st.name, st.meta, st.showBas, 1);
-    zone.appendChild(first);
-    var h = measureHeight(zone);
-    var probe = zone.querySelector('.mshaf-tx');
-    var cs = getComputedStyle(probe);
-    var fs = cs.fontSize;
-    var lh = cs.lineHeight === 'normal' ? (parseFloat(fs) * 2.2) + 'px' : cs.lineHeight;
-    var lhPx = parseFloat(lh) || 0;
-    if (lhPx > 0) { h = Math.floor(Math.max(lhPx, Math.floor(h / lhPx) * lhPx)); zone.style.setProperty('--mth', h + 'px'); }
-    var w = first.offsetWidth;
-    var pages = paginate(first, st.verses, w, h, fs, lh);
-    zone.innerHTML = '';
-    pages.forEach(function (vs, i) {
-      var p = pageSkeleton(st.name, st.meta, st.showBas && i === 0, i + 1);
-      fillText(p, vs);
-      zone.appendChild(p);
-    });
-    st.pages = pages;
-    repair(st);
-    if (keep > 0 && zone.clientWidth) {
-      keep = Math.min(keep, zone.children.length - 1);
-      zone.scrollLeft = keep * zone.clientWidth;
-    }
+    var p = pageSkeleton(st.name, st.meta, st.showBas, st.n);
+    var tx = p.querySelector('.mshaf-tx');
+    tx.innerHTML = '';
+    st.verses.forEach(function (v) { tx.appendChild(verseNode(v)); tx.appendChild(document.createTextNode(' ')); });
+    zone.appendChild(p);
+    st.pages = [st.verses];
+    st.sheet = p;
+    progUpdate();
   }
 
   function step(dir) {
@@ -1504,37 +1488,48 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     if (typeof savePos === 'function') savePos();
   }
 
-  var CONT = { active: false, mode: '', timer: 0, sv: 0 };
+  var CONT = { active: false, mode: '', timer: 0 };
 
-  function idx() {
+  var SCROLLER = null;
+  function findScroller() {
+    if (SCROLLER) return SCROLLER;
+    var b = document.body, h = document.documentElement;
+    var y0 = window.scrollY || h.scrollTop || b.scrollTop || 0;
+    window.scrollTo({ top: y0 + 6, left: 0, behavior: 'instant' });
+    if ((window.scrollY || 0) > y0) { SCROLLER = window; window.scrollTo({ top: y0, left: 0, behavior: 'instant' }); return SCROLLER; }
+    b.scrollTop = y0 + 6;
+    if (b.scrollTop > y0) { SCROLLER = b; b.scrollTop = y0; return SCROLLER; }
+    h.scrollTop = y0 + 6;
+    if (h.scrollTop > y0) { SCROLLER = h; h.scrollTop = y0; return SCROLLER; }
+    SCROLLER = window; return SCROLLER;
+  }
+  function sGet() { var s = findScroller(); return s === window ? (window.scrollY || 0) : s.scrollTop; }
+  function sBy(d) { sTo(sGet() + d); }
+  function sTo(v) { var s = findScroller(); if (s === window) window.scrollTo({ top: v, left: 0, behavior: 'instant' }); else s.scrollTop = v; }
+
+  function zoneTop() {
     var z = STATE && STATE.zone;
-    if (!z || !z.clientWidth) return 0;
-    return Math.round(z.scrollLeft / z.clientWidth);
+    return z ? (z.getBoundingClientRect().top + sGet()) : 0;
   }
 
-  function pageSecs() {
-    var z = STATE && STATE.zone, i = idx(), p = z && z.children[i];
-    var t = p ? p.querySelector('.mshaf-tx') : null;
-    var n = t ? (t.innerText || '').length : 220;
-    return Math.max(12, Math.min(45, Math.round(8 + n / 20)));
-  }
-
-  function startProg(secs) {
+  function progUpdate() {
     var z = STATE && STATE.zone;
     if (!z) return;
     var pg = document.getElementById('mshaf-prog');
-    if (!pg) { pg = document.createElement('div'); pg.id = 'mshaf-prog'; pg.className = 'mshaf-prog'; z.parentNode.appendChild(pg); }
-    pg.style.transition = 'none'; pg.style.width = '0%'; pg.style.opacity = '.7';
-    requestAnimationFrame(function () { pg.style.transition = 'width ' + secs + 's linear'; pg.style.width = '100%'; });
-  }
-
-  function stopProg() {
-    var pg = document.getElementById('mshaf-prog');
-    if (pg) { pg.style.transition = 'none'; pg.style.width = '0%'; pg.style.opacity = '0'; }
+    if (!pg) { pg = document.createElement('div'); pg.id = 'mshaf-prog'; pg.className = 'mshaf-prog'; document.body.appendChild(pg); }
+    var top = zoneTop();
+    var span = Math.max(1, z.offsetHeight - window.innerHeight);
+    var p = (sGet() - top) / span;
+    p = Math.max(0, Math.min(1, p));
+    pg.style.opacity = CONT.active ? '.85' : '0';
+    pg.style.width = (p * 100).toFixed(2) + '%';
   }
 
   function savePos() {
-    try { localStorage.setItem('rj_mushaf_pos', JSON.stringify({ n: STATE ? STATE.n : 0, page: idx(), mode: CONT.mode })); } catch (e) {}
+    var z = STATE && STATE.zone;
+    if (!z) return;
+    var y = Math.max(0, Math.round(sGet() - zoneTop()));
+    try { localStorage.setItem('rj_mushaf_pos', JSON.stringify({ n: STATE.n, y: y, mode: CONT.mode })); } catch (e) {}
   }
 
   function paintBtns() {
@@ -1549,43 +1544,53 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     }
   }
 
-  function runTick() {
-    clearTimeout(CONT.timer);
+  function speed() {
+    return Math.round((getSize() / 21) * 17);
+  }
+
+  function tickStep() {
     if (!CONT.active || !STATE) return;
-    var secs = pageSecs();
-    startProg(secs);
-    CONT.timer = setTimeout(function () {
-      if (!CONT.active || !STATE) return;
-      var z = STATE.zone, i = idx();
-      if (z && i < z.children.length - 1) {
-        z.scrollLeft = (i + 1) * z.clientWidth;
-        savePos(); runTick(); return;
-      }
-      var n = STATE.n;
-      if (CONT.mode === 'loop') {
-        if (typeof window.loadS === 'function') window.loadS(n);
-        CONT.timer = setTimeout(function () { if (CONT.active) { savePos(); runTick(); } }, 900);
-        return;
-      }
-      if (n < 114 && typeof window.loadS === 'function') {
-        window.loadS(n + 1);
-        CONT.timer = setTimeout(function () { if (CONT.active) { savePos(); runTick(); } }, 900);
-        return;
-      }
-      stopCont();
-    }, secs * 1000);
+    var z = STATE.zone;
+    var endY = zoneTop() + z.offsetHeight - (window.innerHeight || 700) + 40;
+    if (sGet() >= endY) { atEnd(); return; }
+    var px = Math.max(1, Math.round(speed() * 0.2));
+    sBy(px);
+    progUpdate();
+  }
+
+  function atEnd() {
+    var n = STATE ? STATE.n : 0;
+    clearInterval(CONT.timer); CONT.timer = 0;
+    if (CONT.mode === 'loop') {
+      sTo(Math.max(0, zoneTop() - 90));
+      CONT.timer = setInterval(tickStep, 200);
+      return;
+    }
+    if (n < 114 && typeof window.loadS === 'function') {
+      window.loadS(n + 1);
+      setTimeout(function () {
+        if (!CONT.active) return;
+        sTo(Math.max(0, zoneTop() - 90));
+        clearInterval(CONT.timer);
+        CONT.timer = setInterval(tickStep, 200);
+      }, 1400);
+      return;
+    }
+    stopCont();
   }
 
   function startCont(mode) {
     if (!STATE) return;
     CONT.active = true; CONT.mode = mode;
-    paintBtns(); savePos(); runTick();
+    paintBtns(); savePos(); progUpdate();
+    clearInterval(CONT.timer);
+    CONT.timer = setInterval(tickStep, 200);
   }
 
   function stopCont() {
     CONT.active = false; CONT.mode = '';
-    clearTimeout(CONT.timer);
-    stopProg(); paintBtns(); savePos();
+    clearInterval(CONT.timer); CONT.timer = 0;
+    progUpdate(); paintBtns(); savePos();
   }
 
   function buildModes(zone) {
@@ -1610,13 +1615,12 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     if (!z || !z.contains(e.target)) return;
     if (e.target.closest && e.target.closest('a,button,select,audio,input,textarea')) return;
     if (window.getSelection && String(window.getSelection()).length) return;
-    step(1);
   });
 
   document.addEventListener('keydown', function (e) {
     if (!STATE) return;
-    if (e.key === 'ArrowLeft') step(1);
-    else if (e.key === 'ArrowRight') step(-1);
+    if (e.key === 'ArrowLeft') { if (STATE.n < 114 && typeof window.loadS === 'function') window.loadS(STATE.n + 1); }
+    else if (e.key === 'ArrowRight') { if (STATE.n > 1 && typeof window.loadS === 'function') window.loadS(STATE.n - 1); }
   });
 
   function icon(name) {
@@ -1789,10 +1793,14 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
     pages.style.setProperty('--mq-size', getSize() + 'px');
     fillPages(STATE);
     paintBtns();
+    stickOffset();
     try {
       var sv = JSON.parse(localStorage.getItem('rj_mushaf_pos') || 'null');
-      if (sv && sv.n === n && sv.page > 0 && pages.clientWidth) {
-        pages.scrollLeft = Math.min(sv.page, pages.children.length - 1) * pages.clientWidth;
+      if (sv && sv.n === n && sv.y > 0) {
+        requestAnimationFrame(function () {
+          if (!STATE || STATE.n !== n) return;
+          sTo(zoneTop() + sv.y);
+        });
       }
     } catch (e) {}
 
@@ -1816,6 +1824,26 @@ svg.ri.ri-badge{width:1em;height:1em;padding:.42em;box-sizing:content-box;border
       tools.plus.onclick = function () { setSize(getSize() + 1); };
     }
   }
+
+  function stickOffset() {
+    var best = 0, els = document.querySelectorAll('body > *');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], cs = getComputedStyle(e);
+      if (cs.position === 'fixed') {
+        var r = e.getBoundingClientRect();
+        if (r.top <= 1 && r.height >= 18 && r.height < 150) best = Math.max(best, r.height);
+      }
+    }
+    document.documentElement.style.setProperty('--rj-top', Math.round(best) + 'px');
+  }
+
+  var stTimer = 0;
+  window.addEventListener('scroll', function () {
+    if (!STATE) return;
+    progUpdate();
+    clearTimeout(stTimer);
+    stTimer = setTimeout(savePos, 350);
+  }, { passive: true });
 
   var rt = 0;
   window.addEventListener('resize', function () {
