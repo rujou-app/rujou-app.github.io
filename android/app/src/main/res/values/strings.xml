@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">رجوع</string>
+    <string name="offline_title">مفيش اتصال بالإنترنت</string>
+    <string name="offline_msg">اتأكد من الشبكة وجرّب تاني</string>
+    <string name="retry">إعادة المحاولة</string>
+</resources>
