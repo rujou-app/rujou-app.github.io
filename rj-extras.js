@@ -176,3 +176,17 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* تحميل ملفات البحث والإشعارات (مستقلة، مش بتلمس كود التطبيق) */
+(function () {
+  try {
+    var list = ['/rj-qsearch.js', '/rj-notif.js'];
+    for (var i = 0; i < list.length; i++) {
+      if (document.querySelector('script[src="' + list[i] + '"]')) continue;
+      var s = document.createElement('script');
+      s.src = list[i];
+      s.defer = true;
+      document.body.appendChild(s);
+    }
+  } catch (e) {}
+})();
