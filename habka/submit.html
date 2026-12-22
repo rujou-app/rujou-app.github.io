@@ -119,6 +119,17 @@
         </form>
 
         <div id="result" hidden></div>
+        <div class="tool" style="margin-top:28px">
+          <div class="tool-head"><h3>بصمة العمل</h3><span class="tag">جديد</span></div>
+          <p class="tiny">الصق أول صفحة من نصك، وهنحسب بصمة رقمية (SHA-256) بالتاريخ. الحساب بيحصل جوه متصفحك، والنص مش بيتبعت لأي سيرفر. سجّل البصمة عندك: هي دليلك لو حد نازع في أولوية النص.</p>
+          <textarea id="fp-text" placeholder="الصق أول صفحة أو مقطع من نصك…" style="min-height:110px"></textarea>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn btn-line btn-sm" type="button" id="fp-run">احسب البصمة</button>
+            <button class="btn btn-line btn-sm" type="button" id="fp-copy" hidden>انسخ البصمة</button>
+          </div>
+          <div id="fp-out" hidden style="margin-top:14px"></div>
+        </div>
+
       </div>
 
       <aside class="panel" style="position:sticky;top:88px">
