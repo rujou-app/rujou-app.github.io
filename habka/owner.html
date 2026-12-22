@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المنصة — حبكة</title>
+<meta name="description" content="ردود جاهزة، قائمة تحقق النشر، مقارنة العروض، والطلبات المتسجلة.">
+<meta name="theme-color" content="#111820">
+<link rel="canonical" href="https://rujou.web.app/habka/owner.html">
+<meta property="og:title" content="لوحة المنصة — حبكة">
+<meta property="og:description" content="ردود جاهزة، قائمة تحقق النشر، مقارنة العروض، والطلبات المتسجلة.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="owner">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="حبكة — الرئيسية">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#111820" stroke-width="1.4"/>
+        <path d="M13 11h9l6 6v12H13z" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M22 11v6h6" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#111820" stroke-width="1.1"/>
+      </svg>
+      <b>حبكة</b>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="works.html">الأعمال</a>
+      <a href="writer.html">أدوات الكاتب</a>
+      <a href="saved.html">مفضلتي</a>
+      <a href="index.html#how" class="hide-md">إزاي بتشتغل</a>
+      <a href="rights.html">الحماية والحقوق</a>
+      <a class="btn btn-sm" href="submit.html">انشر عملك</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<div class="cmp-bar" id="cmp-bar" hidden></div>
+
+<section style="padding-bottom:22px">
+  <div class="wrap">
+    <p class="kicker">المنصة</p>
+    <h1 style="margin-bottom:.3em">لوحة المنصة</h1>
+    <p class="muted" style="max-width:64ch">أدوات إدارة يومية: ردود جاهزة، قائمة تحقق قبل نشر عمل، مقارنة العروض، والطلبات المتسجلة على الجهاز ده.</p>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap tools-grid">
+    <div class="panel tool">
+      <h3>ردود جاهزة</h3>
+      <div class="field"><label for="o-tpl">نوع الرد</label>
+        <select id="o-tpl">
+          <option value="accept">قبول مبدئي وطلب مقتطف</option>
+          <option value="sample">طلب مقتطف من الكاتب</option>
+          <option value="later">تأجيل بلطف</option>
+          <option value="no">رفض مهذب</option>
+        </select></div>
+      <div class="field"><label for="o-name">اسم الكاتب</label><input id="o-name" type="text" placeholder="اسم الكاتب"></div>
+      <div class="field"><label for="o-work">اسم العمل</label><input id="o-work" type="text" placeholder="اسم العمل"></div>
+      <div class="field"><label for="o-tpl-out">النص الجاهز</label><textarea id="o-tpl-out" rows="7"></textarea></div>
+      <div class="actions"><button class="btn btn-line btn-sm" id="o-tpl-copy" type="button">انسخ</button><button class="btn btn-gold btn-sm" id="o-tpl-wa" type="button">افتح واتساب</button></div>
+    </div>
+
+    <div class="panel tool">
+      <h3>قائمة تحقق قبل النشر</h3>
+      <div id="o-check" class="check-list"></div>
+      <p class="tiny" style="margin-top:12px">العلامات بتتحفظ على المتصفح ده، فبتفضل موجودة لما ترجع.</p>
+    </div>
+
+    <div class="panel tool">
+      <h3>مقارنة العروض على نفس العمل</h3>
+      <div class="field"><label for="of-rev">الإيراد المتوقع للمشروع</label><input id="of-rev" data-offer type="number" inputmode="numeric" placeholder="مثال: 500000"></div>
+      <div class="offers">
+        <div><span class="tiny">عرض ١</span><input id="of-fee-0" data-offer type="number" placeholder="مقدم"><input id="of-share-0" data-offer type="number" placeholder="نسبة ٪"></div>
+        <div><span class="tiny">عرض ٢</span><input id="of-fee-1" data-offer type="number" placeholder="مقدم"><input id="of-share-1" data-offer type="number" placeholder="نسبة ٪"></div>
+        <div><span class="tiny">عرض ٣</span><input id="of-fee-2" data-offer type="number" placeholder="مقدم"><input id="of-share-2" data-offer type="number" placeholder="نسبة ٪"></div>
+      </div>
+      <div id="of-out" style="margin-top:18px"></div>
+    </div>
+
+    <div class="panel tool">
+      <h3>الطلبات المتسجلة</h3>
+      <div id="o-orders"></div>
+      <div class="actions no-print" style="margin-top:14px"><button class="btn btn-line btn-sm" id="o-orders-csv" type="button">نزّل CSV</button><button class="btn btn-line btn-sm" id="o-orders-print" type="button">اطبع</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#f3ece0" stroke-width="1.4"/>
+            <path d="M13 11h9l6 6v12H13z" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M22 11v6h6" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#f3ece0" stroke-width="1.1"/>
+          </svg>
+          <b>حبكة</b>
+        </a>
+        <p class="muted" style="max-width:34ch">منصة حقوق النصوص العربية. الكاتب يعرض، والمنتج يلاقي، والاتفاق بينهم مباشرة.</p>
+      </div>
+      <div>
+        <h4>المنصة</h4>
+        <ul>
+          <li><a href="works.html">الأعمال المتاحة</a></li>
+          <li><a href="submit.html">انشر عملك</a></li>
+          <li><a href="writer.html">أدوات الكاتب</a></li>
+          <li><a href="saved.html">مفضلتي وطلباتي</a></li>
+          <li><a href="compare.html">مقارنة الأعمال</a></li>
+          <li><a href="owner.html">لوحة المنصة</a></li>
+          <li><a href="index.html#how">إزاي بتشتغل</a></li>
+          <li><a href="rights.html">الحماية والحقوق</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="https://wa.me/201152080027" target="_blank" rel="noopener">واتساب</a></li>
+          <li><a href="submit.html">ابعت عمل</a></li>
+          <li><a href="rights.html#report">بلاغ عن نسخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <span>© <span id="year">2026</span> حبكة — كل الحقوق محفوظة لأصحابها.</span>
+      <span>تطوير <a href="https://wa.me/201152080027" target="_blank" rel="noopener">هيام أيمن الطوخي</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
