@@ -470,8 +470,16 @@
         ['المدة', term],
         ['المقابل', pay + (share && pay !== 'مبلغ مقطوع' ? ' — نسبة الكاتب ' + share + '٪' : '')],
         ['حق الإسناد', credit ? 'اسم الكاتب على العمل والتترات' : 'يُتفق عليه لاحقًا'],
-        ['التعديلات', 'بموافقة الكاتب على التغييرات الجوهرية']
+        ['التعديلات', 'بموافقة الكاتب على التغييرات الجوهرية'],
+        ['توزيع المقابل', 'الكاتب ٨٠٪ — المنصة ٢٠٪']
       ];
+      var valEl = $('#ts-value');
+      var val = valEl ? parseFloat((valEl.value || '').replace(/[^0-9.]/g, '')) : NaN;
+      if (!isNaN(val) && val > 0) {
+        rows.push(['قيمة الصفقة التقديرية', val.toLocaleString('ar-EG')]);
+        rows.push(['عمولة المنصة (٢٠٪)', (val * 0.2).toLocaleString('ar-EG')]);
+        rows.push(['صافي الكاتب (٨٠٪)', (val * 0.8).toLocaleString('ar-EG')]);
+      }
       var text = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
       window.__termSheet = text;
       var box = $('#ts-out');
@@ -849,6 +857,52 @@
       }).join('\n'));
     });
     $('#o-orders-print').addEventListener('click', function () { window.print(); });
+
+    /* الصفقات والعمولة */
+    function paintDeals() {
+      var all = LS.get('deals', []);
+      var tot = 0, comm = 0;
+      all.forEach(function (d) { tot += Number(d.value) || 0; comm += (Number(d.value) || 0) * 0.2; });
+      $('#d-tot').innerHTML = '<div><span>عدد الصفقات</span><b>' + all.length + '</b></div>' +
+        '<div><span>إجمالي الصفقات</span><b>' + tot.toLocaleString('ar-EG') + '</b></div>' +
+        '<div><span>العمولة المستحقة (٢٠٪)</span><b>' + comm.toLocaleString('ar-EG') + '</b></div>' +
+        '<div><span>صافي الكتّاب (٨٠٪)</span><b>' + (tot - comm).toLocaleString('ar-EG') + '</b></div>';
+      var box = $('#d-list');
+      if (!all.length) { box.innerHTML = '<p class="muted">لسه مفيش صفقات مسجلة.</p>'; return; }
+      box.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>العمل</th><th>القيمة</th><th>عمولة ٢٠٪</th><th>صافي الكاتب</th><th>التاريخ</th><th></th></tr></thead><tbody>' +
+        all.map(function (d, i) {
+          var v = Number(d.value) || 0;
+          return '<tr><td>' + esc(d.work || '') + '</td><td>' + v.toLocaleString('ar-EG') + '</td><td>' + (v * 0.2).toLocaleString('ar-EG') + '</td>' +
+            '<td>' + (v * 0.8).toLocaleString('ar-EG') + '</td><td class="tiny">' + esc(fmtDate(d.at)) + '</td>' +
+            '<td><button class="btn btn-line btn-xs" data-deal-del="' + i + '" type="button">حذف</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      $$('[data-deal-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var arr = LS.get('deals', []); arr.splice(parseInt(b.getAttribute('data-deal-del'), 10), 1);
+          LS.set('deals', arr); paintDeals();
+        });
+      });
+    }
+    $('#d-add').addEventListener('click', function () {
+      var work = ($('#d-work').value || '').trim();
+      var value = parseFloat(($('#d-value').value || '').replace(/[^0-9.]/g, ''));
+      if (!work || !value || value <= 0) { toast('اكتب اسم العمل وقيمة الصفقة'); return; }
+      var all = LS.get('deals', []);
+      all.unshift({ work: work, value: value, at: new Date().toISOString() });
+      LS.set('deals', all);
+      $('#d-work').value = ''; $('#d-value').value = '';
+      paintDeals(); toast('اتسجلت الصفقة');
+    });
+    $('#d-csv').addEventListener('click', function () {
+      var all = LS.get('deals', []);
+      if (!all.length) { toast('مفيش صفقات'); return; }
+      download('habka-deals.csv', 'العمل,القيمة,عمولة 20%,صافي الكاتب,التاريخ\n' + all.map(function (d) {
+        var v = Number(d.value) || 0;
+        return '"' + (d.work || '') + '",' + v + ',' + (v * 0.2) + ',' + (v * 0.8) + ',"' + fmtDate(d.at) + '"';
+      }).join('\n'));
+    });
+    $('#d-print').addEventListener('click', function () { window.print(); });
+    paintDeals();
   }
 
   /* ---------- تشغيل ---------- */
