@@ -391,10 +391,10 @@
       var now = new Date();
       var stamp = now.toLocaleDateString('ar-EG') + ' — ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
       var done = function (hex) {
-        var code = hex.slice(0, 32);
+        var code = hex;
         window.__fingerprint = code + ' — ' + stamp;
         out.hidden = false;
-        out.innerHTML = '<div class="stamp">' + esc(code) + '</div>' +
+        out.innerHTML = '<div class="stamp" style="word-break:break-all">' + esc(code) + '</div>' +
           '<p class="tiny" style="margin:10px 0 0">اتحسبت في ' + esc(stamp) + ' من غير ما النص يتبعت لأي سيرفر. سجّل البصمة دي عندك: لو حد نازع في أولوية النص، هي دليلك.</p>';
         if (copyBtn) copyBtn.hidden = false;
         toast('البصمة اتجهزت');
@@ -431,7 +431,7 @@
       var rows = [
         ['نطاق الحقوق', scope],
         ['المدة', term],
-        ['المقابل', pay + (share ? ' — نسبة الكاتب ' + share + '٪' : '')],
+        ['المقابل', pay + (share && pay !== 'مبلغ مقطوع' ? ' — نسبة الكاتب ' + share + '٪' : '')],
         ['حق الإسناد', credit ? 'اسم الكاتب على العمل والتترات' : 'يُتفق عليه لاحقًا'],
         ['التعديلات', 'بموافقة الكاتب على التغييرات الجوهرية']
       ];
