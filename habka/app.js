@@ -108,6 +108,10 @@
           '<p class="logline">' + esc(w.logline) + '</p>' +
           '<div class="card-foot"><span>' + esc(w.author && w.author.name || '') + '</span>' +
             '<a class="btn btn-line btn-sm" href="work.html?id=' + encodeURIComponent(w.id) + '">التفاصيل</a></div>' +
+          '<div class="card-tools">' +
+            '<button class="fav-btn' + (favIds().indexOf(w.id) > -1 ? ' on' : '') + '" data-fav="' + esc(w.id) + '" type="button" aria-label="أضف للمفضلة" title="المفضلة">' + (favIds().indexOf(w.id) > -1 ? '★' : '☆') + '</button>' +
+            '<label class="cmp-box"><input type="checkbox" data-cmp="' + esc(w.id) + '"' + (cmpIds().indexOf(w.id) > -1 ? ' checked' : '') + '> قارن</label>' +
+          '</div>' +
         '</div>' +
       '</article>';
   }
@@ -140,7 +144,7 @@
   function initWorks() {
     var grid = $('#works-grid');
     if (!grid) return;
-    var state = { q: '', type: 'الكل', genre: 'الكل', rights: 'الكل' };
+    var state = { q: '', type: 'الكل', genre: 'الكل', rights: 'الكل', sort: '' };
     var params = new URLSearchParams(location.search);
     if (params.get('q')) state.q = params.get('q');
     if (params.get('type')) state.type = params.get('type');
@@ -160,10 +164,27 @@
         qInput.addEventListener('input', function () { state.q = qInput.value.trim(); render(); });
       }
       var count = $('#count');
+      var sortSel = $('#sort');
+      if (sortSel) {
+        if (!sortSel.value && state.sort) sortSel.value = state.sort;
+        state.sort = sortSel.value || '';
+        sortSel.addEventListener('change', function () { state.sort = sortSel.value; render(); });
+      }
+      var saveBtn = $('#save-search');
+      if (saveBtn) saveBtn.addEventListener('click', function () {
+        LS.set('search', { q: state.q, type: state.type, genre: state.genre, rights: state.rights, sort: state.sort });
+        toast('اتحفظ البحث، هنرجعك له تاني');
+      });
+      var clearBtn = $('#clear-search');
+      if (clearBtn) clearBtn.addEventListener('click', function () { LS.set('search', null); toast('اتمسح البحث المحفوظ'); });
 
       function render() {
         var q = state.q.toLowerCase();
-        var out = list.filter(function (w) {
+        var base = list.slice();
+        if (state.sort === 'rights') base.sort(function (a, b) { return (b.rights || []).length - (a.rights || []).length; });
+        if (state.sort === 'adapt') base.sort(function (a, b) { return Object.keys(b.adaptation || {}).length - Object.keys(a.adaptation || {}).length; });
+        if (state.sort === 'title') base.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'ar'); });
+        var out = base.filter(function (w) {
           if (state.type !== 'الكل' && w.type !== state.type) return false;
           if (state.genre !== 'الكل' && w.genre !== state.genre) return false;
           if (state.rights !== 'الكل' && (w.rights || []).indexOf(state.rights) === -1) return false;
@@ -226,6 +247,8 @@
               '<a class="btn btn-gold" style="width:100%" href="request.html?work=' + encodeURIComponent(w.id) + '">اطلب الحقوق</a>' +
               '<button class="btn btn-line" id="share" style="width:100%;margin-top:10px" type="button">شارك العمل</button>' +
               '<button class="btn btn-line no-print" id="print-work" style="width:100%;margin-top:10px" type="button">اطبع بطاقة العمل</button>' +
+              '<button class="btn btn-line no-print" id="fav-work" style="width:100%;margin-top:10px" type="button">' + (favIds().indexOf(w.id) > -1 ? '★ في المفضلة' : '☆ أضف للمفضلة') + '</button>' +
+              '<button class="btn btn-line no-print" id="sample-work" style="width:100%;margin-top:10px" type="button">اطلب عيّنة من النص</button>' +
               '<p class="tiny" style="margin:14px 0 0;line-height:1.7">المقتطف الكامل من أول فصل بيتبعت للمنتج بعد طلب مبدئي، مش بيتنشر على الموقع.</p>' +
             '</div>' +
           '</div>' +
@@ -252,6 +275,19 @@
 
       var pw = $('#print-work');
       if (pw) pw.addEventListener('click', function () { window.print(); });
+      var fw = $('#fav-work');
+      if (fw) fw.addEventListener('click', function () {
+        var on = toggleFav(w.id);
+        fw.textContent = on ? '★ في المفضلة' : '☆ أضف للمفضلة';
+        toast(on ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
+      });
+      var sw = $('#sample-work');
+      if (sw) sw.addEventListener('click', function () {
+        var msg = 'طلب عيّنة — ' + SITE + '\nالعمل: ' + w.title + '\nعايز أقرا مقتطف من أول فصل قبل ما أطلب الحقوق.';
+        addOrder({ kind: 'عيّنة', work: w.title, at: new Date().toISOString(), text: msg });
+        window.open(waLink(msg), '_blank', 'noopener');
+        toast('اتسجل الطلب في «مفضلتي»');
+      });
       var share = $('#share');
       if (share) {
         share.addEventListener('click', function () {
@@ -335,6 +371,7 @@
       var contact = fieldValue(form, 'contact');
       if (!name || !contact) { toast('اكتب اسمك ووسيلة تواصل'); return; }
       var text = compose(form, kind, workTitle);
+      addOrder({ kind: kind === 'request' ? 'طلب حقوق' : 'نشر عمل', work: workTitle || '—', at: new Date().toISOString(), text: text });
       var box = $('#result');
       if (box) {
         box.hidden = false;
@@ -455,6 +492,364 @@
     });
   }
 
+  /* ---------- تخزين محلي ---------- */
+  var LS = {
+    get: function (k, d) {
+      try { var v = JSON.parse(localStorage.getItem('habka:' + k)); return v == null ? d : v; }
+      catch (e) { return d; }
+    },
+    set: function (k, v) { try { localStorage.setItem('habka:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function favIds() { var a = LS.get('fav', []); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; }
+  function cmpIds() { var a = LS.get('cmp', []); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; }
+  function toggleFav(id) {
+    var a = favIds(), i = a.indexOf(id), on;
+    if (i > -1) { a.splice(i, 1); on = false; } else { a.push(id); on = true; }
+    LS.set('fav', a); paintCmpBar(); return on;
+  }
+  function toggleCmp(id, force) {
+    var a = cmpIds(), i = a.indexOf(id);
+    if (force === true && i === -1) { a.push(id); }
+    else if (force === false && i > -1) { a.splice(i, 1); }
+    else if (i > -1) { a.splice(i, 1); }
+    else { if (a.length >= 3) a.shift(); a.push(id); }
+    LS.set('cmp', a); paintCmpBar(); return a;
+  }
+  function addOrder(o) { var a = LS.get('orders', []); a.unshift(o); LS.set('orders', a.slice(0, 60)); }
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('ar-EG') + ' — ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return iso; }
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+    a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  /* ---------- أدوات عامة في كل صفحة ---------- */
+  function paintCmpBar() {
+    var bar = $('#cmp-bar');
+    if (!bar) return;
+    var n = cmpIds().length;
+    bar.hidden = n === 0;
+    if (n) {
+      bar.innerHTML = '<span>اخترت ' + n + ' للمقارنة</span>' +
+        '<a class="btn btn-sm btn-gold" href="compare.html">قارن الأعمال</a>' +
+        '<button class="btn btn-sm btn-line" type="button" id="cmp-clear">امسح</button>';
+      var c = $('#cmp-clear');
+      if (c) c.addEventListener('click', function () { LS.set('cmp', []); paintCmpBar(); syncCmpBoxes(); });
+    }
+  }
+  function syncCmpBoxes() {
+    $$('[data-cmp]').forEach(function (b) { b.checked = cmpIds().indexOf(b.getAttribute('data-cmp')) > -1; });
+    $$('[data-fav]').forEach(function (b) {
+      var on = favIds().indexOf(b.getAttribute('data-fav')) > -1;
+      b.classList.toggle('on', on); b.textContent = on ? '★' : '☆';
+    });
+  }
+  function initGlobalTools() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var fav = t.getAttribute('data-fav');
+      if (fav) {
+        e.preventDefault();
+        var on = toggleFav(fav);
+        t.classList.toggle('on', on); t.textContent = on ? '★' : '☆';
+        toast(on ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
+      }
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-cmp')) { toggleCmp(t.getAttribute('data-cmp')); }
+    });
+    paintCmpBar();
+  }
+
+  /* ---------- أدوات الكاتب ---------- */
+  function textStats(t) {
+    var words = (t.trim().match(/[^\s]+/g) || []).length;
+    var chars = t.replace(/\s/g, '').length;
+    var lines = t.split(/\n/).filter(function (l) { return l.trim(); });
+    var dialogue = lines.filter(function (l) {
+      return /^\s*[-–—]/.test(l) || /[«"]/.test(l) || /^\s*[\u0600-\u06FF\s]{0,14}:/.test(l);
+    }).length;
+    return {
+      words: words,
+      chars: chars,
+      pages: Math.max(1, Math.ceil(words / 250)),
+      read: Math.max(1, Math.ceil(words / 200)),
+      dialogue: lines.length ? Math.round((dialogue / lines.length) * 100) : 0
+    };
+  }
+  function initWriter() {
+    var ta = $('#w-text');
+    var stats = $('#w-stats');
+    function paint() {
+      var st = textStats(ta.value || '');
+      stats.innerHTML = [
+        ['كلمة', st.words], ['حرف', st.chars], ['صفحة (٢٥٠ كلمة)', st.pages],
+        ['دقيقة قراءة', st.read], ['نسبة الحوار', st.dialogue + '٪']
+      ].map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+    }
+    ta.addEventListener('input', paint);
+    paint();
+
+    $('#w-print').addEventListener('click', function () {
+      var text = (ta.value || '').trim();
+      if (text.length < 40) { toast('الصق نص الأول'); return; }
+      var title = ($('#w-title').value || '').trim() || 'بدون عنوان';
+      var author = ($('#w-author').value || '').trim() || '—';
+      var paras = text.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+      var pages = [], cur = [], count = 0;
+      paras.forEach(function (p) {
+        var w = (p.match(/[^\s]+/g) || []).length;
+        if (count + w > 250 && cur.length) { pages.push(cur); cur = []; count = 0; }
+        cur.push(p); count += w;
+      });
+      if (cur.length) pages.push(cur);
+      var box = $('#w-pages');
+      box.innerHTML = pages.map(function (ps, i) {
+        return '<article class="ms-page">' +
+          '<header><span>' + esc(title) + '</span><span>' + esc(author) + '</span></header>' +
+          '<div class="ms-body">' + ps.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+          '<footer>' + (i + 1) + ' / ' + pages.length + '</footer></article>';
+      }).join('');
+      box.hidden = false;
+      document.body.classList.add('printing-ms');
+      window.print();
+      setTimeout(function () { document.body.classList.remove('printing-ms'); }, 400);
+    });
+
+    $('#w-fp').addEventListener('click', function () {
+      var text = (ta.value || '').trim();
+      if (text.length < 40) { toast('الصق ٤٠ حرف على الأقل'); return; }
+      var title = ($('#w-title').value || '').trim() || 'نص بدون عنوان';
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        var rec = { hash: hex, title: title, at: new Date().toISOString(), words: textStats(text).words };
+        var all = LS.get('fps', []); all.unshift(rec); LS.set('fps', all.slice(0, 40));
+        paintFps();
+        toast('اتحسبت واتسجلت');
+      }).catch(function () { toast('المتصفح مش داعم الحساب هنا'); });
+    });
+    $('#w-verify').addEventListener('click', function () {
+      var text = (ta.value || '').trim();
+      var hash = ($('#w-hash').value || '').trim().toLowerCase().replace(/\s/g, '');
+      if (!text || !hash) { toast('الصق النص والبصمة'); return; }
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        var out = $('#w-verify-out');
+        out.hidden = false;
+        out.innerHTML = hex === hash
+          ? '<div class="notice ok"><strong>مطابقة.</strong> النص ده هو نفسه اللي اتحسبت له البصمة، من غير أي تعديل.</div>'
+          : '<div class="notice warn"><strong>مش مطابقة.</strong> النص اتغير عن النسخة اللي اتحسبت لها البصمة، أو البصمة لنص تاني.</div>';
+      });
+    });
+    $('#w-fp-export').addEventListener('click', function () {
+      var all = LS.get('fps', []);
+      if (!all.length) { toast('مفيش بصمات محفوظة'); return; }
+      download('habka-fingerprints.txt', all.map(function (r) {
+        return r.title + ' | ' + r.hash + ' | ' + fmtDate(r.at) + ' | ' + r.words + ' كلمة';
+      }).join('\n'));
+    });
+    function paintFps() {
+      var all = LS.get('fps', []), box = $('#w-fps');
+      if (!all.length) { box.innerHTML = '<p class="muted">لسه مفيش بصمات محفوظة على الجهاز ده.</p>'; return; }
+      box.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>العمل</th><th>البصمة</th><th>التاريخ</th><th></th></tr></thead><tbody>' +
+        all.map(function (r, i) {
+          return '<tr><td>' + esc(r.title) + '</td><td class="mono">' + esc(r.hash.slice(0, 24)) + '…</td><td class="tiny">' + esc(fmtDate(r.at)) + '</td>' +
+            '<td><button class="btn btn-line btn-xs" data-fp-del="' + i + '" type="button">حذف</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      $$('[data-fp-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var all2 = LS.get('fps', []); all2.splice(parseInt(b.getAttribute('data-fp-del'), 10), 1);
+          LS.set('fps', all2); paintFps();
+        });
+      });
+    }
+    paintFps();
+
+    $('#w-card').addEventListener('click', function () {
+      var name = ($('#w-author').value || '').trim() || ($('#w-title').value || '').trim();
+      if (!name) { toast('اكتب الاسم الأول'); return; }
+      var bio = ($('#w-bio').value || '').trim();
+      var contact = ($('#w-contact').value || '').trim();
+      var box = $('#w-card-out');
+      box.hidden = false;
+      box.innerHTML = '<div class="author-card"><div class="ac-head"><span class="ac-mark">حبكة</span><span>بطاقة كاتب</span></div>' +
+        '<h3>' + esc(name) + '</h3>' + (bio ? '<p>' + esc(bio) + '</p>' : '') +
+        (contact ? '<p class="tiny">' + esc(contact) + '</p>' : '') +
+        '<div class="ac-foot">' + esc(SITE) + ' — منصة حقوق النصوص العربية</div></div>' +
+        '<div class="actions no-print" style="margin-top:14px"><button class="btn btn-line btn-sm" id="w-card-print" type="button">اطبع البطاقة</button></div>';
+      var p = $('#w-card-print');
+      if (p) p.addEventListener('click', function () { window.print(); });
+    });
+  }
+
+  /* ---------- مفضلتي وسجل الطلبات ---------- */
+  function initSaved() {
+    var favBox = $('#fav-list'), ordBox = $('#ord-list');
+    loadWorks().then(function (list) {
+      var ids = favIds();
+      var mine = list.filter(function (w) { return ids.indexOf(w.id) > -1; });
+      if (!mine.length) {
+        favBox.innerHTML = '<div class="empty">مفيش أعمال في المفضلة. <a href="works.html" style="text-decoration:underline">اتفرج على الأعمال</a> وعلّم على اللي يعجبك.</div>';
+      } else {
+        favBox.innerHTML = mine.map(cardHTML).join('');
+      }
+      initReveal();
+    });
+    function paintOrders() {
+      var all = LS.get('orders', []);
+      if (!all.length) { ordBox.innerHTML = '<p class="muted">لسه مفيش طلبات مسجلة على الجهاز ده.</p>'; return; }
+      ordBox.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>النوع</th><th>العمل</th><th>التاريخ</th><th>الرسالة</th></tr></thead><tbody>' +
+        all.map(function (o) {
+          return '<tr><td>' + esc(o.kind || '') + '</td><td>' + esc(o.work || '') + '</td><td class="tiny">' + esc(fmtDate(o.at)) + '</td>' +
+            '<td><button class="btn btn-line btn-xs" data-ord="' + esc(o.at) + '" type="button">شوف</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      $$('[data-ord]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var o = LS.get('orders', []).filter(function (x) { return x.at === b.getAttribute('data-ord'); })[0];
+          if (!o) return;
+          var box = $('#ord-view');
+          box.hidden = false;
+          box.innerHTML = '<pre style="white-space:pre-wrap;font-family:inherit;font-size:.9rem;background:rgba(17,24,32,.05);padding:14px 16px;border-radius:2px">' + esc(o.text || '') + '</pre>' +
+            '<div class="actions"><button class="btn btn-line btn-sm" id="ord-copy" type="button">انسخ</button>' +
+            '<a class="btn btn-sm btn-gold" href="' + waLink(o.text || '') + '" target="_blank" rel="noopener">افتح واتساب</a></div>';
+          var c = $('#ord-copy');
+          if (c) c.addEventListener('click', function () { copy(o.text || '').then(function () { toast('اتنسخت'); }); });
+        });
+      });
+    }
+    paintOrders();
+    $('#ord-export').addEventListener('click', function () {
+      var all = LS.get('orders', []);
+      if (!all.length) { toast('مفيش طلبات'); return; }
+      download('habka-orders.csv', 'النوع,العمل,التاريخ\n' + all.map(function (o) {
+        return '"' + (o.kind || '') + '","' + (o.work || '') + '","' + fmtDate(o.at) + '"';
+      }).join('\n'));
+    });
+    $('#ord-print').addEventListener('click', function () { window.print(); });
+  }
+
+  /* ---------- مقارنة الأعمال ---------- */
+  function initCompare() {
+    var box = $('#cmp-out');
+    var ids = cmpIds();
+    loadWorks().then(function (list) {
+      var sel = list.filter(function (w) { return ids.indexOf(w.id) > -1; });
+      if (!sel.length) {
+        box.innerHTML = '<div class="empty">اختار عملين أو تلاتة من <a href="works.html" style="text-decoration:underline">الأعمال</a> بعلامة «قارن»، وهتلاقيهم هنا جنب بعض.</div>';
+        return;
+      }
+      var rows = [
+        ['النوع', function (w) { return w.type; }],
+        ['التصنيف', function (w) { return w.genre; }],
+        ['حالة الحقوق', function (w) { return w.statusLabel || '—'; }],
+        ['حجم العمل', function (w) { return w.size || '—'; }],
+        ['الحقوق المتاحة', function (w) { return (w.rights || []).join(' · '); }],
+        ['الجمهور', function (w) { return (w.details && w.details['الجمهور']) || '—'; }],
+        ['اللغة', function (w) { return (w.details && w.details['اللغة']) || '—'; }],
+        ['جاهزية الاقتباس', function (w) { return (w.adaptation && (w.adaptation['جاهز للاقتباس'] || w.adaptation['مستوى الإنتاج'])) || '—'; }],
+        ['الكاتب', function (w) { return (w.author && w.author.name) || '—'; }]
+      ];
+      box.innerHTML = '<div class="tbl-wrap"><table class="tbl cmp"><thead><tr><th></th>' +
+        sel.map(function (w) { return '<th><a href="work.html?id=' + encodeURIComponent(w.id) + '">' + esc(w.title) + '</a></th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><th>' + esc(r[0]) + '</th>' + sel.map(function (w) { return '<td>' + esc(r[1](w)) + '</td>'; }).join('') + '</tr>';
+        }).join('') +
+        '<tr><th>النبذة</th>' + sel.map(function (w) { return '<td class="tiny">' + esc(w.logline) + '</td>'; }).join('') + '</tr>' +
+        '</tbody></table></div>' +
+        '<div class="actions no-print" style="margin-top:18px"><button class="btn btn-line btn-sm" id="cmp-print" type="button">اطبع المقارنة</button>' +
+        '<button class="btn btn-line btn-sm" id="cmp-reset" type="button">امسح الاختيار</button></div>';
+      var p = $('#cmp-print'); if (p) p.addEventListener('click', function () { window.print(); });
+      var r = $('#cmp-reset');
+      if (r) r.addEventListener('click', function () { LS.set('cmp', []); location.reload(); });
+    });
+  }
+
+  /* ---------- لوحة المنصة ---------- */
+  function initOwner() {
+    var tpl = {
+      accept: 'أهلاً {اسم}،\nشكرًا إنك بعت «{عمل}». قرينا النبذة وعايزين نكمل.\nهنبعتلك مقتطف من أول فصل، ولو مناسب ليك نتفق على النطاق والمدة والمقابل.\nتحياتي — حبكة',
+      sample: 'أهلاً {اسم}،\nبنشكرك على عرض «{عمل}».\nقبل ما نبدأ، ممكن تبعتلنا مقتطف من أول فصل (٥–١٠ صفحات) عشان نعرضه على المنتجين المهتمين بنفس التصنيف؟\nتحياتي — حبكة',
+      later: 'أهلاً {اسم}،\nوصلنا «{عمل}» وهو مسجل عندنا.\nمفيش طلب مناسب في الوقت الحالي، وهنرجعلك أول ما يظهر منتج مهتم.\nتحياتي — حبكة',
+      no: 'أهلاً {اسم}،\nشكرًا على ثقتك وعرض «{عمل}».\nالنص مش مناسب لاحتياجاتنا الحالية، وده مش تقييم لقيمته. لو عندك عمل تاني يسعدنا نقراه.\nتحياتي — حبكة'
+    };
+    function paintTpl() {
+      var t = tpl[$('#o-tpl').value] || '';
+      t = t.replace(/\{اسم\}/g, ($('#o-name').value || '').trim() || 'الكاتب')
+           .replace(/\{عمل\}/g, ($('#o-work').value || '').trim() || 'العمل');
+      $('#o-tpl-out').value = t;
+    }
+    ['#o-tpl', '#o-name', '#o-work'].forEach(function (sel) {
+      var el = $(sel); if (el) el.addEventListener('input', paintTpl); if (el) el.addEventListener('change', paintTpl);
+    });
+    paintTpl();
+    $('#o-tpl-copy').addEventListener('click', function () {
+      copy($('#o-tpl-out').value).then(function () { toast('اتنسخت'); });
+    });
+    $('#o-tpl-wa').addEventListener('click', function () {
+      window.open(waLink($('#o-tpl-out').value), '_blank', 'noopener');
+    });
+
+    var checks = ['الملكية موثقة (العمل بتاعه أو مشترك بموافقة)', 'البصمة أو نسخة بتاريخ محفوظة', 'النبذة مكتوبة من غير حرق للنهاية', 'الحقوق المتاحة محددة بوضوح', 'الجهة اتأكدت إنها مش جهة وهمية', 'المقتطف جاهز للإرسال بعد الموافقة'];
+    var done = LS.get('checklist', []);
+    var cl = $('#o-check');
+    cl.innerHTML = checks.map(function (c, i) {
+      return '<label class="check-row"><input type="checkbox" data-check="' + i + '"' + (done.indexOf(i) > -1 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>';
+    }).join('');
+    cl.addEventListener('change', function (e) {
+      var i = parseInt(e.target.getAttribute('data-check'), 10);
+      var d = LS.get('checklist', []);
+      if (e.target.checked) { if (d.indexOf(i) === -1) d.push(i); } else { d = d.filter(function (x) { return x !== i; }); }
+      LS.set('checklist', d);
+    });
+
+    function offerVal(i) {
+      var fee = parseFloat(($('#of-fee-' + i).value || '0')) || 0;
+      var share = parseFloat(($('#of-share-' + i).value || '0')) || 0;
+      var rev = parseFloat(($('#of-rev').value || '0')) || 0;
+      return fee + share * rev / 100;
+    }
+    function paintOffers() {
+      var vals = [0, 1, 2].map(offerVal);
+      var best = Math.max.apply(null, vals);
+      var box = $('#of-out');
+      box.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>العرض</th><th>مقدم</th><th>نسبة ٪</th><th>القيمة التقديرية</th><th></th></tr></thead><tbody>' +
+        vals.map(function (v, i) {
+          var fee = $('#of-fee-' + i).value || '—', sh = $('#of-share-' + i).value || '—';
+          return '<tr><td>عرض ' + (i + 1) + '</td><td>' + esc(fee) + '</td><td>' + esc(sh) + '</td><td><b>' + (v ? v.toFixed(0) : '—') + '</b></td>' +
+            '<td>' + (v && v === best ? '<span class="badge ok">الأعلى تقديرًا</span>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="tiny" style="margin-top:12px">القيمة التقديرية = المقدم + (نسبة الكاتب × الإيراد المتوقع). ده رقم حسابي للمقارنة بس، مش تقييم سوقي.</p>';
+    }
+    $$('[data-offer]').forEach(function (el) { el.addEventListener('input', paintOffers); });
+    paintOffers();
+
+    var ob = $('#o-orders');
+    function paintOrders() {
+      var all = LS.get('orders', []);
+      if (!all.length) { ob.innerHTML = '<p class="muted">مفيش طلبات متسجلة على الجهاز ده. الطلبات بتتسجل لما حد يجهّز رسالة من صفحات الموقع على نفس المتصفح.</p>'; return; }
+      ob.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>النوع</th><th>العمل</th><th>التاريخ</th></tr></thead><tbody>' +
+        all.map(function (o) { return '<tr><td>' + esc(o.kind || '') + '</td><td>' + esc(o.work || '') + '</td><td class="tiny">' + esc(fmtDate(o.at)) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    }
+    paintOrders();
+    $('#o-orders-csv').addEventListener('click', function () {
+      var all = LS.get('orders', []);
+      if (!all.length) { toast('مفيش طلبات'); return; }
+      download('habka-orders.csv', 'النوع,العمل,التاريخ\n' + all.map(function (o) {
+        return '"' + (o.kind || '') + '","' + (o.work || '') + '","' + fmtDate(o.at) + '"';
+      }).join('\n'));
+    });
+    $('#o-orders-print').addEventListener('click', function () { window.print(); });
+  }
+
   /* ---------- تشغيل ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     initHeader();
@@ -465,6 +860,11 @@
     if (page === 'work') initWork();
     if (page === 'submit') { initForm('submit'); initFingerprint(); }
     if (page === 'request') { initForm('request'); initTermSheet(); }
+    if (page === 'writer') initWriter();
+    if (page === 'saved') initSaved();
+    if (page === 'compare') initCompare();
+    if (page === 'owner') initOwner();
+    initGlobalTools();
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
 })();
