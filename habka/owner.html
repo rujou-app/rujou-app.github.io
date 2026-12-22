@@ -84,6 +84,16 @@
     </div>
 
     <div class="panel tool">
+      <h3>الصفقات والعمولة (٢٠٪)</h3>
+      <div class="field"><label for="d-work">العمل</label><input id="d-work" type="text" placeholder="اسم العمل"></div>
+      <div class="field"><label for="d-value">قيمة الصفقة</label><input id="d-value" type="text" inputmode="numeric" placeholder="مثال: 300000"></div>
+      <div class="actions"><button class="btn btn-gold btn-sm" id="d-add" type="button">سجّل صفقة</button></div>
+      <div class="stats" id="d-tot" style="margin-top:16px"></div>
+      <div id="d-list" style="margin-top:16px"></div>
+      <div class="actions no-print" style="margin-top:14px"><button class="btn btn-line btn-sm" id="d-csv" type="button">CSV</button><button class="btn btn-line btn-sm" id="d-print" type="button">اطبع</button></div>
+    </div>
+
+    <div class="panel tool">
       <h3>الطلبات المتسجلة</h3>
       <div id="o-orders"></div>
       <div class="actions no-print" style="margin-top:14px"><button class="btn btn-line btn-sm" id="o-orders-csv" type="button">نزّل CSV</button><button class="btn btn-line btn-sm" id="o-orders-print" type="button">اطبع</button></div>
