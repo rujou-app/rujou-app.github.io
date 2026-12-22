@@ -273,30 +273,31 @@
   }
   function compose(form, kind, workTitle) {
     var lines = [];
+    function add(label, value) { if (value) lines.push(label + ': ' + value); }
     if (kind === 'submit') {
       lines.push('طلب نشر عمل — ' + SITE);
-      lines.push('الاسم: ' + fieldValue(form, 'name'));
-      lines.push('نوع العمل: ' + fieldValue(form, 'type'));
-      lines.push('التصنيف: ' + fieldValue(form, 'genre'));
-      lines.push('حجم العمل: ' + fieldValue(form, 'size'));
-      lines.push('النبذة: ' + fieldValue(form, 'logline'));
-      lines.push('الحقوق المطلوب بيعها: ' + fieldValue(form, 'rights'));
-      lines.push('نُشر قبل كده: ' + fieldValue(form, 'published'));
-      lines.push('التواصل: ' + fieldValue(form, 'contact'));
-      if (fieldValue(form, 'notes')) lines.push('ملاحظات: ' + fieldValue(form, 'notes'));
+      add('الاسم', fieldValue(form, 'name'));
+      add('نوع العمل', fieldValue(form, 'type'));
+      add('التصنيف', fieldValue(form, 'genre'));
+      add('حجم العمل', fieldValue(form, 'size'));
+      add('النبذة', fieldValue(form, 'logline'));
+      add('الحقوق المطلوب بيعها', fieldValue(form, 'rights'));
+      add('نُشر قبل كده', fieldValue(form, 'published'));
+      add('التواصل', fieldValue(form, 'contact'));
+      add('ملاحظات', fieldValue(form, 'notes'));
       lines.push('');
       lines.push('(هبعت ملف العمل هنا في نفس المحادثة)');
     } else {
       lines.push('طلب حقوق — ' + SITE);
-      lines.push('العمل: ' + (workTitle || fieldValue(form, 'work')));
-      lines.push('الاسم: ' + fieldValue(form, 'name'));
-      lines.push('الجهة / الشركة: ' + fieldValue(form, 'company'));
-      lines.push('نوع المشروع: ' + fieldValue(form, 'project'));
-      lines.push('التوقيت المتوقع: ' + fieldValue(form, 'timeline'));
-      lines.push('التواصل: ' + fieldValue(form, 'contact'));
-      lines.push('الرسالة: ' + fieldValue(form, 'message'));
+      add('العمل', workTitle || fieldValue(form, 'work'));
+      add('الاسم', fieldValue(form, 'name'));
+      add('الجهة / الشركة', fieldValue(form, 'company'));
+      add('نوع المشروع', fieldValue(form, 'project'));
+      add('التوقيت المتوقع', fieldValue(form, 'timeline'));
+      add('التواصل', fieldValue(form, 'contact'));
+      add('الرسالة', fieldValue(form, 'message'));
     }
-    return lines.filter(function (l) { return l !== null; }).join('\n');
+    return lines.join('\n').trim();
   }
   function initForm(kind) {
     var form = $('#form');
