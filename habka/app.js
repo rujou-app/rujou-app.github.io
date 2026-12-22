@@ -225,6 +225,7 @@
             '<div class="sticky-cta" style="margin-top:22px">' +
               '<a class="btn btn-gold" style="width:100%" href="request.html?work=' + encodeURIComponent(w.id) + '">اطلب الحقوق</a>' +
               '<button class="btn btn-line" id="share" style="width:100%;margin-top:10px" type="button">شارك العمل</button>' +
+              '<button class="btn btn-line no-print" id="print-work" style="width:100%;margin-top:10px" type="button">اطبع بطاقة العمل</button>' +
               '<p class="tiny" style="margin:14px 0 0;line-height:1.7">المقتطف الكامل من أول فصل بيتبعت للمنتج بعد طلب مبدئي، مش بيتنشر على الموقع.</p>' +
             '</div>' +
           '</div>' +
@@ -237,6 +238,7 @@
             '<dl class="meta-grid">' + metaHTML + '</dl>' +
             '<h3>الحقوق المتاحة</h3><div class="chips" style="margin-bottom:26px">' + rightsHTML + '</div>' +
             (existingHTML ? '<h3>الحكاية موجودة بالفعل في</h3><ul class="price-list" style="margin-bottom:26px">' + existingHTML + '</ul>' : '') +
+            (w.adaptation ? '<h3>بطاقة الاقتباس</h3><dl class="meta-grid">' + Object.keys(w.adaptation).map(function (k) { return '<div><dt>' + esc(k) + '</dt><dd>' + esc(w.adaptation[k]) + '</dd></div>'; }).join('') + '</dl>' : '') +
             '<h3>النبذة</h3><p class="prose">' + esc(w.synopsis) + '</p>' +
             '<div class="author" style="margin-top:26px">' +
               '<div class="ava">' + esc((w.author && w.author.name || '؟').trim().charAt(0)) + '</div>' +
@@ -248,6 +250,8 @@
           '</div>' +
         '</div>';
 
+      var pw = $('#print-work');
+      if (pw) pw.addEventListener('click', function () { window.print(); });
       var share = $('#share');
       if (share) {
         share.addEventListener('click', function () {
@@ -291,6 +295,7 @@
       add('التواصل', fieldValue(form, 'contact'));
       add('ملاحظات', fieldValue(form, 'notes'));
       lines.push('');
+      if (window.__fingerprint) { lines.push(''); lines.push('بصمة النص: ' + window.__fingerprint); }
       lines.push('(هبعت ملف العمل هنا في نفس المحادثة)');
     } else {
       lines.push('طلب حقوق — ' + SITE);
@@ -301,6 +306,7 @@
       add('التوقيت المتوقع', fieldValue(form, 'timeline'));
       add('التواصل', fieldValue(form, 'contact'));
       add('الرسالة', fieldValue(form, 'message'));
+      if (window.__termSheet) { lines.push(''); lines.push('شروط مبدئية:'); lines.push(window.__termSheet); }
     }
     return lines.join('\n').trim();
   }
@@ -349,16 +355,116 @@
     });
   }
 
+
+  /* ---------- سبوت لايت الصفحة الرئيسية ---------- */
+  function initSpotlight() {
+    var box = $('#spotlight');
+    if (!box) return;
+    loadWorks().then(function (list) {
+      var w = list[0];
+      if (!w) return;
+      box.innerHTML = '' +
+        '<div class="spot">' +
+          '<div class="spot-cover">' + (w.coverImage ? '<img src="' + esc(w.coverImage) + '" alt="غلاف ' + esc(w.title) + '" loading="lazy">' : '') + '</div>' +
+          '<div class="spot-body">' +
+            '<p class="kicker">العمل المميّز</p>' +
+            '<h2>' + esc(w.title) + '</h2>' +
+            '<p class="lead">' + esc(w.logline) + '</p>' +
+            '<div class="spot-meta"><span>' + esc(w.type) + '</span><span>' + esc(w.genre) + '</span><span>' + esc(w.statusLabel) + '</span></div>' +
+            '<div class="spot-actions">' +
+              '<a class="btn btn-gold" href="work.html?id=' + encodeURIComponent(w.id) + '">شوف العمل</a>' +
+              '<a class="btn btn-line" href="request.html?work=' + encodeURIComponent(w.id) + '" style="color:#f4ede1;border-color:rgba(244,237,225,.32)">اطلب الحقوق</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    });
+  }
+
+  /* ---------- بصمة العمل ---------- */
+  function initFingerprint() {
+    var btn = $('#fp-run');
+    if (!btn) return;
+    var input = $('#fp-text'), out = $('#fp-out'), copyBtn = $('#fp-copy');
+    btn.addEventListener('click', function () {
+      var text = (input.value || '').trim();
+      if (text.length < 40) { toast('الصق جزء من النص الأول (٤٠ حرف على الأقل)'); return; }
+      var now = new Date();
+      var stamp = now.toLocaleDateString('ar-EG') + ' — ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      var done = function (hex) {
+        var code = hex.slice(0, 32);
+        window.__fingerprint = code + ' — ' + stamp;
+        out.hidden = false;
+        out.innerHTML = '<div class="stamp">' + esc(code) + '</div>' +
+          '<p class="tiny" style="margin:10px 0 0">اتحسبت في ' + esc(stamp) + ' من غير ما النص يتبعت لأي سيرفر. سجّل البصمة دي عندك: لو حد نازع في أولوية النص، هي دليلك.</p>';
+        if (copyBtn) copyBtn.hidden = false;
+        toast('البصمة اتجهزت');
+      };
+      if (window.crypto && crypto.subtle) {
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+          done(Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''));
+        }).catch(function () { done(fallbackHash(text)); });
+      } else { done(fallbackHash(text)); }
+    });
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      if (window.__fingerprint) copy(window.__fingerprint).then(function () { toast('اتنسخت'); });
+    });
+  }
+  function fallbackHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ('0000000' + (h2 >>> 0).toString(16)).slice(-8) + ('0000000' + (h1 >>> 0).toString(16)).slice(-8);
+  }
+
+  /* ---------- ورقة اتفاق مبدئي ---------- */
+  function initTermSheet() {
+    var btn = $('#ts-run');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var scope = $('#ts-scope').value, term = $('#ts-term').value, pay = $('#ts-pay').value,
+          share = ($('#ts-share').value || '').trim(), credit = $('#ts-credit').checked;
+      var rows = [
+        ['نطاق الحقوق', scope],
+        ['المدة', term],
+        ['المقابل', pay + (share ? ' — نسبة الكاتب ' + share + '٪' : '')],
+        ['حق الإسناد', credit ? 'اسم الكاتب على العمل والتترات' : 'يُتفق عليه لاحقًا'],
+        ['التعديلات', 'بموافقة الكاتب على التغييرات الجوهرية']
+      ];
+      var text = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
+      window.__termSheet = text;
+      var box = $('#ts-out');
+      box.hidden = false;
+      box.innerHTML = '<div class="sheet">' +
+        '<h4>ورقة اتفاق مبدئي</h4>' +
+        '<p class="tiny" style="margin:0">حبكة — نقطة بداية للنقاش، مش عقد نهائي.</p>' +
+        '<div class="rows">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
+        '<div class="actions no-print" style="margin-top:18px">' +
+          '<button class="btn btn-line btn-sm" type="button" id="ts-print">اطبع / احفظ PDF</button>' +
+          '<button class="btn btn-line btn-sm" type="button" id="ts-copy">انسخ الشروط</button>' +
+        '</div></div>';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var p = $('#ts-print'), c = $('#ts-copy');
+      if (p) p.addEventListener('click', function () { window.print(); });
+      if (c) c.addEventListener('click', function () { copy(text).then(function () { toast('اتنسخت'); }); });
+      toast('الورقة اتجهزت وهتتبعت مع الطلب');
+    });
+  }
+
   /* ---------- تشغيل ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     initHeader();
     initReveal();
     var page = document.body.getAttribute('data-page');
-    if (page === 'home') initHome();
+    if (page === 'home') { initHome(); initSpotlight(); }
     if (page === 'works') initWorks();
     if (page === 'work') initWork();
-    if (page === 'submit') initForm('submit');
-    if (page === 'request') initForm('request');
+    if (page === 'submit') { initForm('submit'); initFingerprint(); }
+    if (page === 'request') { initForm('request'); initTermSheet(); }
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
 })();
