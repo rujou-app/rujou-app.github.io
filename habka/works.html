@@ -29,7 +29,9 @@
     </a>
     <nav class="nav" id="nav">
       <a href="works.html">الأعمال</a>
-      <a href="index.html#how">إزاي بتشتغل</a>
+      <a href="writer.html">أدوات الكاتب</a>
+      <a href="saved.html">مفضلتي</a>
+      <a href="index.html#how" class="hide-md">إزاي بتشتغل</a>
       <a href="rights.html">الحماية والحقوق</a>
       <a class="btn btn-sm" href="submit.html">انشر عملك</a>
     </nav>
@@ -38,6 +40,7 @@
 </header>
 
 <main id="main">
+<div class="cmp-bar" id="cmp-bar" hidden></div>
 <section style="padding-bottom:26px">
   <div class="wrap">
     <p class="kicker">الأعمال</p>
@@ -67,9 +70,20 @@
       </div>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px">
       <h2 style="font-size:1.2rem;margin:0">النتايج</h2>
-      <span class="tiny" id="count"></span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="tiny" id="count"></span>
+        <label class="tiny" for="sort">ترتيب</label>
+        <select id="sort" class="mini-select">
+          <option value="">الأحدث</option>
+          <option value="rights">أكتر حقوق متاحة</option>
+          <option value="adapt">الأجهز للاقتباس</option>
+          <option value="title">أبجديًا</option>
+        </select>
+        <button class="btn btn-line btn-xs" id="save-search" type="button">احفظ البحث</button>
+        <button class="btn btn-line btn-xs" id="clear-search" type="button">امسح</button>
+      </div>
     </div>
     <div class="grid" id="works-grid"></div>
   </div>
@@ -96,6 +110,10 @@
         <ul>
           <li><a href="works.html">الأعمال المتاحة</a></li>
           <li><a href="submit.html">انشر عملك</a></li>
+          <li><a href="writer.html">أدوات الكاتب</a></li>
+          <li><a href="saved.html">مفضلتي وطلباتي</a></li>
+          <li><a href="compare.html">مقارنة الأعمال</a></li>
+          <li><a href="owner.html">لوحة المنصة</a></li>
           <li><a href="index.html#how">إزاي بتشتغل</a></li>
           <li><a href="rights.html">الحماية والحقوق</a></li>
         </ul>
