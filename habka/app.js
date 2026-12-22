@@ -93,13 +93,17 @@
     return 'background-image:' + motif + ', linear-gradient(160deg,' + from + ',' + to + ');--motif:' + motif + ';';
   }
   function cardHTML(w) {
+    var hasImg = !!w.coverImage;
+    var media = hasImg
+      ? '<img class="cv-img" src="' + esc(w.coverImage) + '" alt="غلاف ' + esc(w.title) + '" loading="lazy" decoding="async">'
+      : '<h3 class="cv-title">' + esc(w.title) + '</h3>';
     return '' +
-      '<article class="card reveal">' +
-        '<a class="cover" style="' + coverStyle(w.cover) + '" href="work.html?id=' + encodeURIComponent(w.id) + '" aria-label="' + esc(w.title) + '">' +
-          '<span class="cv-type">' + esc(w.type) + '</span>' +
-          '<h3 class="cv-title">' + esc(w.title) + '</h3>' +
+      '<article class="card">' +
+        '<a class="cover' + (hasImg ? ' has-img' : '') + '" style="' + coverStyle(w.cover) + '" href="work.html?id=' + encodeURIComponent(w.id) + '" aria-label="' + esc(w.title) + '">' +
+          '<span class="cv-type">' + esc(w.type) + '</span>' + media +
         '</a>' +
         '<div class="card-body">' +
+          '<h3 class="card-title"><a href="work.html?id=' + encodeURIComponent(w.id) + '">' + esc(w.title) + '</a></h3>' +
           '<div class="chips"><span class="tag">' + esc(w.genre) + '</span><span class="badge ' + w.statusClass + '">' + esc(w.statusLabel) + '</span></div>' +
           '<p class="logline">' + esc(w.logline) + '</p>' +
           '<div class="card-foot"><span>' + esc(w.author && w.author.name || '') + '</span>' +
@@ -216,7 +220,8 @@
       root.innerHTML = '' +
         '<div class="work-hero">' +
           '<div>' +
-            '<div class="work-cover" style="' + coverStyle(w.cover) + '"><h1 class="cv-title">' + esc(w.title) + '</h1></div>' +
+            '<div class="work-cover' + (w.coverImage ? ' has-img' : '') + '" style="' + coverStyle(w.cover) + '">' +
+              (w.coverImage ? '<img class="cv-img" src="' + esc(w.coverImage) + '" alt="غلاف ' + esc(w.title) + '" decoding="async">' : '<h1 class="cv-title">' + esc(w.title) + '</h1>') + '</div>' +
             '<div class="sticky-cta" style="margin-top:22px">' +
               '<a class="btn btn-gold" style="width:100%" href="request.html?work=' + encodeURIComponent(w.id) + '">اطلب الحقوق</a>' +
               '<button class="btn btn-line" id="share" style="width:100%;margin-top:10px" type="button">شارك العمل</button>' +
