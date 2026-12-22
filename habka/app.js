@@ -905,6 +905,72 @@
     paintDeals();
   }
 
+
+  /* ---------- قوالب الاتفاق ---------- */
+  function initTemplates() {
+    var build = $('#tp-build');
+    if (!build) return;
+    function val(id, d) { var el = $(id); var v = el ? (el.value || '').trim() : ''; return v || d; }
+    function money(n) { return (Number(n) || 0).toLocaleString('ar-EG'); }
+    build.addEventListener('click', function () {
+      var kind = val('#tp-kind', 'option');
+      var work = val('#tp-work', '[اسم العمل]');
+      var writer = val('#tp-writer', '[اسم الكاتب]');
+      var prod = val('#tp-prod', '[اسم الجهة]');
+      var scope = val('#tp-scope', 'اقتباس سينمائي');
+      var term = val('#tp-term', 'سنة');
+      var value = (val('#tp-value', '0') || '0').replace(/[^0-9.]/g, '');
+      var start = val('#tp-date', '');
+      var v = Number(value) || 0;
+      var comm = v * 0.2, net = v * 0.8;
+      var head = kind === 'nda' ? 'اتفاق سرية' : (kind === 'purchase' ? 'اتفاق شراء حقوق اقتباس' : 'اتفاق خيار لشراء حقوق اقتباس');
+      var paras = [];
+      paras.push(head);
+      paras.push('العمل: ' + work);
+      paras.push('الكاتب: ' + writer);
+      paras.push('الجهة: ' + prod);
+      if (start) paras.push('تاريخ البداية: ' + start);
+      paras.push('');
+      if (kind === 'nda') {
+        paras.push('١. الجهة تلتزم بالمحافظة على سرية النص والملفات اللي بتوصلها، ومش هتشاركها مع أي طرف تالت من غير موافقة كتابية من الكاتب.');
+        paras.push('٢. السرية مستمرة لمدة ' + term + ' من تاريخ الاستلام، أو لحد ما النص يتنشر رسميًا، أيهما أقرب.');
+        paras.push('٣. أي نسخ أو استخدام للنص بره نطاق التقييم بيمثل إخلال بالاتفاق.');
+      } else if (kind === 'option') {
+        paras.push('١. الكاتب بيمنح الجهة حق خيار لمدة ' + term + ' لشراء حقوق ' + scope + ' للعمل.');
+        paras.push('٢. مقابل الخيار: ' + (v ? money(v) : '[المبلغ]') + '، بيتحسب ضمن قيمة الصفقة لو تم الشراء.');
+        paras.push('٣. لو الجهة استخدمت الخيار: قيمة الصفقة ' + (v ? money(v) : '[المبلغ]') + '، الكاتب بياخد ' + (v ? money(net) : '٨٠٪') + ' والمنصة ' + (v ? money(comm) : '٢٠٪') + '.');
+        paras.push('٤. لو الخيار انتهى من غير استخدام، الحقوق بترجع للكاتب كاملة.');
+      } else {
+        paras.push('١. الكاتب بيبيع للجهة حقوق ' + scope + ' للعمل، لمدة ' + term + '.');
+        paras.push('٢. قيمة الصفقة: ' + (v ? money(v) : '[المبلغ]') + '. الكاتب بياخد ' + (v ? money(net) : '٨٠٪') + ' والمنصة ' + (v ? money(comm) : '٢٠٪') + '.');
+        paras.push('٣. الدفع على دفعتين: ٥٠٪ عند التوقيع و٥٠٪ عند بداية الإنتاج.');
+        paras.push('٤. الحقوق بترجع للكاتب بعد المدة، إلا لو اتفق الطرفان على تجديد كتابي.');
+      }
+      paras.push('');
+      paras.push('البند المشترك — عمولة المنصة: ٢٠٪ من قيمة الصفقة الكلية (المقدم + أي نسبة متفق عليها)، والكاتب ٨٠٪. مفيش أي رسوم على الكاتب قبل إتمام الصفقة.');
+      paras.push('حق الإسناد: اسم الكاتب على العمل والتترات وفي المواد الترويجية.');
+      paras.push('التعديلات الجوهرية في الحكاية بموافقة كتابية من الكاتب.');
+      paras.push('النص الكامل والمقتطفات ملك للكاتب لحد توقيع الاتفاق النهائي.');
+      paras.push('');
+      paras.push('ملاحظة: القالب ده نقطة بداية للنقاش، مش عقد نهائي ولا بديل عن محامي.');
+      var text = paras.join('\n');
+      var out = $('#tp-out');
+      out.hidden = false;
+      out.innerHTML = '<article class="doc-sheet"><pre class="doc-text">' + esc(text) + '</pre></article>';
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.__tplText = text;
+      toast('القالب اتجهز');
+    });
+    $('#tp-print').addEventListener('click', function () {
+      if (!window.__tplText) { toast('جهّز القالب الأول'); return; }
+      window.print();
+    });
+    $('#tp-copy').addEventListener('click', function () {
+      if (!window.__tplText) { toast('جهّز القالب الأول'); return; }
+      copy(window.__tplText).then(function () { toast('اتنسخ'); });
+    });
+  }
+
   /* ---------- تشغيل ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     initHeader();
@@ -919,6 +985,7 @@
     if (page === 'saved') initSaved();
     if (page === 'compare') initCompare();
     if (page === 'owner') initOwner();
+    if (page === 'templates') initTemplates();
     initGlobalTools();
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
