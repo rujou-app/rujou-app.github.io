@@ -90,6 +90,20 @@
         </form>
 
         <div id="result" hidden></div>
+        <div class="tool" style="margin-top:28px">
+          <div class="tool-head"><h3>ورقة اتفاق مبدئي</h3><span class="tag">جديد</span></div>
+          <p class="tiny">حدد الشروط الأساسية، وهتتجهز ورقة تقدر تطبعها أو تحفظها PDF، وبتتبعت كمان مع الطلب.</p>
+          <div class="mini">
+            <div class="field"><label for="ts-scope">نطاق الحقوق</label><select id="ts-scope"><option>اقتباس سينمائي</option><option>مسلسل</option><option>مسرحية</option><option>ترجمة</option></select></div>
+            <div class="field"><label for="ts-term">المدة</label><select id="ts-term"><option>٣ سنين</option><option>٥ سنين</option><option>٧ سنين</option><option>١٠ سنين</option></select></div>
+            <div class="field"><label for="ts-pay">المقابل</label><select id="ts-pay"><option>مبلغ مقطوع</option><option>مقدم + نسبة</option><option>نسبة من الإيراد</option></select></div>
+            <div class="field"><label for="ts-share">نسبة الكاتب ٪</label><input type="text" id="ts-share" placeholder="مثال: 5"></div>
+          </div>
+          <label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="ts-credit" checked> اسم الكاتب على العمل والتترات</label>
+          <div class="actions" style="margin-top:14px"><button class="btn btn-line btn-sm" type="button" id="ts-run">جهّز الورقة</button></div>
+          <div id="ts-out" hidden style="margin-top:16px"></div>
+        </div>
+
       </div>
 
       <aside class="panel" style="position:sticky;top:88px">
