@@ -38,7 +38,14 @@
         "to": "#0b0a0f",
         "motif": "radial-gradient(90% 70% at 75% 18%, rgba(200,162,89,.28), transparent 62%), repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px)"
       },
-      "coverImage": "cover-curse.webp"
+      "coverImage": "cover-curse.webp",
+      "adaptation": {
+        "شخصيات رئيسية": "٣ (ليلى، إيان، نورا)",
+        "أماكن": "بيت قديم + عالم تاني",
+        "النبرة": "رعب هادي وظل",
+        "مستوى الإنتاج": "منخفض — أماكن قليلة",
+        "جاهز للاقتباس": "فصل أول + عالم موسم تاني"
+      }
     },
     {
       "id": "ala-ganeb-al-akhar",
@@ -76,7 +83,14 @@
         "to": "#120f14",
         "motif": "radial-gradient(80% 80% at 25% 20%, rgba(216,168,120,.32), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.06), transparent 55%)"
       },
-      "coverImage": "cover-phone.webp"
+      "coverImage": "cover-phone.webp",
+      "adaptation": {
+        "شخصيات رئيسية": "٢ (جمانة، كريم)",
+        "أماكن": "بيت وشارع ومكالمات",
+        "النبرة": "رومانسي درامي",
+        "مستوى الإنتاج": "منخفض — دراما حوارية",
+        "جاهز للاقتباس": "رواية كاملة + ٨ حلقات مرسومة"
+      }
     }
   ]
 }
