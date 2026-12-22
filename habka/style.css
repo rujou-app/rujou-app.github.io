@@ -120,9 +120,10 @@ small{font-size:.83rem}
 
 /* ---------- search ---------- */
 .searchbar{display:flex;gap:10px;background:#fbf7ee;border:1px solid rgba(17,24,32,.12);border-radius:var(--radius);padding:8px;max-width:620px;box-shadow:var(--shadow)}
-.searchbar input{flex:1;border:0;background:transparent;padding:12px 14px;font:inherit;font-size:1rem;color:var(--ink);outline:none}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;padding:12px 14px;font:inherit;font-size:1rem;color:var(--ink);outline:none}
 .searchbar input::placeholder{color:#8b8377}
-.searchbar button{flex:0 0 auto}
+.searchbar button{flex:0 0 auto;padding:12px 18px}
+@media(max-width:420px){.searchbar{padding:6px;gap:6px}.searchbar input{padding:10px 10px;font-size:.95rem}.searchbar button{padding:11px 14px}}
 .searchbar:focus-within{outline:2px solid var(--gold-2);outline-offset:2px}
 
 /* ---------- sections ---------- */
