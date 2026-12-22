@@ -534,6 +534,7 @@
     if (!bar) return;
     var n = cmpIds().length;
     bar.hidden = n === 0;
+    document.body.classList.toggle('has-cmp', n > 0);
     if (n) {
       bar.innerHTML = '<span>اخترت ' + n + ' للمقارنة</span>' +
         '<a class="btn btn-sm btn-gold" href="compare.html">قارن الأعمال</a>' +
