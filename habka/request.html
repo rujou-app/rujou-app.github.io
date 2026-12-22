@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلب حقوق — حبكة</title>
+<meta name="description" content="اطلب حقوق اقتباس عمل من حبكة: ابعت طلبك، وهيوصلك مقتطف من النص وبيانات الكاتب.">
+<meta name="theme-color" content="#111820">
+<link rel="canonical" href="https://rujou.web.app/habka/works.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="request">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="حبكة — الرئيسية">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#111820" stroke-width="1.4"/>
+        <path d="M13 11h9l6 6v12H13z" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M22 11v6h6" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#111820" stroke-width="1.1"/>
+      </svg>
+      <b>حبكة</b>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="works.html">الأعمال</a>
+      <a href="index.html#how">إزاي بتشتغل</a>
+      <a href="rights.html">الحماية والحقوق</a>
+      <a class="btn btn-sm" href="submit.html">انشر عملك</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker">للمنتجين</p>
+        <h1>طلب حقوق</h1>
+        <p class="muted" style="max-width:56ch;margin-bottom:26px">العمل المطلوب: <strong id="work-name">—</strong>. ابعت بياناتك، وهيوصلك مقتطف من النص وبيانات الكاتب للتواصل.</p>
+
+        <form class="form" id="form" novalidate>
+          <input type="hidden" name="work" value="">
+          <div class="row2">
+            <div class="field">
+              <label for="name">اسمك</label>
+              <input type="text" id="name" name="name" placeholder="الاسم بالكامل" required>
+            </div>
+            <div class="field">
+              <label for="contact">وسيلة تواصل</label>
+              <input type="text" id="contact" name="contact" placeholder="واتساب أو إيميل" required>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="company">الجهة / الشركة <span class="tiny">(اختياري)</span></label>
+              <input type="text" id="company" name="company" placeholder="شركة إنتاج، قناة، أو شغل فردي">
+            </div>
+            <div class="field">
+              <label for="project">نوع المشروع</label>
+              <select id="project" name="project">
+                <option>فيلم طويل</option>
+                <option>فيلم قصير</option>
+                <option>مسلسل</option>
+                <option>مسرحية</option>
+                <option>ترجمة</option>
+                <option>كتاب صوتي</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="timeline">التوقيت المتوقع <span class="tiny">(اختياري)</span></label>
+            <input type="text" id="timeline" name="timeline" placeholder="مثال: بندوّر على نص للتصوير في الصيف">
+          </div>
+          <div class="field">
+            <label for="message">رسالتك</label>
+            <textarea id="message" name="message" placeholder="قولنا إيه اللي عاجبك في العمل، وإيه نوع الاتفاق اللي في بالك."></textarea>
+          </div>
+
+          <div class="form-note">بالضغط على «جهّز الرسالة» هتفتح رسالة واتساب فيها طلبك. مش بنطلب منك أي بيانات دفع، والاتفاق بيتم مع الكاتب مباشرة.</div>
+          <div class="actions">
+            <button class="btn btn-gold" type="submit">جهّز الرسالة</button>
+            <a class="btn btn-line" href="works.html">ارجع للأعمال</a>
+          </div>
+        </form>
+
+        <div id="result" hidden></div>
+      </div>
+
+      <aside class="panel" style="position:sticky;top:88px">
+        <h3 class="rule-title" style="margin-bottom:14px">الطلب بيمشي إزاي</h3>
+        <ol class="steps">
+          <li><strong>طلبك بيوصل</strong><span>بيتسجل بالتاريخ ووسيلة التواصل.</span></li>
+          <li><strong>المقتطف</strong><span>بعد موافقة الكاتب، بيوصلك جزء من النص.</span></li>
+          <li><strong>الاتفاق</strong><span>النطاق والمدة والمقابل، والعقد بينك وبين الكاتب.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#f3ece0" stroke-width="1.4"/>
+            <path d="M13 11h9l6 6v12H13z" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M22 11v6h6" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#f3ece0" stroke-width="1.1"/>
+          </svg>
+          <b>حبكة</b>
+        </a>
+        <p class="muted" style="max-width:34ch">منصة حقوق النصوص العربية. الكاتب يعرض، والمنتج يلاقي، والاتفاق بينهم مباشرة.</p>
+      </div>
+      <div>
+        <h4>المنصة</h4>
+        <ul>
+          <li><a href="works.html">الأعمال المتاحة</a></li>
+          <li><a href="submit.html">انشر عملك</a></li>
+          <li><a href="index.html#how">إزاي بتشتغل</a></li>
+          <li><a href="rights.html">الحماية والحقوق</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="https://wa.me/201152080027" target="_blank" rel="noopener">واتساب</a></li>
+          <li><a href="submit.html">ابعت عمل</a></li>
+          <li><a href="rights.html#report">بلاغ عن نسخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <span>© <span id="year">2026</span> حبكة — كل الحقوق محفوظة لأصحابها.</span>
+      <span>تطوير <a href="https://wa.me/201152080027" target="_blank" rel="noopener">هيام أيمن الطوخي</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
