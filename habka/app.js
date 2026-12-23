@@ -372,6 +372,13 @@
       if (!name || !contact) { toast('اكتب اسمك ووسيلة تواصل'); return; }
       var text = compose(form, kind, workTitle);
       addOrder({ kind: kind === 'request' ? 'طلب حقوق' : 'نشر عمل', work: workTitle || '—', at: new Date().toISOString(), text: text });
+      if (me()) {
+        if (kind === 'request') {
+          addNotif('request', 'طلبك على «' + (workTitle || 'عمل') + '» اتسجل', 'الرسالة اتجهزت وهتتبعت على واتساب. هنرجعلك أول ما الكاتب يوافق على المقتطف.', 'saved.html');
+        } else {
+          addNotif('platform', 'استلمنا عملك الجديد', 'عملك اتسجل وهو قيد المراجعة. هنرجعلك على وسيلة التواصل اللي كتبتها.', 'saved.html');
+        }
+      }
       var box = $('#result');
       if (box) {
         box.hidden = false;
@@ -574,6 +581,7 @@
       var t = e.target;
       if (t && t.getAttribute && t.getAttribute('data-cmp')) { toggleCmp(t.getAttribute('data-cmp')); }
     });
+    initAcct();
     paintCmpBar();
   }
 
@@ -971,6 +979,475 @@
     });
   }
 
+  /* ================= الحساب ================= */
+  var ACC = 'account', SES = 'session', NKEY = 'notifs', PKEY = 'nprefs';
+  var NTYPES = {
+    platform: { label: 'من المنصة', icon: '◆' },
+    request: { label: 'طلبات الحقوق', icon: '↗' },
+    status: { label: 'تحديثات الأعمال', icon: '⟳' },
+    newwork: { label: 'أعمال جديدة', icon: '＋' },
+    security: { label: 'الأمان', icon: '⚿' }
+  };
+  function acct() { var a = LS.get(ACC, null); return a && a.email ? a : null; }
+  function session() { var s = LS.get(SES, null); return s && s.id ? s : null; }
+  function me() { var a = acct(), s = session(); return (a && s && a.id === s.id) ? a : null; }
+  function uid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '')); }
+  function b64bytes(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function randSalt() {
+    var a = new Uint8Array(16), i, s = '';
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < 16; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  function hashPass(pass, saltB64, iter) {
+    var rounds = iter || 150000;
+    if (window.crypto && crypto.subtle && crypto.subtle.importKey) {
+      var salt = new Uint8Array(atob(saltB64).split('').map(function (c) { return c.charCodeAt(0); }));
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits'])
+        .then(function (k) {
+          return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: rounds, hash: 'SHA-256' }, k, 256);
+        })
+        .then(b64bytes);
+    }
+    var h = fallbackHash(saltB64 + '|' + pass), i;
+    for (i = 1; i < 2000; i++) h = fallbackHash(h + saltB64 + pass);
+    return Promise.resolve('x' + h);
+  }
+  function passScore(p) {
+    var s = 0;
+    p = p || '';
+    if (p.length >= 8) s++;
+    if (p.length >= 12) s++;
+    if (/[A-Za-z]/.test(p) && /[0-9]/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    if (/[\u0600-\u06FF]/.test(p)) s++;
+    return Math.min(s, 4);
+  }
+  function lockInfo() { var l = LS.get('lock', null); return (l && typeof l === 'object') ? l : { n: 0, until: 0 }; }
+  function lockedFor() { var l = lockInfo(); return l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; }
+  function noteFail() {
+    var l = lockInfo();
+    l.n = (l.n || 0) + 1;
+    if (l.n >= 5) { l.until = Date.now() + 60000; l.n = 0; }
+    LS.set('lock', l);
+  }
+  function signUp(d) {
+    var name = (d.name || '').trim(), email = (d.email || '').trim(), pass = d.password || '';
+    if (name.length < 3) return Promise.reject('اكتب اسمك بالكامل');
+    if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
+    if (pass.length < 8) return Promise.reject('كلمة السر ٨ حروف على الأقل');
+    if (d.confirm != null && d.confirm !== pass) return Promise.reject('كلمة السر مش زي تأكيدها');
+    var old = acct();
+    if (old && old.email.toLowerCase() === email.toLowerCase()) return Promise.reject('الحساب ده موجود على الجهاز — سجّل دخول');
+    var salt = randSalt(), iter = 150000;
+    return hashPass(pass, salt, iter).then(function (hash) {
+      var a = {
+        id: uid(), name: name, email: email, role: d.role || 'both', contact: (d.contact || '').trim(),
+        salt: salt, iter: iter, hash: hash, createdAt: new Date().toISOString()
+      };
+      LS.set(ACC, a); LS.set(SES, { id: a.id, at: Date.now() });
+      addNotif('platform', 'أهلاً بيك في حبكة', 'حسابك جاهز. اعرض عملك أو اتصفح الأعمال، وأي طلب هتلاقيه هنا.', 'works.html', true);
+      return a;
+    });
+  }
+  function signIn(email, pass) {
+    var a = acct(), wait = lockedFor();
+    if (!a) return Promise.reject('مفيش حساب على الجهاز ده — اعمل حساب جديد');
+    if (wait) return Promise.reject('جرّب تاني بعد ' + wait + ' ثانية');
+    if (a.email.toLowerCase() !== String(email || '').trim().toLowerCase()) { noteFail(); return Promise.reject('البريد أو كلمة السر مش مظبوطين'); }
+    return hashPass(pass, a.salt, a.iter).then(function (h) {
+      if (h !== a.hash) { noteFail(); throw 'البريد أو كلمة السر مش مظبوطين'; }
+      LS.set('lock', { n: 0, until: 0 });
+      LS.set(SES, { id: a.id, at: Date.now() });
+      return a;
+    });
+  }
+  function signOut() { LS.set(SES, null); }
+  function updateProfile(d) {
+    var a = me();
+    if (!a) return Promise.reject('سجّل دخول الأول');
+    var name = (d.name || '').trim(), email = (d.email || '').trim();
+    if (name.length < 3) return Promise.reject('اكتب اسمك بالكامل');
+    if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
+    if (email.toLowerCase() !== a.email.toLowerCase()) {
+      a.email = email;
+      addNotif('security', 'بريد الحساب اتغير', 'البريد الجديد: ' + email, 'settings.html', true);
+    }
+    a.name = name;
+    a.role = d.role || a.role;
+    a.contact = (d.contact || '').trim();
+    a.updatedAt = new Date().toISOString();
+    LS.set(ACC, a);
+    return Promise.resolve(a);
+  }
+  function changePass(cur, next, confirm) {
+    var a = me();
+    if (!a) return Promise.reject('سجّل دخول الأول');
+    if ((next || '').length < 8) return Promise.reject('كلمة السر الجديدة ٨ حروف على الأقل');
+    if (next !== confirm) return Promise.reject('كلمة السر الجديدة مش زي تأكيدها');
+    if (next === cur) return Promise.reject('اختار كلمة سر مختلفة عن القديمة');
+    return hashPass(cur, a.salt, a.iter).then(function (h) {
+      if (h !== a.hash) throw 'كلمة السر الحالية غلط';
+      var salt = randSalt(), iter = 150000;
+      return hashPass(next, salt, iter).then(function (nh) {
+        a.salt = salt; a.iter = iter; a.hash = nh; a.passChangedAt = new Date().toISOString();
+        LS.set(ACC, a);
+        addNotif('security', 'كلمة السر اتغيرت', 'لو مش إنت اللي غيرتها، غيّرها تاني من الإعدادات على طول.', 'settings.html', true);
+      });
+    });
+  }
+  function deleteAccount(pass) {
+    var a = me();
+    if (!a) return Promise.reject('سجّل دخول الأول');
+    return hashPass(pass, a.salt, a.iter).then(function (h) {
+      if (h !== a.hash) throw 'كلمة السر غلط';
+      [ACC, SES, NKEY, PKEY, 'fav', 'cmp', 'orders', 'seen', 'lock'].forEach(function (k) { LS.set(k, null); });
+    });
+  }
+
+  /* ================= الإشعارات ================= */
+  function nprefs() {
+    var d = { inSite: true, platform: true, request: true, status: true, newwork: true, security: true };
+    var s = LS.get(PKEY, {}) || {};
+    for (var k in s) { if (Object.prototype.hasOwnProperty.call(s, k) && Object.prototype.hasOwnProperty.call(d, k)) d[k] = !!s[k]; }
+    return d;
+  }
+  function setPref(k, v) { var p = nprefs(); p[k] = !!v; LS.set(PKEY, p); paintBell(); }
+  function notifList() { var a = LS.get(NKEY, []); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; }
+  function addNotif(type, title, body, href, force) {
+    var p = nprefs();
+    if (!force && !p.inSite) return null;
+    if (!force && p[type] === false) return null;
+    var list = notifList();
+    list.unshift({ id: uid(), type: type, title: title, body: body || '', href: href || '', at: new Date().toISOString(), read: false });
+    LS.set(NKEY, list.slice(0, 80));
+    paintBell();
+    return true;
+  }
+  function unreadCount() { return notifList().filter(function (n) { return !n.read; }).length; }
+  function markRead(id) { var l = notifList(); l.forEach(function (n) { if (n.id === id) n.read = true; }); LS.set(NKEY, l); paintBell(); }
+  function markAllRead() { var l = notifList(); l.forEach(function (n) { n.read = true; }); LS.set(NKEY, l); paintBell(); }
+  function fmtShort(iso) {
+    var t = Date.now() - new Date(iso).getTime(), m = Math.floor(t / 60000), h, d;
+    if (m < 1) return 'الآن';
+    if (m < 60) return 'من ' + m + ' دقيقة';
+    h = Math.floor(m / 60);
+    if (h < 24) return 'من ' + h + ' ساعة';
+    d = Math.floor(h / 24);
+    if (d < 7) return 'من ' + d + ' يوم';
+    try { return new Date(iso).toLocaleDateString('ar-EG'); } catch (e) { return ''; }
+  }
+
+  /* ---------- جرس الإشعارات ورقم الحساب في الهيدر ---------- */
+  var BELL_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  function injectAcct() {
+    var bar = $('.topbar .bar');
+    if (!bar || $('#acct')) return;
+    var a = me();
+    var wrap = document.createElement('div');
+    wrap.className = 'acct'; wrap.id = 'acct';
+    wrap.innerHTML =
+      '<div class="bellwrap">' +
+        '<button class="bell" id="bell-btn" type="button" aria-label="الإشعارات" aria-expanded="false" title="الإشعارات">' + BELL_SVG + '<span class="bell-dot" id="bell-dot" hidden></span></button>' +
+        '<div class="bell-pop" id="bell-pop" hidden></div>' +
+      '</div>' +
+      (a
+        ? '<a class="who" href="settings.html" title="إعدادات الحساب"><span class="av">' + esc((a.name || '؟').trim().charAt(0)) + '</span><span class="who-name">' + esc((a.name || '').trim().split(/\s+/)[0]) + '</span></a>'
+        : '<a class="who who-in" href="settings.html" title="دخول أو حساب جديد">دخول</a>');
+    var burger = $('.burger', bar);
+    bar.insertBefore(wrap, burger || null);
+    var btn = $('#bell-btn');
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var pop = $('#bell-pop');
+      if (!pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); return; }
+      paintPop(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', function (e) {
+      var pop = $('#bell-pop');
+      if (!pop || pop.hidden) return;
+      if (pop.contains(e.target) || btn.contains(e.target)) return;
+      pop.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { var p = $('#bell-pop'); if (p) p.hidden = true; }
+    });
+    paintBell();
+  }
+  function paintBell() {
+    var dot = $('#bell-dot');
+    if (!dot) return;
+    var n = unreadCount();
+    dot.hidden = n === 0;
+    dot.textContent = n > 9 ? '٩+' : String(n);
+    var pop = $('#bell-pop');
+    if (pop && !pop.hidden) paintPop();
+  }
+  function paintPop() {
+    var pop = $('#bell-pop');
+    if (!pop) return;
+    var list = notifList().slice(0, 4), un = unreadCount();
+    if (!list.length) {
+      pop.innerHTML = '<div class="bell-empty">مفيش إشعارات لسه.</div><a class="bell-all" href="notifications.html">صفحة الإشعارات</a>';
+      return;
+    }
+    pop.innerHTML = '<div class="bell-head"><b>الإشعارات</b>' +
+      (un ? '<button class="bell-mark" id="bell-mark" type="button">علّم الكل مقروء</button>' : '') + '</div>' +
+      list.map(function (n) {
+        var t = NTYPES[n.type] || NTYPES.platform;
+        return '<a class="bell-item' + (n.read ? '' : ' unread') + '" href="' + esc(n.href || 'notifications.html') + '" data-nid="' + esc(n.id) + '">' +
+          '<span class="bell-ico" title="' + esc(t.label) + '">' + t.icon + '</span>' +
+          '<span class="bell-txt"><b>' + esc(n.title) + '</b><i>' + esc(fmtShort(n.at)) + '</i></span></a>';
+      }).join('') +
+      '<a class="bell-all" href="notifications.html">كل الإشعارات' + (un ? ' (' + un + ')' : '') + '</a>';
+    var mk = $('#bell-mark');
+    if (mk) mk.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); markAllRead(); paintPop(); });
+    $$('.bell-item', pop).forEach(function (a) {
+      a.addEventListener('click', function () { markRead(a.getAttribute('data-nid')); });
+    });
+  }
+
+  /* ---------- إشعارات حقيقية من حركة الموقع ---------- */
+  function checkWorkUpdates() {
+    if (!me()) return;
+    loadWorks().then(function (list) {
+      var seen = LS.get('seen', null), favs = favIds(), map = {}, genres = {}, fresh;
+      list.forEach(function (w) { map[w.id] = { status: w.status, title: w.title, genre: w.genre }; });
+      if (!seen) { LS.set('seen', map); return; }
+      favs.forEach(function (id) {
+        var old = seen[id], now = map[id];
+        if (!old || !now) return;
+        if (old.status !== now.status) {
+          var lab = now.status === 'sold' ? 'متباعة' : (now.status === 'negotiating' ? 'تحت التفاوض' : 'متاحة للتفاوض');
+          addNotif('status', '«' + now.title + '» بقت ' + lab, 'حالة الحقوق اتغيرت من آخر مرة شفتها. شوف التفاصيل قبل ما تبعت طلب.', 'work.html?id=' + encodeURIComponent(id));
+        }
+      });
+      favs.forEach(function (id) {
+        if (seen[id] && seen[id].genre) genres[seen[id].genre] = 1;
+        if (map[id] && map[id].genre) genres[map[id].genre] = 1;
+      });
+      fresh = list.filter(function (w) { return !seen[w.id] && genres[w.genre]; });
+      if (fresh.length) {
+        addNotif('newwork', 'عمل جديد في تصنيف بتحبه', fresh.map(function (w) { return '«' + w.title + '» — ' + w.genre; }).join(' · '), 'works.html');
+      }
+      LS.set('seen', map);
+    });
+  }
+  function initAcct() {
+    injectAcct();
+    checkWorkUpdates();
+    var a = me();
+    if (!a) return;
+    var f = $('#form');
+    if (!f) return;
+    var n = f.elements['name'], c = f.elements['contact'];
+    if (n && !n.value) n.value = a.name;
+    if (c && !c.value) c.value = a.contact || a.email;
+  }
+
+  /* ---------- تفاصيل مفاتيح الإشعارات (واجهة) ---------- */
+  var PREF_ROWS = [
+    ['inSite', 'إشعارات جوه الموقع', 'جرس الإشعارات وصفحة الإشعارات. لو قفلته مش هتوصلك أي إشعار هنا.'],
+    ['request', 'طلبات الحقوق', 'لما تبعت طلب حقوق على عمل، ولما الطلب يتسجل.'],
+    ['status', 'تحديثات الأعمال', 'لما حالة عمل في مفضلتك تتغير (تحت التفاوض أو اتباع).'],
+    ['newwork', 'أعمال جديدة', 'لما ينزل عمل جديد في تصنيف من تصنيفات مفضلتك.'],
+    ['platform', 'رسائل المنصة', 'ردود المنصة على أعمالك ورسايل عامة.']
+  ];
+  function prefHTML() {
+    var p = nprefs();
+    return '<div class="pref-list">' + PREF_ROWS.map(function (r) {
+      var off = r[0] !== 'inSite' && !p.inSite;
+      return '<div class="pref-row' + (off ? ' off' : '') + '">' +
+        '<div><b>' + esc(r[1]) + '</b><span class="tiny">' + esc(r[2]) + '</span></div>' +
+        '<label class="sw"><input type="checkbox" data-pref="' + r[0] + '"' + (p[r[0]] ? ' checked' : '') + '><i></i></label>' +
+        '</div>';
+    }).join('') + '</div>';
+  }
+  function wirePrefs(root) {
+    $$('[data-pref]', root).forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        setPref(cb.getAttribute('data-pref'), cb.checked);
+        var list = cb.closest('.pref-list');
+        if (list) { var html = prefHTML(); list.parentNode.innerHTML = html; wirePrefs(list.parentNode); }
+        toast(cb.checked ? 'اتحفظ' : 'اتقفل');
+      });
+    });
+  }
+
+  /* ---------- صفحة الإعدادات ---------- */
+  function initSettings() {
+    var guest = $('#auth-guest'), box = $('#auth-in');
+    function err(el, msg) { if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+    function paint() {
+      var a = me(), any = acct();
+      guest.hidden = !!a;
+      box.hidden = !a;
+      if (!a) {
+        var note = $('#guest-note');
+        if (note) note.textContent = any ? 'فيه حساب على الجهاز ده (' + any.email + ') — سجّل دخول.' : 'لسه مفيش حساب. اعمل حساب في أقل من دقيقة.';
+        return;
+      }
+      $('#a-name').value = a.name || '';
+      $('#a-email').value = a.email || '';
+      $('#a-role').value = a.role || 'both';
+      $('#a-contact').value = a.contact || '';
+      $('#a-since').textContent = fmtDate(a.createdAt);
+      $('#a-init').textContent = (a.name || '؟').trim().charAt(0);
+      var who = $('#a-who'); if (who) who.textContent = (a.name || '').trim().split(/\s+/)[0];
+      var p = $('#pref-box');
+      if (p) { p.innerHTML = prefHTML(); wirePrefs(p); }
+    }
+    var loginForm = $('#login-form');
+    if (loginForm) loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('#login-btn'); b.disabled = true;
+      err($('#login-err'), '');
+      signIn(loginForm.elements['email'].value, loginForm.elements['password'].value).then(function () {
+        b.disabled = false;
+        loginForm.reset();
+        paint();
+        toast('أهلاً بيك تاني');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function (m) { b.disabled = false; err($('#login-err'), m); });
+    });
+    var signForm = $('#signup-form');
+    if (signForm) {
+      var meter = $('#signup-meter');
+      var pass = signForm.elements['password'];
+      if (pass && meter) pass.addEventListener('input', function () {
+        var s = passScore(pass.value);
+        meter.setAttribute('data-s', String(s));
+        meter.textContent = ['ضعيفة', 'ضعيفة', 'مقبولة', 'قوية', 'قوية جدًا'][s];
+      });
+      signForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var b = $('#signup-btn'); b.disabled = true;
+        err($('#signup-err'), '');
+        signUp({
+          name: signForm.elements['name'].value, email: signForm.elements['email'].value,
+          password: pass.value, confirm: signForm.elements['confirm'].value,
+          role: signForm.elements['role'].value, contact: signForm.elements['contact'].value
+        }).then(function () {
+          b.disabled = false; signForm.reset();
+          paint();
+          toast('الحساب اتعمل');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }).catch(function (m) { b.disabled = false; err($('#signup-err'), m); });
+      });
+    }
+    var acctForm = $('#acct-form');
+    if (acctForm) acctForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('#acct-btn'); b.disabled = true;
+      err($('#acct-err'), '');
+      updateProfile({
+        name: acctForm.elements['name'].value, email: acctForm.elements['email'].value,
+        role: acctForm.elements['role'].value, contact: acctForm.elements['contact'].value
+      }).then(function () {
+        b.disabled = false; paint(); toast('البيانات اتحفظت');
+      }).catch(function (m) { b.disabled = false; err($('#acct-err'), m); });
+    });
+    var passForm = $('#pass-form');
+    if (passForm) passForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('#pass-btn'); b.disabled = true;
+      err($('#pass-err'), '');
+      changePass(passForm.elements['cur'].value, passForm.elements['next'].value, passForm.elements['confirm'].value).then(function () {
+        b.disabled = false; passForm.reset();
+        var m = $('#pass-meter'); if (m) { m.textContent = ''; m.setAttribute('data-s', '0'); }
+        toast('كلمة السر اتغيرت');
+      }).catch(function (m) { b.disabled = false; err($('#pass-err'), m); });
+    });
+    var out = $('#signout-btn');
+    if (out) out.addEventListener('click', function () {
+      signOut(); paint(); toast('خرجت من الحساب');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    var exp = $('#export-btn');
+    if (exp) exp.addEventListener('click', function () {
+      var a = me();
+      if (!a) return;
+      var data = {
+        الحساب: { الاسم: a.name, البريد: a.email, النوع: a.role, التواصل: a.contact, الانضمام: a.createdAt },
+        المفضلة: favIds(), المقارنة: cmpIds(), الطلبات: LS.get('orders', []),
+        الإشعارات: notifList(), التفضيلات: nprefs()
+      };
+      download('habka-data.json', JSON.stringify(data, null, 2));
+      toast('اتنزّل ملف بياناتك');
+    });
+    var delOpen = $('#delete-open'), delBox = $('#delete-box');
+    if (delOpen && delBox) delOpen.addEventListener('click', function () {
+      delBox.hidden = false; delOpen.hidden = true;
+      var f = $('#del-pass'); if (f) f.focus();
+    });
+    var delCancel = $('#delete-cancel');
+    if (delCancel) delCancel.addEventListener('click', function () {
+      delBox.hidden = true; delOpen.hidden = false;
+      err($('#delete-err'), '');
+    });
+    var delBtn = $('#delete-btn');
+    if (delBtn) delBtn.addEventListener('click', function () {
+      var b = delBtn; b.disabled = true;
+      err($('#delete-err'), '');
+      deleteAccount($('#del-pass').value).then(function () {
+        b.disabled = false;
+        toast('الحساب اتحذف وكل بياناته');
+        paint();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function (m) { b.disabled = false; err($('#delete-err'), m); });
+    });
+    paint();
+  }
+
+  /* ---------- صفحة الإشعارات ---------- */
+  function initNotifs() {
+    var listBox = $('#n-list'), emptyBox = $('#n-empty'), countBox = $('#n-count');
+    var filter = 'all';
+    function row(n) {
+      var t = NTYPES[n.type] || NTYPES.platform;
+      return '<a class="n-item' + (n.read ? '' : ' unread') + '" href="' + esc(n.href || '#') + '" data-nid="' + esc(n.id) + '">' +
+        '<span class="n-ico" data-t="' + esc(n.type) + '">' + t.icon + '</span>' +
+        '<span class="n-body"><span class="n-top"><b>' + esc(n.title) + '</b><i>' + esc(fmtShort(n.at)) + '</i></span>' +
+        '<span class="n-text">' + esc(n.body) + '</span>' +
+        '<span class="n-type">' + esc(t.label) + '</span></span></a>';
+    }
+    function paint() {
+      var all = notifList();
+      var un = all.filter(function (n) { return !n.read; }).length;
+      var list = all.filter(function (n) {
+        if (filter === 'unread') return !n.read;
+        if (filter === 'all') return true;
+        return n.type === filter;
+      });
+      if (countBox) countBox.textContent = un ? un + ' غير مقروء' : 'كله مقروء';
+      listBox.innerHTML = list.map(row).join('');
+      emptyBox.hidden = list.length > 0;
+      listBox.hidden = list.length === 0;
+      $$('.n-item', listBox).forEach(function (a) {
+        a.addEventListener('click', function () { markRead(a.getAttribute('data-nid')); });
+      });
+      $$('[data-filter]').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-filter') === filter);
+      });
+    }
+    $$('[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () { filter = b.getAttribute('data-filter'); paint(); });
+    });
+    var markAll = $('#n-markall');
+    if (markAll) markAll.addEventListener('click', function () { markAllRead(); paint(); toast('كله اتعلّم مقروء'); });
+    var gh = $('#n-guest');
+    if (gh) gh.hidden = !!me();
+    var pb = $('#np-box');
+    if (pb) { pb.innerHTML = prefHTML(); wirePrefs(pb); }
+    paint();
+  }
+
   /* ---------- تشغيل ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     initHeader();
@@ -986,6 +1463,8 @@
     if (page === 'compare') initCompare();
     if (page === 'owner') initOwner();
     if (page === 'templates') initTemplates();
+    if (page === 'settings') initSettings();
+    if (page === 'notifications') initNotifs();
     initGlobalTools();
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
