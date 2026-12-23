@@ -321,6 +321,7 @@
     function add(label, value) { if (value) lines.push(label + ': ' + value); }
     if (kind === 'submit') {
       lines.push('طلب نشر عمل — ' + SITE);
+      add('اسم العمل', fieldValue(form, 'title'));
       add('الاسم', fieldValue(form, 'name'));
       add('نوع العمل', fieldValue(form, 'type'));
       add('التصنيف', fieldValue(form, 'genre'));
@@ -372,6 +373,7 @@
       if (!name || !contact) { toast('اكتب اسمك ووسيلة تواصل'); return; }
       var text = compose(form, kind, workTitle);
       addOrder({ kind: kind === 'request' ? 'طلب حقوق' : 'نشر عمل', work: workTitle || '—', at: new Date().toISOString(), text: text });
+      if (kind === 'submit') { saveWork(form); } else { saveRequest(form, workTitle); }
       if (me()) {
         if (kind === 'request') {
           addNotif('request', 'طلبك على «' + (workTitle || 'عمل') + '» اتسجل', 'الرسالة اتجهزت وهتتبعت على واتساب. هنرجعلك أول ما الكاتب يوافق على المقتطف.', 'saved.html');
@@ -791,6 +793,212 @@
   }
 
   /* ---------- لوحة المنصة ---------- */
+  /* ---------- لوحة الإدارة ---------- */
+  function saveWork(form) {
+    if (!fbUser || !fbDb) return;
+    var title = (fieldValue(form, 'title') || '').trim();
+    if (!title) return;
+    fbDb.collection('works').add({
+      title: title,
+      logline: fieldValue(form, 'logline') || '',
+      type: fieldValue(form, 'type') || '',
+      genre: fieldValue(form, 'genre') || '',
+      size: fieldValue(form, 'size') || '',
+      published: fieldValue(form, 'published') || '',
+      rights: fieldValue(form, 'rights') || '',
+      notes: fieldValue(form, 'notes') || '',
+      contact: fieldValue(form, 'contact') || '',
+      authorName: fieldValue(form, 'name') || '',
+      ownerId: fbUser.uid,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    }).catch(function () {});
+  }
+
+  function saveRequest(form, workTitle) {
+    if (!fbUser || !fbDb) return;
+    var base = {
+      work: workTitle || fieldValue(form, 'work') || '',
+      name: fieldValue(form, 'name') || '',
+      company: fieldValue(form, 'company') || '',
+      project: fieldValue(form, 'project') || '',
+      timeline: fieldValue(form, 'timeline') || '',
+      contact: fieldValue(form, 'contact') || '',
+      message: fieldValue(form, 'message') || '',
+      requesterId: fbUser.uid,
+      status: 'جديد',
+      createdAt: new Date().toISOString()
+    };
+    if (!base.work) return;
+    fbDb.collection('works').where('title', '==', base.work).limit(1).get().then(function (qs) {
+      if (!qs.empty) base.ownerId = qs.docs[0].data().ownerId || '';
+      return fbDb.collection('requests').add(base);
+    }).catch(function () {});
+  }
+
+  function initAdminPanel() {
+    var tabs = $$('.adm-tab'), panes = $$('.adm-pane');
+    function openTab(name) {
+      tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === name); });
+      panes.forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + name); });
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var n = t.getAttribute('data-tab');
+        openTab(n);
+        try { history.replaceState(null, '', '#' + n); } catch (e) {}
+      });
+    });
+    var hh = (location.hash || '').replace('#', '');
+    if (hh && document.getElementById('pane-' + hh)) openTab(hh);
+
+    var who = $('#adm-who');
+    function paintWho() {
+      if (!who) return;
+      if (fbUser) {
+        var nm = (PROF && PROF.name) ? PROF.name : (fbUser.email || 'حسابك');
+        who.innerHTML = 'مسجل دخول: <b>' + esc(nm) + '</b> · <a href="settings.html">إعدادات الحساب</a>';
+      }
+      else who.innerHTML = 'مش مسجل دخول · <a href="login.html?next=owner.html">سجّل دخول</a> عشان تشوفي الطلبات الواردة';
+    }
+    paintWho();
+
+    var WORKS = [], REQS = [], filter = 'all', term = '';
+
+    function fmtWhen(v) {
+      if (!v) return '—';
+      var d = (typeof v === 'string') ? new Date(v) : (v && v.toDate ? v.toDate() : new Date(v));
+      if (isNaN(d.getTime())) return '—';
+      try { return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return '—'; }
+    }
+
+    function workRow(w) {
+      var st = (w.status === 'pending') ? '<span class="badge warn">بانتظار المراجعة</span>' : '<span class="badge ok">منشور</span>';
+      var meta = [w.authorName || '—', [w.type, w.genre].filter(Boolean).join(' · '), fmtWhen(w.createdAt)].filter(Boolean);
+      return '<div class="adm-row"><div>' +
+        '<p class="t">' + esc(w.title || 'بدون عنوان') + '</p>' +
+        '<p class="m">' + meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + st + '</p>' +
+        '</div><div class="acts">' +
+        '<button class="btn btn-line btn-xs" type="button" data-reply="' + esc(w.id || '') + '">رد جاهز</button>' +
+        '<button class="btn btn-line btn-xs" type="button" data-copy="' + esc(w.id || '') + '">نسخ التفاصيل</button>' +
+        '</div></div>';
+    }
+
+    function visibleWorks() {
+      return WORKS.filter(function (w) {
+        if (filter === 'pending' && w.status !== 'pending') return false;
+        if (filter === 'live' && w.status === 'pending') return false;
+        if (term) {
+          var t = ((w.title || '') + ' ' + (w.authorName || '') + ' ' + (w.genre || '')).toLowerCase();
+          if (t.indexOf(term) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderWorks() {
+      var b = $('#adm-works'); if (!b) return;
+      var list = visibleWorks();
+      b.innerHTML = list.length ? list.map(workRow).join('') : '<p class="muted">مفيش أعمال في القسم ده لسه.</p>';
+    }
+
+    function renderLatest() {
+      var b = $('#adm-latest'); if (!b) return;
+      var list = WORKS.slice(0, 5);
+      b.innerHTML = list.length ? list.map(workRow).join('') : '<p class="muted">مفيش أعمال وصلت لسه. أول ما حد ينشر عمل من حسابه هيظهر هنا.</p>';
+    }
+
+    function paintStats() {
+      var b = $('#adm-stats'); if (!b) return;
+      var pending = WORKS.filter(function (w) { return w.status === 'pending'; }).length;
+      var deals = LS.get('deals', []), tot = 0;
+      deals.forEach(function (d) { tot += Number(d.value) || 0; });
+      var cards = [
+        { k: 'بانتظار المراجعة', v: pending, i: 'أعمال مستنية قرارك' },
+        { k: 'كل الأعمال', v: WORKS.length, i: 'مسجلة على المنصة' },
+        { k: 'طلبات الحقوق', v: REQS.length, i: 'موجهة ليك' },
+        { k: 'الصفقات المسجلة', v: deals.length, i: 'عمولة ٢٠٪: ' + Math.round(tot * 0.2).toLocaleString('ar-EG') }
+      ];
+      b.innerHTML = cards.map(function (c) {
+        return '<div class="adm-stat"><span>' + c.k + '</span><b>' + Number(c.v).toLocaleString('ar-EG') + '</b><i>' + c.i + '</i></div>';
+      }).join('');
+    }
+
+    function renderReqs() {
+      var b = $('#adm-requests'); if (!b) return;
+      var c = $('#adm-req-count'); if (c) c.textContent = Number(REQS.length).toLocaleString('ar-EG');
+      if (!fbUser) { b.innerHTML = '<p class="muted">سجّل دخول عشان تشوفي الطلبات الموجهة ليك.</p>'; return; }
+      if (!REQS.length) { b.innerHTML = '<p class="muted">مفيش طلبات حقوق موجهة ليك لحد دلوقتي.</p>'; return; }
+      b.innerHTML = REQS.map(function (r) {
+        var phone = String(r.contact || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+        var meta = [r.name || '—', r.company || '', fmtWhen(r.createdAt)].filter(Boolean);
+        return '<div class="adm-row"><div><p class="t">' + esc(r.work || 'عمل') + '</p>' +
+          '<p class="m">' + meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') +
+          '<span class="badge ink">' + esc(r.status || 'جديد') + '</span></p></div>' +
+          '<div class="acts">' + (phone ? '<a class="btn btn-line btn-xs" href="https://wa.me/' + esc(phone) + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</div></div>';
+      }).join('');
+    }
+
+    function loadAll() {
+      fbBoot().then(function () {
+        paintWho();
+        if (!fbDb) { var b = $('#adm-works'); if (b) b.innerHTML = '<p class="muted">مش قادر أوصل لقاعدة البيانات دلوقتي.</p>'; return; }
+        fbDb.collection('works').orderBy('createdAt', 'desc').limit(100).get().then(function (qs) {
+          WORKS = [];
+          qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; WORKS.push(o); });
+          paintStats(); renderWorks(); renderLatest();
+        }).catch(function () {
+          var b = $('#adm-works'); if (b) b.innerHTML = '<p class="muted">مش قادر أقرا الأعمال دلوقتي. جرّب تحديث الصفحة.</p>';
+        });
+        if (fbUser) {
+          fbDb.collection('requests').where('ownerId', '==', fbUser.uid).limit(100).get().then(function (qs) {
+            REQS = [];
+            qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; REQS.push(o); });
+            paintStats(); renderReqs();
+          }).catch(function () { renderReqs(); });
+        } else { REQS = []; paintStats(); renderReqs(); }
+      });
+    }
+
+    function handleRowClick(e) {
+      var b = e.target.closest('[data-reply],[data-copy]'); if (!b) return;
+      var id = b.getAttribute('data-reply') || b.getAttribute('data-copy');
+      var w = WORKS.filter(function (x) { return x.id === id; })[0]; if (!w) return;
+      if (b.hasAttribute('data-reply')) {
+        if ($('#o-work')) $('#o-work').value = w.title || '';
+        if ($('#o-name')) $('#o-name').value = w.authorName || '';
+        var sel = $('#o-tpl'); if (sel) sel.dispatchEvent(new Event('change', { bubbles: true }));
+        openTab('tools');
+        toast('الرد اتجهّز في تبويب الأدوات');
+      } else {
+        var txt = 'العمل: ' + (w.title || '') + '\nالكاتب: ' + (w.authorName || '') +
+          '\nالنوع: ' + (w.type || '') + ' · ' + (w.genre || '') +
+          '\nالحجم: ' + (w.size || '') +
+          '\nالنبذة: ' + (w.logline || '') +
+          '\nالتواصل: ' + (w.contact || '') +
+          '\nالحقوق: ' + (w.rights || '');
+        copy(txt).then(function () { toast('اتنسخت تفاصيل العمل'); });
+      }
+    }
+    var wbox = $('#adm-works'); if (wbox) wbox.addEventListener('click', handleRowClick);
+    var lbox = $('#adm-latest'); if (lbox) lbox.addEventListener('click', handleRowClick);
+
+    $$('#adm-filter .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        $$('#adm-filter .chip').forEach(function (x) { x.classList.toggle('on', x === c); });
+        filter = c.getAttribute('data-f'); renderWorks();
+      });
+    });
+    var search = $('#adm-search');
+    if (search) search.addEventListener('input', function () { term = (search.value || '').trim().toLowerCase(); renderWorks(); });
+    var rf = $('#adm-refresh');
+    if (rf) rf.addEventListener('click', function () { toast('بيحدّث…'); loadAll(); });
+
+    var seenAuth = false;
+    onAuth(function () { paintWho(); if (seenAuth) loadAll(); seenAuth = true; });
+    loadAll();
+  }
+
   function initOwner() {
     var tpl = {
       accept: 'أهلاً {اسم}،\nشكرًا إنك بعت «{عمل}». قرينا النبذة وعايزين نكمل.\nهنبعتلك مقتطف من أول فصل، ولو مناسب ليك نتفق على النطاق والمدة والمقابل.\nتحياتي — حبكة',
@@ -1860,7 +2068,7 @@
     if (page === 'writer') initWriter();
     if (page === 'saved') initSaved();
     if (page === 'compare') initCompare();
-    if (page === 'owner') initOwner();
+    if (page === 'owner') { initOwner(); initAdminPanel(); }
     if (page === 'templates') initTemplates();
     if (page === 'login') initLogin();
     if (page === 'settings') initSettings();
