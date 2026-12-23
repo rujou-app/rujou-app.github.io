@@ -981,12 +981,15 @@
 
   /* ================= الحساب ================= */
   var ACC = 'account', SES = 'session', NKEY = 'notifs', PKEY = 'nprefs';
+  function nsvg(d) {
+    return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
   var NTYPES = {
-    platform: { label: 'من المنصة', icon: '◆' },
-    request: { label: 'طلبات الحقوق', icon: '↗' },
-    status: { label: 'تحديثات الأعمال', icon: '⟳' },
-    newwork: { label: 'أعمال جديدة', icon: '＋' },
-    security: { label: 'الأمان', icon: '⚿' }
+    platform: { label: 'من المنصة', icon: nsvg('<path d="M8 1.8l1.5 4.1 4.1 1.5-4.1 1.5L8 13l-1.5-4.1L2.4 7.4l4.1-1.5z"/>') },
+    request: { label: 'طلبات الحقوق', icon: nsvg('<path d="M3.2 12.8L12 4"/><path d="M6.4 3.6H12.4V9.6"/>') },
+    status: { label: 'تحديثات الأعمال', icon: nsvg('<path d="M2.6 8a5.4 5.4 0 0 1 9.2-3.8"/><path d="M12 2.4v3.2H8.8"/><path d="M13.4 8a5.4 5.4 0 0 1-9.2 3.8"/><path d="M4 13.6v-3.2h3.2"/>') },
+    newwork: { label: 'أعمال جديدة', icon: nsvg('<path d="M8 2.6v10.8"/><path d="M2.6 8h10.8"/>') },
+    security: { label: 'الأمان', icon: nsvg('<path d="M8 1.9l4.9 1.9v4.1c0 3-2.2 4.8-4.9 5.5-2.7-.7-4.9-2.5-4.9-5.5V3.8z"/><path d="M6.1 7.9l1.4 1.4 2.5-2.6"/>') }
   };
   function acct() { var a = LS.get(ACC, null); return a && a.email ? a : null; }
   function session() { var s = LS.get(SES, null); return s && s.id ? s : null; }
