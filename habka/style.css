@@ -543,3 +543,9 @@ body.has-cmp{padding-bottom:92px}
 .lcheck span::after{content:"";position:absolute;inset-inline-start:26px;top:20px;width:18px;height:32px;border:solid #160f04;border-width:0 4px 4px 0;transform:rotate(45deg)}
 @keyframes lcpop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @keyframes lcfade{from{opacity:0}to{opacity:1}}
+
+/* تذكرني + انتقال أنعم بين التبويبات */
+.remember{display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--muted);cursor:pointer;margin:2px 0 2px}
+.remember input{accent-color:var(--gold);width:16px;height:16px;margin:0}
+.lform.on{animation:lslide .4s var(--ease)}
+@keyframes lslide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}

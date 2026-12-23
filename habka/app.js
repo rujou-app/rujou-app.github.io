@@ -1619,10 +1619,17 @@
       if (!validEmail(em)) { err('#lf-login-err', 'اكتب بريد إلكتروني صحيح'); return; }
       if (!pw) { err('#lf-login-err', 'اكتب كلمة السر'); return; }
       var b = $('#lf-login-btn'); busyBtn(b, true, 'بيدخل…');
-      signIn(em, pw).then(function () {
-        busyBtn(b, false, 'تم ✓');
-        celebrate(function () { location.replace(nextUrl()); });
-      }).catch(function (msg) { busyBtn(b, false); err('#lf-login-err', msg); });
+      fbBoot().then(function () {
+        var rem = $('#li-remember');
+        if (fbAuth && rem) {
+          return fbAuth.setPersistence(rem.checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+        }
+      }).catch(function () {})
+        .then(function () { return signIn(em, pw); })
+        .then(function () {
+          busyBtn(b, false, 'تم ✓');
+          celebrate(function () { location.replace(nextUrl()); });
+        }).catch(function (msg) { busyBtn(b, false); err('#lf-login-err', msg); });
     });
 
     if (f.signup) f.signup.addEventListener('submit', function (e) {
