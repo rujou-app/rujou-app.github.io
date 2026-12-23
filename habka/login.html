@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول أو حساب جديد — حبكة</title>
+<meta name="description" content="سجّل دخول على حبكة أو اعمل حساب جديد: أعمالك، طلباتك، وإشعاراتك في مكان واحد.">
+<meta name="theme-color" content="#111820">
+<link rel="canonical" href="https://rujou.web.app/habka/login.html">
+<meta property="og:title" content="مفضلتي وطلباتي — حبكة">
+<meta property="og:description" content="سجّل دخول على حبكة أو اعمل حساب جديد: أعمالك، طلباتك، وإشعاراتك في مكان واحد.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body data-page="login">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="حبكة — الرئيسية">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#111820" stroke-width="1.4"/>
+        <path d="M13 11h9l6 6v12H13z" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M22 11v6h6" stroke="#a9803a" stroke-width="1.5"/>
+        <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#111820" stroke-width="1.1"/>
+      </svg>
+      <b>حبكة</b>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="works.html">الأعمال</a>
+      <a href="writer.html">أدوات الكاتب</a>
+      <a href="saved.html">مفضلتي</a>
+      <a href="index.html#how" class="hide-md">إزاي بتشتغل</a>
+      <a href="rights.html">الحماية والحقوق</a>
+      <a class="btn btn-sm" href="submit.html">انشر عملك</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<div class="cmp-bar" id="cmp-bar" hidden></div>
+
+<section class="login-sec">
+  <div class="wrap">
+    <div class="login-card">
+
+      <aside class="login-side">
+        <a class="brand" href="index.html" aria-label="حبكة — الرئيسية">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#f3ece0" stroke-width="1.4"/>
+            <path d="M13 11h9l6 6v12H13z" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M22 11v6h6" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#f3ece0" stroke-width="1.1"/>
+          </svg>
+          <b>حبكة</b>
+        </a>
+        <h2 class="login-side-title">نصّك يستحق شاشة.</h2>
+        <p class="login-side-lead">حسابك على حبكة بيخليك تعرض أعمالك، تتابع طلبات الحقوق، وتلاقي كل اللي وصلك في مكان واحد.</p>
+        <ul class="login-side-list">
+          <li>أعمالك ومفضلتك محفوظة على حسابك</li>
+          <li>إشعارات أول ما يحصل جديد</li>
+          <li>بياناتك ما بتظهرش لأي حد</li>
+        </ul>
+        <span class="login-side-mark" aria-hidden="true"></span>
+      </aside>
+
+      <div class="login-panel">
+        <div class="ltabs" role="tablist">
+          <button class="ltab on" id="tab-login" role="tab" type="button" aria-selected="true">دخول</button>
+          <button class="ltab" id="tab-signup" role="tab" type="button" aria-selected="false">حساب جديد</button>
+          <span class="ltab-ink" id="ltab-ink" aria-hidden="true"></span>
+        </div>
+
+        <form class="lform on" id="lf-login" novalidate>
+          <p class="form-err" id="lf-login-err" hidden></p>
+          <div class="field">
+            <label for="li-email">البريد الإلكتروني</label>
+            <input type="email" id="li-email" name="email" autocomplete="email" placeholder="name@example.com">
+          </div>
+          <div class="field">
+            <label for="li-pass">كلمة السر</label>
+            <div class="pw">
+              <input type="password" id="li-pass" name="password" autocomplete="current-password" placeholder="••••••••">
+              <button class="pw-eye" type="button" data-eye="li-pass" aria-label="إظهار كلمة السر">إظهار</button>
+            </div>
+          </div>
+          <button class="btn btn-gold lsubmit" type="submit" id="lf-login-btn">دخول</button>
+          <div class="lfoot">
+            <button class="llink" type="button" id="to-reset">نسيت كلمة السر؟</button>
+            <span class="tiny">لسه جديد؟ <button class="llink" type="button" id="to-signup">اعمل حساب</button></span>
+          </div>
+        </form>
+
+        <form class="lform" id="lf-signup" novalidate hidden>
+          <p class="form-err" id="lf-signup-err" hidden></p>
+          <div class="field">
+            <label for="su-name">الاسم بالكامل</label>
+            <input type="text" id="su-name" name="name" autocomplete="name" placeholder="الاسم اللي هيظهر على حسابك">
+          </div>
+          <div class="field">
+            <label for="su-email">البريد الإلكتروني</label>
+            <input type="email" id="su-email" name="email" autocomplete="email" placeholder="name@example.com">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="su-role">إنت مين؟</label>
+              <select id="su-role" name="role"><option value="writer">كاتب</option><option value="producer">منتج / مخرج</option><option value="both" selected>الاتنين</option></select>
+            </div>
+            <div class="field">
+              <label for="su-contact">وسيلة تواصل <span class="tiny">(اختياري)</span></label>
+              <input type="text" id="su-contact" name="contact" placeholder="واتساب أو إيميل">
+            </div>
+          </div>
+          <div class="field">
+            <label for="su-pass">كلمة السر</label>
+            <div class="pw">
+              <input type="password" id="su-pass" name="password" autocomplete="new-password" placeholder="٨ حروف على الأقل">
+              <button class="pw-eye" type="button" data-eye="su-pass" aria-label="إظهار كلمة السر">إظهار</button>
+            </div>
+            <span class="meter" id="su-meter" data-s="0"></span>
+          </div>
+          <div class="field">
+            <label for="su-confirm">تأكيد كلمة السر</label>
+            <input type="password" id="su-confirm" name="confirm" autocomplete="new-password">
+          </div>
+          <button class="btn btn-gold lsubmit" type="submit" id="lf-signup-btn">اعمل الحساب</button>
+          <div class="lfoot">
+            <span class="tiny">عندك حساب؟ <button class="llink" type="button" id="to-login">سجّل دخول</button></span>
+          </div>
+        </form>
+
+        <form class="lform" id="lf-reset" novalidate hidden>
+          <p class="form-err" id="lf-reset-err" hidden></p>
+          <p class="lf-reset-note">اكتب بريدك وهنبعتلك لينك تعمل بيه كلمة سر جديدة.</p>
+          <div class="field">
+            <label for="rs-email">البريد الإلكتروني</label>
+            <input type="email" id="rs-email" name="email" autocomplete="email" placeholder="name@example.com">
+          </div>
+          <button class="btn btn-gold lsubmit" type="submit" id="lf-reset-btn">ابعتلي اللينك</button>
+          <div class="lfoot">
+            <button class="llink" type="button" id="to-login2">رجوع للدخول</button>
+          </div>
+        </form>
+
+        <p class="lfine">باستخدامك حبكة إنت موافق إن بياناتك محفوظة على حسابك ومش بتظهر لأي حد تاني.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="33" height="33" rx="2" stroke="#f3ece0" stroke-width="1.4"/>
+            <path d="M13 11h9l6 6v12H13z" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M22 11v6h6" stroke="#c8a259" stroke-width="1.5"/>
+            <path d="M3.5 13h8M3.5 20h8M3.5 27h8" stroke="#f3ece0" stroke-width="1.1"/>
+          </svg>
+          <b>حبكة</b>
+        </a>
+        <p class="muted" style="max-width:34ch">منصة حقوق النصوص العربية. الكاتب يعرض، والمنتج يلاقي، والاتفاق بينهم مباشرة.</p>
+      </div>
+      <div>
+        <h4>المنصة</h4>
+        <ul>
+          <li><a href="works.html">الأعمال المتاحة</a></li>
+          <li><a href="submit.html">انشر عملك</a></li>
+          <li><a href="writer.html">أدوات الكاتب</a></li>
+          <li><a href="saved.html">مفضلتي وطلباتي</a></li>
+          <li><a href="compare.html">مقارنة الأعمال</a></li>
+          <li><a href="owner.html">لوحة المنصة</a></li>
+          <li><a href="index.html#how">إزاي بتشتغل</a></li>
+          <li><a href="rights.html">الحماية والحقوق</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="https://wa.me/201152080027" target="_blank" rel="noopener">واتساب</a></li>
+          <li><a href="submit.html">ابعت عمل</a></li>
+          <li><a href="rights.html#report">بلاغ عن نسخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <span>© <span id="year">2026</span> حبكة — كل الحقوق محفوظة لأصحابها.</span>
+      <span>تطوير <a href="https://wa.me/201152080027" target="_blank" rel="noopener">هيام أيمن الطوخي</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js?v=5"></script>
+</body>
+</html>

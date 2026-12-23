@@ -54,32 +54,11 @@
   <div class="wrap">
 
     <div id="auth-guest" hidden>
-      <p class="muted" id="guest-note" style="margin-bottom:22px"></p>
-      <div class="auth-grid">
-        <div class="panel">
-          <h3>دخول</h3>
-          <form id="login-form" novalidate>
-            <p class="form-err" id="login-err" hidden></p>
-            <div class="field"><label for="l-email">البريد الإلكتروني</label><input type="email" id="l-email" name="email" autocomplete="email" placeholder="name@example.com"></div>
-            <div class="field"><label for="l-pass">كلمة السر</label><input type="password" id="l-pass" name="password" autocomplete="current-password" placeholder="••••••••"></div>
-            <div class="actions" style="margin-top:18px"><button class="btn btn-gold" type="submit" id="login-btn">دخول</button></div>
-          </form>
-        </div>
-        <div class="panel">
-          <h3>حساب جديد</h3>
-          <form id="signup-form" novalidate>
-            <p class="form-err" id="signup-err" hidden></p>
-            <div class="field"><label for="s-name">الاسم بالكامل</label><input type="text" id="s-name" name="name" autocomplete="name" placeholder="الاسم اللي هيظهر على حسابك"></div>
-            <div class="field"><label for="s-email">البريد الإلكتروني</label><input type="email" id="s-email" name="email" autocomplete="email" placeholder="name@example.com"></div>
-            <div class="field"><label for="s-role">إنت مين؟</label>
-              <select id="s-role" name="role"><option value="writer">كاتب</option><option value="producer">منتج / مخرج</option><option value="both" selected>الاتنين</option></select>
-            </div>
-            <div class="field"><label for="s-contact">وسيلة تواصل <span class="tiny">(اختياري)</span></label><input type="text" id="s-contact" name="contact" placeholder="واتساب أو إيميل"></div>
-            <div class="field"><label for="s-pass">كلمة السر</label><input type="password" id="s-pass" name="password" autocomplete="new-password" placeholder="٨ حروف على الأقل"><span class="meter" id="signup-meter" data-s="0"></span></div>
-            <div class="field"><label for="s-confirm">تأكيد كلمة السر</label><input type="password" id="s-confirm" name="confirm" autocomplete="new-password"></div>
-            <div class="actions" style="margin-top:18px"><button class="btn btn-gold" type="submit" id="signup-btn">اعمل الحساب</button></div>
-          </form>
-        </div>
+      <div class="panel" style="max-width:540px">
+        <h3>الحساب</h3>
+        <p class="muted" style="margin-bottom:6px">سجّل دخول أو اعمل حساب جديد، وبعدها هترجع هنا على طول.</p>
+        <p class="tiny" style="margin-bottom:18px" id="guest-note"></p>
+        <div class="actions"><a class="btn btn-gold" href="login.html?next=settings.html">دخول / حساب جديد</a></div>
       </div>
     </div>
 
@@ -190,6 +169,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
