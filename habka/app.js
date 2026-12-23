@@ -1399,7 +1399,7 @@
       el.className = 'who who-in';
       el.innerHTML = 'دخول';
     }
-    el.setAttribute('href', 'settings.html');
+    el.setAttribute('href', a ? 'settings.html' : 'login.html');
     el.setAttribute('title', a ? 'إعدادات الحساب' : 'دخول أو حساب جديد');
   }
   function paintBell() {
@@ -1517,6 +1517,128 @@
         toast(cb.checked ? 'اتحفظ' : 'اتقفل');
       });
     });
+  }
+
+  /* ---------- صفحة الدخول ---------- */
+  function nextUrl() {
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+    if (q) return q;
+    try {
+      var r = document.referrer;
+      if (r && r.indexOf(location.origin) === 0 && r.indexOf('login.html') === -1) return r;
+    } catch (e) {}
+    return 'index.html';
+  }
+  function busyBtn(btn, on, label) {
+    if (!btn) return;
+    if (on) { if (!btn._t) btn._t = btn.textContent; btn.disabled = true; btn.textContent = label || 'لحظة…'; }
+    else { btn.disabled = false; if (btn._t) { btn.textContent = btn._t; btn._t = ''; } }
+  }
+  function resetPass(email) {
+    email = (email || '').trim();
+    if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
+    return fbBoot().then(function () {
+      if (!fbAuth) throw 'مفيش اتصال بالسيرفر — جرّب تاني';
+      return fbAuth.sendPasswordResetEmail(email);
+    }).catch(function (e) { throw fbErr(e); });
+  }
+  function initLogin() {
+    var tl = $('#tab-login'), ts = $('#tab-signup'), ink = $('#ltab-ink');
+    var f = { login: $('#lf-login'), signup: $('#lf-signup'), reset: $('#lf-reset') };
+    function show(k) {
+      ['login', 'signup', 'reset'].forEach(function (n) {
+        if (!f[n]) return;
+        var on = n === k;
+        f[n].classList.toggle('on', on);
+        f[n].hidden = !on;
+      });
+      var isL = k === 'login', isS = k === 'signup';
+      tl.classList.toggle('on', isL); ts.classList.toggle('on', isS);
+      tl.setAttribute('aria-selected', isL ? 'true' : 'false');
+      ts.setAttribute('aria-selected', isS ? 'true' : 'false');
+      if (ink) ink.style.transform = isS ? 'translateX(-100%)' : 'none';
+    }
+    tl.addEventListener('click', function () { show('login'); });
+    ts.addEventListener('click', function () { show('signup'); });
+    var b1 = $('#to-signup'); if (b1) b1.addEventListener('click', function () { show('signup'); var n = $('#su-name'); if (n) n.focus(); });
+    var b2 = $('#to-login'); if (b2) b2.addEventListener('click', function () { show('login'); });
+    var b3 = $('#to-login2'); if (b3) b3.addEventListener('click', function () { show('login'); });
+    var b4 = $('#to-reset'); if (b4) b4.addEventListener('click', function () {
+      show('reset');
+      var e = $('#rs-email'), li = $('#li-email');
+      if (e && li && li.value) e.value = li.value;
+      if (e) e.focus();
+    });
+
+    $$('[data-eye]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var inp = document.getElementById(btn.getAttribute('data-eye'));
+        if (!inp) return;
+        var showPw = inp.type === 'password';
+        inp.type = showPw ? 'text' : 'password';
+        btn.textContent = showPw ? 'إخفاء' : 'إظهار';
+        btn.setAttribute('aria-label', showPw ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+      });
+    });
+
+    var m = $('#su-meter'), sp = $('#su-pass');
+    if (m && sp) sp.addEventListener('input', function () {
+      var s = passScore(sp.value);
+      m.setAttribute('data-s', String(s));
+      m.textContent = ['ضعيفة', 'ضعيفة', 'مقبولة', 'قوية', 'قوية جدًا'][s];
+    });
+
+    function err(id, msg) { var el = $(id); if (!el) return; el.className = 'form-err'; el.textContent = msg || ''; el.hidden = !msg; }
+    function ok(id, msg) { var el = $(id); if (!el) return; el.className = 'login-ok'; el.textContent = msg; el.hidden = false; }
+
+    if (f.login) f.login.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = f.login.elements['email'].value, pw = f.login.elements['password'].value;
+      err('#lf-login-err', '');
+      if (!validEmail(em)) { err('#lf-login-err', 'اكتب بريد إلكتروني صحيح'); return; }
+      if (!pw) { err('#lf-login-err', 'اكتب كلمة السر'); return; }
+      var b = $('#lf-login-btn'); busyBtn(b, true, 'بيدخل…');
+      signIn(em, pw).then(function () {
+        busyBtn(b, false);
+        location.replace(nextUrl());
+      }).catch(function (msg) { busyBtn(b, false); err('#lf-login-err', msg); });
+    });
+
+    if (f.signup) f.signup.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = {
+        name: f.signup.elements['name'].value, email: f.signup.elements['email'].value,
+        password: f.signup.elements['password'].value, confirm: f.signup.elements['confirm'].value,
+        role: f.signup.elements['role'].value, contact: f.signup.elements['contact'].value
+      };
+      err('#lf-signup-err', '');
+      if (d.name.trim().length < 3) { err('#lf-signup-err', 'اكتب اسمك بالكامل'); return; }
+      if (!validEmail(d.email)) { err('#lf-signup-err', 'اكتب بريد إلكتروني صحيح'); return; }
+      if (d.password.length < 8) { err('#lf-signup-err', 'كلمة السر ٨ حروف على الأقل'); return; }
+      if (d.password !== d.confirm) { err('#lf-signup-err', 'كلمة السر مش زي تأكيدها'); return; }
+      var b = $('#lf-signup-btn'); busyBtn(b, true, 'بيعمل الحساب…');
+      signUp(d).then(function () {
+        busyBtn(b, false);
+        location.replace(nextUrl());
+      }).catch(function (msg) { busyBtn(b, false); err('#lf-signup-err', msg); });
+    });
+
+    if (f.reset) f.reset.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = f.reset.elements['email'].value;
+      err('#lf-reset-err', '');
+      var b = $('#lf-reset-btn'); busyBtn(b, true, 'بيبعت…');
+      resetPass(em).then(function () {
+        busyBtn(b, false);
+        ok('#lf-reset-err', 'بعتنالك لينك على ' + em.trim() + ' — افتحه واعمل كلمة سر جديدة.');
+        f.reset.elements['email'].value = '';
+      }).catch(function (msg) { busyBtn(b, false); err('#lf-reset-err', msg); });
+    });
+
+    var back = '';
+    try { back = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+    show(back === 'signup' ? 'signup' : 'login');
   }
 
   /* ---------- صفحة الإعدادات ---------- */
@@ -1713,6 +1835,7 @@
     if (page === 'compare') initCompare();
     if (page === 'owner') initOwner();
     if (page === 'templates') initTemplates();
+    if (page === 'login') initLogin();
     if (page === 'settings') initSettings();
     if (page === 'notifications') initNotifs();
     initGlobalTools();
