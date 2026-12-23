@@ -520,7 +520,8 @@
   function toggleFav(id) {
     var a = favIds(), i = a.indexOf(id), on;
     if (i > -1) { a.splice(i, 1); on = false; } else { a.push(id); on = true; }
-    LS.set('fav', a); paintCmpBar(); return on;
+    if (typeof saveFavs === 'function') { saveFavs(a); } else { LS.set('fav', a); }
+    paintCmpBar(); return on;
   }
   function toggleCmp(id, force) {
     var a = cmpIds(), i = a.indexOf(id);
@@ -979,8 +980,19 @@
     });
   }
 
-  /* ================= الحساب ================= */
-  var ACC = 'account', SES = 'session', NKEY = 'notifs', PKEY = 'nprefs';
+  /* ================= الحساب (Firebase Auth + Firestore) ================= */
+  var PKEY = 'nprefs';
+  var FB = {
+    apiKey: 'AIzaSyAzp-tHLEnNlRXsJnODdxkeFPglckaaQXw',
+    authDomain: 'habka-rights-app.firebaseapp.com',
+    projectId: 'habka-rights-app',
+    storageBucket: 'habka-rights-app.firebasestorage.app',
+    messagingSenderId: '450303534505',
+    appId: '1:450303534505:web:375d742e54f32eb05c10b8'
+  };
+  var FBV = '10.12.1';
+  var fbAuth = null, fbDb = null, fbUser = null, PROF = null, NOTIFS = [], notifUnsub = null;
+  var authSubs = [], notifSubs = [], fbBootP = null, fbFailed = false;
   function nsvg(d) {
     return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   }
@@ -991,21 +1003,20 @@
     newwork: { label: 'أعمال جديدة', icon: nsvg('<path d="M8 2.6v10.8"/><path d="M2.6 8h10.8"/>') },
     security: { label: 'الأمان', icon: nsvg('<path d="M8 1.9l4.9 1.9v4.1c0 3-2.2 4.8-4.9 5.5-2.7-.7-4.9-2.5-4.9-5.5V3.8z"/><path d="M6.1 7.9l1.4 1.4 2.5-2.6"/>') }
   };
-  function acct() { var a = LS.get(ACC, null); return a && a.email ? a : null; }
-  function session() { var s = LS.get(SES, null); return s && s.id ? s : null; }
-  function me() { var a = acct(), s = session(); return (a && s && a.id === s.id) ? a : null; }
-  function uid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '')); }
+  function passScore(p) {
+    var s = 0; p = p || '';
+    if (p.length >= 8) s++;
+    if (p.length >= 12) s++;
+    if (/[A-Za-z]/.test(p) && /[0-9]/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    if (/[\u0600-\u06FF]/.test(p)) s++;
+    return Math.min(s, 4);
+  }
   function b64bytes(buf) {
     var b = new Uint8Array(buf), s = '';
     for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
-    return btoa(s);
-  }
-  function randSalt() {
-    var a = new Uint8Array(16), i, s = '';
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
-    else for (i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
-    for (i = 0; i < 16; i++) s += String.fromCharCode(a[i]);
     return btoa(s);
   }
   function hashPass(pass, saltB64, iter) {
@@ -1022,72 +1033,229 @@
     for (i = 1; i < 2000; i++) h = fallbackHash(h + saltB64 + pass);
     return Promise.resolve('x' + h);
   }
-  function passScore(p) {
-    var s = 0;
-    p = p || '';
-    if (p.length >= 8) s++;
-    if (p.length >= 12) s++;
-    if (/[A-Za-z]/.test(p) && /[0-9]/.test(p)) s++;
-    if (/[^A-Za-z0-9]/.test(p)) s++;
-    if (/[\u0600-\u06FF]/.test(p)) s++;
-    return Math.min(s, 4);
+  function fbErr(err) {
+    var c = (err && (err.code || err.message)) || '';
+    if (c.indexOf('email-already-in-use') > -1) return 'البريد ده معمول بيه حساب قبل كده — سجّل دخول';
+    if (c.indexOf('invalid-credential') > -1 || c.indexOf('wrong-password') > -1 || c.indexOf('user-not-found') > -1 || c.indexOf('invalid-email') > -1) return 'البريد أو كلمة السر مش مظبوطين';
+    if (c.indexOf('weak-password') > -1) return 'كلمة السر ضعيفة — ٨ حروف على الأقل';
+    if (c.indexOf('too-many-requests') > -1) return 'محاولات كتير — استنى شوية وجرّب تاني';
+    if (c.indexOf('network') > -1) return 'النت واقف — جرّب تاني';
+    if (c.indexOf('requires-recent-login') > -1) return 'لازم تسجّل دخول تاني الأول';
+    if (c.indexOf('operation-not-allowed') > -1) return 'تسجيل الدخول بالإيميل مش مفعّل';
+    if (c.indexOf('unauthorized-domain') > -1) return 'الدخول من العنوان ده مش مسموح — افتح الموقع من اللينك الرسمي';
+    if (typeof err === 'string') return err;
+    return 'حصلت مشكلة — جرّب تاني';
   }
-  function lockInfo() { var l = LS.get('lock', null); return (l && typeof l === 'object') ? l : { n: 0, until: 0 }; }
-  function lockedFor() { var l = lockInfo(); return l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; }
-  function noteFail() {
-    var l = lockInfo();
-    l.n = (l.n || 0) + 1;
-    if (l.n >= 5) { l.until = Date.now() + 60000; l.n = 0; }
-    LS.set('lock', l);
+
+  /* ---------- تحميل Firebase ---------- */
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('sdk')); };
+      document.head.appendChild(s);
+    });
   }
+  function fbBoot() {
+    if (fbBootP) return fbBootP;
+    var base = 'https://www.gstatic.com/firebasejs/' + FBV + '/';
+    fbBootP = loadScript(base + 'firebase-app-compat.js')
+      .then(function () { return loadScript(base + 'firebase-auth-compat.js'); })
+      .then(function () { return loadScript(base + 'firebase-firestore-compat.js'); })
+      .then(function () {
+        if (!window.firebase) throw new Error('sdk');
+        if (!firebase.apps.length) firebase.initializeApp(FB);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        try { fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+        fbAuth.onAuthStateChanged(function (u) {
+          fbUser = u || null;
+          if (!u) { PROF = null; NOTIFS = []; emitAuth(); emitNotifs(); paintBell(); return; }
+          syncProfile().then(function () { emitAuth(); });
+        }, function () { fbFailed = true; emitAuth(); });
+        return true;
+      })
+      .catch(function () { fbFailed = true; emitAuth(); });
+    return fbBootP;
+  }
+
+  /* ---------- حالة ---------- */
+  function emitAuth() { authSubs.forEach(function (cb) { try { cb(PROF); } catch (e) {} }); }
+  function emitNotifs() { notifSubs.forEach(function (cb) { try { cb(NOTIFS); } catch (e) {} }); }
+  function onAuth(cb) { authSubs.push(cb); cb(PROF); }
+  function onNotifs(cb) { notifSubs.push(cb); cb(NOTIFS); }
+  function acct() { return PROF && PROF.email ? PROF : null; }
+  function me() { return (fbUser && PROF) ? PROF : null; }
+  function userDoc() { return fbDb.collection('users').doc(fbUser.uid); }
+
+  function syncProfile() {
+    if (!fbUser) return Promise.resolve(null);
+    var u = fbUser, ref = fbDb.collection('users').doc(u.uid);
+    return ref.get().then(function (snap) {
+      if (snap.exists) {
+        PROF = Object.assign({ uid: u.uid }, snap.data());
+      } else {
+        PROF = Object.assign({
+          uid: u.uid, email: u.email || '', name: u.displayName || '',
+          persona: 'both', contact: '', createdAt: new Date().toISOString()
+        }, PROF || {});
+        return ref.set({
+          uid: u.uid, email: PROF.email, name: PROF.name, persona: PROF.persona || 'both',
+          contact: PROF.contact || '', createdAt: PROF.createdAt,
+          prefs: nprefs(), favorites: favIds(), migrated: true
+        }, { merge: true }).catch(function () {});
+      }
+    }).then(function () {
+      LS.set('acctCache', PROF);
+      listenNotifs(u.uid);
+      return PROF;
+    }).catch(function () { return PROF; });
+  }
+  function listenNotifs(uidv) {
+    if (notifUnsub) { try { notifUnsub(); } catch (e) {} }
+    notifUnsub = fbDb.collection('users').doc(uidv).collection('notifications')
+      .orderBy('at', 'desc').limit(50)
+      .onSnapshot(function (qs) {
+        NOTIFS = qs.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; });
+        emitNotifs(); paintBell();
+      }, function () {});
+  }
+
+  /* ---------- إنشاء / دخول ---------- */
   function signUp(d) {
     var name = (d.name || '').trim(), email = (d.email || '').trim(), pass = d.password || '';
     if (name.length < 3) return Promise.reject('اكتب اسمك بالكامل');
     if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
     if (pass.length < 8) return Promise.reject('كلمة السر ٨ حروف على الأقل');
     if (d.confirm != null && d.confirm !== pass) return Promise.reject('كلمة السر مش زي تأكيدها');
-    var old = acct();
-    if (old && old.email.toLowerCase() === email.toLowerCase()) return Promise.reject('الحساب ده موجود على الجهاز — سجّل دخول');
-    var salt = randSalt(), iter = 150000;
-    return hashPass(pass, salt, iter).then(function (hash) {
-      var a = {
-        id: uid(), name: name, email: email, role: d.role || 'both', contact: (d.contact || '').trim(),
-        salt: salt, iter: iter, hash: hash, createdAt: new Date().toISOString()
+    return fbBoot().then(function () {
+      if (!fbAuth) throw 'مفيش اتصال بالسيرفر — جرّب تاني';
+      return fbAuth.createUserWithEmailAndPassword(email, pass);
+    }).then(function (cred) {
+      var u = cred.user, localFav = favIds(), localNotifs = LS.get('notifs', []) || [];
+      fbUser = u;
+      PROF = {
+        uid: u.uid, email: email, name: name, persona: d.role || d.persona || 'both',
+        contact: (d.contact || '').trim(), createdAt: new Date().toISOString()
       };
-      LS.set(ACC, a); LS.set(SES, { id: a.id, at: Date.now() });
-      addNotif('platform', 'أهلاً بيك في حبكة', 'حسابك جاهز. اعرض عملك أو اتصفح الأعمال، وأي طلب هتلاقيه هنا.', 'works.html', true);
-      return a;
-    });
+      return userDoc().set({
+        uid: u.uid, email: email, name: name, persona: PROF.persona, contact: PROF.contact,
+        createdAt: PROF.createdAt, prefs: nprefs(), favorites: localFav, migrated: false
+      }, { merge: true }).then(function () {
+        try { u.updateProfile({ displayName: name }); } catch (e) {}
+        var tasks = [userDoc().collection('notifications').add({
+          type: 'platform', title: 'أهلاً بيك في حبكة',
+          body: 'حسابك جاهز. اعرض عملك أو اتصفح الأعمال، وأي طلب هتلاقيه هنا.',
+          href: 'works.html', at: new Date().toISOString(), read: false
+        }).catch(function () {})];
+        localNotifs.slice(0, 10).forEach(function (n) {
+          tasks.push(userDoc().collection('notifications').add({
+            type: n.type || 'platform', title: n.title || '', body: n.body || '',
+            href: n.href || '', at: n.at || new Date().toISOString(), read: !!n.read
+          }).catch(function () {}));
+        });
+        return Promise.all(tasks);
+      }).then(function () {
+        LS.set('account', null);
+        LS.set('acctCache', PROF);
+        listenNotifs(u.uid);
+        return PROF;
+      });
+    }).catch(function (e) { throw fbErr(e); });
   }
+
   function signIn(email, pass) {
-    var a = acct(), wait = lockedFor();
-    if (!a) return Promise.reject('مفيش حساب على الجهاز ده — اعمل حساب جديد');
-    if (wait) return Promise.reject('جرّب تاني بعد ' + wait + ' ثانية');
-    if (a.email.toLowerCase() !== String(email || '').trim().toLowerCase()) { noteFail(); return Promise.reject('البريد أو كلمة السر مش مظبوطين'); }
-    return hashPass(pass, a.salt, a.iter).then(function (h) {
-      if (h !== a.hash) { noteFail(); throw 'البريد أو كلمة السر مش مظبوطين'; }
-      LS.set('lock', { n: 0, until: 0 });
-      LS.set(SES, { id: a.id, at: Date.now() });
-      return a;
+    email = (email || '').trim();
+    if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
+    if (!pass) return Promise.reject('اكتب كلمة السر');
+    return fbBoot().then(function () {
+      if (!fbAuth) throw 'مفيش اتصال بالسيرفر — جرّب تاني';
+      return fbAuth.signInWithEmailAndPassword(email, pass).catch(function (err) {
+        return migrateLocal(email, pass).catch(function () { throw err; });
+      });
+    }).then(function (cred) {
+      if (cred && cred.user) fbUser = cred.user;
+      return syncProfile();
+    }).then(function () { emitAuth(); return PROF; }).catch(function (e) { throw fbErr(e); });
+  }
+
+  /* نقل الحساب المحلي القديم للسحابة عند أول دخول */
+  function migrateLocal(email, pass) {
+    var local = LS.get('account', null);
+    if (!local || !local.email || local.email.toLowerCase() !== email.toLowerCase()) return Promise.reject('no-local');
+    return hashPass(pass, local.salt, local.iter || 150000).then(function (h) {
+      if (h !== local.hash) throw new Error('bad-local-pass');
+      return fbAuth.createUserWithEmailAndPassword(email, pass);
+    }).then(function (cred) {
+      var u = cred.user, favs = favIds(), notifs = LS.get('notifs', []) || [], prefs = nprefs();
+      fbUser = u;
+      PROF = {
+        uid: u.uid, email: email, name: local.name || '', persona: local.persona || local.role || 'both',
+        contact: local.contact || '', createdAt: local.createdAt || new Date().toISOString()
+      };
+      return userDoc().set({
+        uid: u.uid, email: email, name: PROF.name, persona: PROF.persona, contact: PROF.contact,
+        createdAt: PROF.createdAt, prefs: prefs, favorites: favs, migrated: true
+      }, { merge: true }).then(function () {
+        var tasks = notifs.slice(0, 20).map(function (n) {
+          return userDoc().collection('notifications').add({
+            type: n.type || 'platform', title: n.title || '', body: n.body || '',
+            href: n.href || '', at: n.at || new Date().toISOString(), read: !!n.read
+          }).catch(function () {});
+        });
+        return Promise.all(tasks);
+      }).then(function () {
+        LS.set('account', null);
+        LS.set('acctCache', PROF);
+        listenNotifs(u.uid);
+        toast('حسابك القديم اتنقل للسحابة');
+        return PROF;
+      });
     });
   }
-  function signOut() { LS.set(SES, null); }
+
+  function signOut() {
+    if (notifUnsub) { try { notifUnsub(); } catch (e) {} notifUnsub = null; }
+    PROF = null; NOTIFS = [];
+    LS.set('acctCache', null);
+    emitAuth(); emitNotifs(); paintBell();
+    if (fbAuth) return fbAuth.signOut().catch(function () {});
+    return Promise.resolve();
+  }
+
+  function reauth(pass) {
+    var u = fbAuth && fbAuth.currentUser;
+    if (!u) return Promise.reject('سجّل دخول الأول');
+    var cred = firebase.auth.EmailAuthProvider.credential(u.email, pass);
+    return u.reauthenticateWithCredential(cred);
+  }
   function updateProfile(d) {
     var a = me();
     if (!a) return Promise.reject('سجّل دخول الأول');
     var name = (d.name || '').trim(), email = (d.email || '').trim();
     if (name.length < 3) return Promise.reject('اكتب اسمك بالكامل');
     if (!validEmail(email)) return Promise.reject('اكتب بريد إلكتروني صحيح');
-    if (email.toLowerCase() !== a.email.toLowerCase()) {
-      a.email = email;
-      addNotif('security', 'بريد الحساب اتغير', 'البريد الجديد: ' + email, 'settings.html', true);
+    var emailChanged = email.toLowerCase() !== (a.email || '').toLowerCase();
+    var chain = Promise.resolve();
+    if (emailChanged) {
+      if (!d.password) return Promise.reject('اكتب كلمة السر عشان نغيّر البريد');
+      chain = reauth(d.password).then(function () { return fbAuth.currentUser.updateEmail(email); });
     }
-    a.name = name;
-    a.role = d.role || a.role;
-    a.contact = (d.contact || '').trim();
-    a.updatedAt = new Date().toISOString();
-    LS.set(ACC, a);
-    return Promise.resolve(a);
+    return chain.then(function () {
+      a.name = name; a.email = email;
+      a.persona = d.role || d.persona || a.persona;
+      a.contact = (d.contact || '').trim();
+      a.updatedAt = new Date().toISOString();
+      PROF = a; LS.set('acctCache', a);
+      return userDoc().set({
+        name: a.name, email: a.email, persona: a.persona, contact: a.contact, updatedAt: a.updatedAt
+      }, { merge: true });
+    }).then(function () {
+      if (emailChanged) addNotif('security', 'بريد الحساب اتغير', 'البريد الجديد: ' + email, 'settings.html', true);
+      emitAuth();
+      return a;
+    }).catch(function (e) { throw fbErr(e); });
   }
   function changePass(cur, next, confirm) {
     var a = me();
@@ -1095,47 +1263,85 @@
     if ((next || '').length < 8) return Promise.reject('كلمة السر الجديدة ٨ حروف على الأقل');
     if (next !== confirm) return Promise.reject('كلمة السر الجديدة مش زي تأكيدها');
     if (next === cur) return Promise.reject('اختار كلمة سر مختلفة عن القديمة');
-    return hashPass(cur, a.salt, a.iter).then(function (h) {
-      if (h !== a.hash) throw 'كلمة السر الحالية غلط';
-      var salt = randSalt(), iter = 150000;
-      return hashPass(next, salt, iter).then(function (nh) {
-        a.salt = salt; a.iter = iter; a.hash = nh; a.passChangedAt = new Date().toISOString();
-        LS.set(ACC, a);
-        addNotif('security', 'كلمة السر اتغيرت', 'لو مش إنت اللي غيرتها، غيّرها تاني من الإعدادات على طول.', 'settings.html', true);
-      });
-    });
+    return reauth(cur).then(function () {
+      return fbAuth.currentUser.updatePassword(next);
+    }).then(function () {
+      addNotif('security', 'كلمة السر اتغيرت', 'لو مش إنت اللي غيرتها، غيّرها تاني من الإعدادات على طول.', 'settings.html', true);
+    }).catch(function (e) { throw fbErr(e); });
   }
   function deleteAccount(pass) {
     var a = me();
     if (!a) return Promise.reject('سجّل دخول الأول');
-    return hashPass(pass, a.salt, a.iter).then(function (h) {
-      if (h !== a.hash) throw 'كلمة السر غلط';
-      [ACC, SES, NKEY, PKEY, 'fav', 'cmp', 'orders', 'seen', 'lock'].forEach(function (k) { LS.set(k, null); });
-    });
+    var u = fbAuth.currentUser;
+    return reauth(pass).then(function () {
+      return fbDb.collection('users').doc(u.uid).collection('notifications').get().then(function (qs) {
+        var batch = fbDb.batch();
+        qs.docs.forEach(function (d) { batch.delete(d.ref); });
+        return batch.commit().catch(function () {});
+      });
+    }).then(function () {
+      return userDoc().set({
+        name: '', email: '', contact: '', favorites: [], deleted: true,
+        deletedAt: new Date().toISOString()
+      }, { merge: true }).catch(function () {});
+    }).then(function () {
+      return u.delete();
+    }).then(function () {
+      PROF = null; NOTIFS = [];
+      LS.set('acctCache', null);
+      ['fav', 'cmp', 'orders', 'notifs', 'nprefs', 'seen', 'lock', 'account'].forEach(function (k) { LS.set(k, null); });
+      emitAuth(); emitNotifs(); paintBell();
+    }).catch(function (e) { throw fbErr(e); });
   }
 
   /* ================= الإشعارات ================= */
   function nprefs() {
     var d = { inSite: true, platform: true, request: true, status: true, newwork: true, security: true };
-    var s = LS.get(PKEY, {}) || {};
+    var s = (PROF && PROF.prefs) || LS.get(PKEY, {}) || {};
     for (var k in s) { if (Object.prototype.hasOwnProperty.call(s, k) && Object.prototype.hasOwnProperty.call(d, k)) d[k] = !!s[k]; }
     return d;
   }
-  function setPref(k, v) { var p = nprefs(); p[k] = !!v; LS.set(PKEY, p); paintBell(); }
-  function notifList() { var a = LS.get(NKEY, []); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; }
+  function setPref(k, v) {
+    var p = nprefs(); p[k] = !!v;
+    LS.set(PKEY, p);
+    if (PROF) PROF.prefs = p;
+    if (fbUser && fbDb) userDoc().set({ prefs: p }, { merge: true }).catch(function () {});
+    paintBell();
+  }
+  function notifList() { return NOTIFS; }
   function addNotif(type, title, body, href, force) {
     var p = nprefs();
     if (!force && !p.inSite) return null;
     if (!force && p[type] === false) return null;
-    var list = notifList();
-    list.unshift({ id: uid(), type: type, title: title, body: body || '', href: href || '', at: new Date().toISOString(), read: false });
-    LS.set(NKEY, list.slice(0, 80));
-    paintBell();
+    var n = { type: type, title: title, body: body || '', href: href || '', at: new Date().toISOString(), read: false };
+    if (fbUser && fbDb) {
+      userDoc().collection('notifications').add(n).catch(function () {});
+      n.id = 'tmp' + uid();
+      NOTIFS = [n].concat(NOTIFS).slice(0, 50);
+      emitNotifs(); paintBell();
+    }
     return true;
   }
   function unreadCount() { return notifList().filter(function (n) { return !n.read; }).length; }
-  function markRead(id) { var l = notifList(); l.forEach(function (n) { if (n.id === id) n.read = true; }); LS.set(NKEY, l); paintBell(); }
-  function markAllRead() { var l = notifList(); l.forEach(function (n) { n.read = true; }); LS.set(NKEY, l); paintBell(); }
+  function markRead(id) {
+    var n = notifList().filter(function (x) { return x.id === id; })[0];
+    if (n) n.read = true;
+    emitNotifs(); paintBell();
+    if (fbUser && fbDb && id && id.indexOf('tmp') !== 0) {
+      userDoc().collection('notifications').doc(id).update({ read: true }).catch(function () {});
+    }
+  }
+  function markAllRead() {
+    NOTIFS.forEach(function (n) { n.read = true; });
+    emitNotifs(); paintBell();
+    if (fbUser && fbDb) {
+      var batch = fbDb.batch(), any = false;
+      NOTIFS.forEach(function (n) {
+        if (n.id && n.id.indexOf('tmp') !== 0) { batch.update(userDoc().collection('notifications').doc(n.id), { read: true }); any = true; }
+      });
+      if (any) batch.commit().catch(function () {});
+    }
+  }
   function fmtShort(iso) {
     var t = Date.now() - new Date(iso).getTime(), m = Math.floor(t / 60000), h, d;
     if (m < 1) return 'الآن';
@@ -1152,7 +1358,6 @@
   function injectAcct() {
     var bar = $('.topbar .bar');
     if (!bar || $('#acct')) return;
-    var a = me();
     var wrap = document.createElement('div');
     wrap.className = 'acct'; wrap.id = 'acct';
     wrap.innerHTML =
@@ -1160,9 +1365,7 @@
         '<button class="bell" id="bell-btn" type="button" aria-label="الإشعارات" aria-expanded="false" title="الإشعارات">' + BELL_SVG + '<span class="bell-dot" id="bell-dot" hidden></span></button>' +
         '<div class="bell-pop" id="bell-pop" hidden></div>' +
       '</div>' +
-      (a
-        ? '<a class="who" href="settings.html" title="إعدادات الحساب"><span class="av">' + esc((a.name || '؟').trim().charAt(0)) + '</span><span class="who-name">' + esc((a.name || '').trim().split(/\s+/)[0]) + '</span></a>'
-        : '<a class="who who-in" href="settings.html" title="دخول أو حساب جديد">دخول</a>');
+      '<a class="who who-in" href="settings.html" title="دخول أو حساب جديد">دخول</a>';
     var burger = $('.burger', bar);
     bar.insertBefore(wrap, burger || null);
     var btn = $('#bell-btn');
@@ -1181,7 +1384,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { var p = $('#bell-pop'); if (p) p.hidden = true; }
     });
-    paintBell();
+    paintWho(); paintBell();
   }
   function paintWho() {
     var wrap = $('#acct');
@@ -1213,6 +1416,10 @@
     var pop = $('#bell-pop');
     if (!pop) return;
     var list = notifList().slice(0, 4), un = unreadCount();
+    if (!me()) {
+      pop.innerHTML = '<div class="bell-empty">سجّل دخول عشان توصلك إشعارات.</div><a class="bell-all" href="settings.html">دخول / حساب جديد</a>';
+      return;
+    }
     if (!list.length) {
       pop.innerHTML = '<div class="bell-empty">مفيش إشعارات لسه.</div><a class="bell-all" href="notifications.html">صفحة الإشعارات</a>';
       return;
@@ -1237,7 +1444,7 @@
   function checkWorkUpdates() {
     if (!me()) return;
     loadWorks().then(function (list) {
-      var seen = LS.get('seen', null), favs = favIds(), map = {}, genres = {}, fresh;
+      var seen = LS.get('seen', null), favs = (PROF && PROF.favorites) || [], map = {}, genres = {}, fresh;
       list.forEach(function (w) { map[w.id] = { status: w.status, title: w.title, genre: w.genre }; });
       if (!seen) { LS.set('seen', map); return; }
       favs.forEach(function (id) {
@@ -1259,9 +1466,7 @@
       LS.set('seen', map);
     });
   }
-  function initAcct() {
-    injectAcct();
-    checkWorkUpdates();
+  function prefillForms() {
     var a = me();
     if (!a) return;
     var f = $('#form');
@@ -1269,6 +1474,20 @@
     var n = f.elements['name'], c = f.elements['contact'];
     if (n && !n.value) n.value = a.name;
     if (c && !c.value) c.value = a.contact || a.email;
+  }
+  function initAcct() {
+    injectAcct();
+    fbBoot().then(function () {
+      paintWho(); paintBell();
+      onAuth(function () { paintWho(); paintBell(); checkWorkUpdates(); prefillForms(); });
+    });
+  }
+  /* ---------- مفضلة على السحابة ---------- */
+  function favIds() { return (PROF && PROF.favorites) || LS.get('fav', []) || []; }
+  function saveFavs(arr) {
+    LS.set('fav', arr);
+    if (PROF) PROF.favorites = arr;
+    if (fbUser && fbDb) userDoc().set({ favorites: arr }, { merge: true }).catch(function () {});
   }
 
   /* ---------- تفاصيل مفاتيح الإشعارات (واجهة) ---------- */
@@ -1316,7 +1535,7 @@
       }
       $('#a-name').value = a.name || '';
       $('#a-email').value = a.email || '';
-      $('#a-role').value = a.role || 'both';
+      $('#a-role').value = a.persona || a.role || 'both';
       $('#a-contact').value = a.contact || '';
       $('#a-since').textContent = fmtDate(a.createdAt);
       $('#a-init').textContent = (a.name || '؟').trim().charAt(0);
@@ -1370,10 +1589,17 @@
       err($('#acct-err'), '');
       updateProfile({
         name: acctForm.elements['name'].value, email: acctForm.elements['email'].value,
-        role: acctForm.elements['role'].value, contact: acctForm.elements['contact'].value
+        role: acctForm.elements['role'].value, contact: acctForm.elements['contact'].value,
+        password: acctForm.elements['password'] ? acctForm.elements['password'].value : ''
       }).then(function () {
         b.disabled = false; paint(); toast('البيانات اتحفظت');
       }).catch(function (m) { b.disabled = false; err($('#acct-err'), m); });
+    });
+    var emailIn = $('#a-email'), passWrap = $('#a-pass-wrap');
+    if (emailIn && passWrap) emailIn.addEventListener('input', function () {
+      var a = me();
+      var changed = a && emailIn.value.trim().toLowerCase() !== (a.email || '').toLowerCase();
+      passWrap.hidden = !changed;
     });
     var passForm = $('#pass-form');
     if (passForm) passForm.addEventListener('submit', function (e) {
@@ -1413,6 +1639,7 @@
       delBox.hidden = true; delOpen.hidden = false;
       err($('#delete-err'), '');
     });
+    onAuth(function () { paint(); });
     var delBtn = $('#delete-btn');
     if (delBtn) delBtn.addEventListener('click', function () {
       var b = delBtn; b.disabled = true;
@@ -1463,6 +1690,7 @@
     });
     var markAll = $('#n-markall');
     if (markAll) markAll.addEventListener('click', function () { markAllRead(); paint(); toast('كله اتعلّم مقروء'); });
+    onNotifs(function () { paint(); });
     var gh = $('#n-guest');
     if (gh) gh.hidden = !!me();
     var pb = $('#np-box');
