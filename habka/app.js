@@ -1869,3 +1869,104 @@
     var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   });
 })();
+
+/* ---------- صقل: حقول عايمة + مكوّن كود تحقق زجاجي (جاهز للاستخدام لاحقًا) ---------- */
+(function () {
+  'use strict';
+
+  function syncField(f) {
+    var c = f.querySelector('input,select,textarea');
+    if (!c) return;
+    var has = (c.tagName === 'SELECT') ? true : String(c.value || '').length > 0;
+    f.classList.toggle('has-val', has);
+  }
+  function initFields() {
+    var fs = [].slice.call(document.querySelectorAll('.login-panel .field'));
+    fs.forEach(function (f) {
+      syncField(f);
+      ['input', 'change', 'blur'].forEach(function (ev) { f.addEventListener(ev, function () { syncField(f); }); });
+      f.addEventListener('focusin', function () { f.classList.add('focus'); });
+      f.addEventListener('focusout', function () { f.classList.remove('focus'); syncField(f); });
+      var c = f.querySelector('input,select,textarea');
+      if (c) c.addEventListener('focus', function () { setTimeout(function () { syncField(f); }, 0); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFields);
+  else initFields();
+
+  /* خانات كود التحقق: زجاجية، تركيز تلقائي، انتقال بين الخانات، لصق كود كامل */
+  function mount(host, opts) {
+    if (!host) return null;
+    opts = opts || {};
+    var len = Math.max(4, Math.min(8, opts.length || 6));
+    var onComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
+    host.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'otp';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', opts.label || 'كود التحقق');
+    var cells = [];
+    for (var i = 0; i < len; i++) {
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.inputMode = 'numeric';
+      inp.autocomplete = i === 0 ? 'one-time-code' : 'off';
+      inp.maxLength = 1;
+      inp.setAttribute('aria-label', 'خانة ' + (i + 1) + ' من ' + len);
+      box.appendChild(inp);
+      cells.push(inp);
+    }
+    host.appendChild(box);
+
+    function val() { return cells.map(function (c) { return c.value || ''; }).join(''); }
+    function paint() {
+      cells.forEach(function (c) { c.classList.toggle('filled', !!c.value); });
+      box.classList.toggle('done', val().length === len);
+    }
+    function go(i) { var t = cells[Math.max(0, Math.min(len - 1, i))]; if (t) { t.focus(); t.select && t.select(); } }
+    function maybeDone() {
+      paint();
+      if (val().length === len && onComplete) onComplete(val());
+    }
+    cells.forEach(function (c, idx) {
+      c.addEventListener('input', function () {
+        var d = String(c.value || '').replace(/\D/g, '');
+        c.value = d.slice(-1);
+        paint();
+        if (c.value && idx < len - 1) go(idx + 1);
+        maybeDone();
+      });
+      c.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace') {
+          if (c.value) { c.value = ''; paint(); }
+          else { go(idx - 1); if (cells[idx - 1]) { cells[idx - 1].value = ''; } paint(); }
+          e.preventDefault();
+        } else if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); }
+      });
+      c.addEventListener('paste', function (e) {
+        var t = (e.clipboardData || window.clipboardData).getData('text') || '';
+        t = t.replace(/\D/g, '').slice(0, len);
+        if (!t) return;
+        e.preventDefault();
+        for (var k = 0; k < len; k++) cells[k].value = t[k] || '';
+        paint();
+        go(Math.min(t.length, len - 1));
+        maybeDone();
+      });
+      c.addEventListener('focus', function () { c.select && c.select(); });
+    });
+
+    if (opts.autoFocus !== false) setTimeout(function () { go(0); }, 60);
+
+    return {
+      el: box,
+      value: val,
+      clear: function () { cells.forEach(function (c) { c.value = ''; }); paint(); go(0); },
+      focus: function () { go(0); },
+      shake: function () { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+    };
+  }
+
+  window.HabkaOTP = { mount: mount };
+})();

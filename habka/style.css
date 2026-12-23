@@ -549,3 +549,91 @@ body.has-cmp{padding-bottom:92px}
 .remember input{accent-color:var(--gold);width:16px;height:16px;margin:0}
 .lform.on{animation:lslide .4s var(--ease)}
 @keyframes lslide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+
+/* ========== صقل رابع (مرجع CodeByGaurav): خلفية ناعمة، حقول عايمة، OTP زجاجي، زرار، كروت ========== */
+
+/* ١) خلفية متحركة ناعمة ورا كارت الدخول */
+.login-sec{position:relative}
+.login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.login-sec .wrap{position:relative;z-index:1}
+.login-bg i{position:absolute;display:block;border-radius:50%;filter:blur(56px);opacity:.5;will-change:transform}
+.login-bg i:nth-child(1){width:min(440px,60vw);height:min(440px,60vw);inset-inline-start:-6%;top:-14%;
+  background:radial-gradient(circle at 45% 45%,rgba(201,164,92,.55),rgba(201,164,92,0) 70%);animation:drift1 24s ease-in-out infinite}
+.login-bg i:nth-child(2){width:min(400px,56vw);height:min(400px,56vw);inset-inline-end:-8%;bottom:-18%;
+  background:radial-gradient(circle at 55% 50%,rgba(29,74,60,.4),rgba(29,74,60,0) 72%);animation:drift2 31s ease-in-out infinite}
+.login-bg i:nth-child(3){width:min(280px,44vw);height:min(280px,44vw);inset-inline-start:36%;top:30%;opacity:.34;
+  background:radial-gradient(circle at 50% 50%,rgba(229,216,193,.75),rgba(229,216,193,0) 70%);animation:drift3 38s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(7%,8%,0) scale(1.14)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.04)}50%{transform:translate3d(-8%,-7%,0) scale(1.16)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-5%,6%,0) scale(1.1)}}
+
+/* ٢) حقول بأنيميشن: الليبل يطلع لفوق + توهّج ذهبي هادي */
+.login-panel .field{position:relative;display:block;padding:0;margin:0}
+.login-panel .field>label{position:absolute;inset-inline-start:18px;top:26px;transform:translateY(-50%);
+  font-size:.94rem;font-weight:400;color:#8b8377;line-height:1;white-space:nowrap;pointer-events:none;z-index:3;
+  padding:0 5px;margin-inline-start:-5px;background:transparent;border-radius:4px;
+  transform-origin:100% 50%;transition:top .22s var(--ease),transform .22s var(--ease),color .22s var(--ease),background .22s}
+.login-panel .field>label .tiny{font-size:.78rem;color:#a39a8a}
+.login-panel .field:focus-within>label,
+.login-panel .field.has-val>label,
+.login-panel .field:has(>select)>label{top:0;transform:translateY(-50%) scale(.86);color:var(--gold);background:#fdfaf3}
+.login-panel .field:focus-within>label .tiny{color:var(--gold)}
+.login-panel input[type=email],.login-panel input[type=text],.login-panel input[type=password],.login-panel select{
+  padding:18px 16px 14px;border-radius:7px;transition:border-color .22s,box-shadow .3s var(--ease),background .22s}
+.login-panel .pw input{padding:18px 16px 14px!important;padding-inline-end:80px!important;border-radius:7px!important}
+.login-panel input:focus,.login-panel select:focus{
+  border-color:#a67c33;
+  box-shadow:0 0 0 3px rgba(166,124,51,.18),0 0 26px -6px rgba(201,164,92,.6)}
+.login-panel .field input::placeholder{color:transparent}
+.login-panel .field input:focus::placeholder{color:#b3a996;opacity:.9}
+
+/* ٣) خانات كود تحقق زجاجية (مكوّن جاهز، مش معروض على الصفحة) */
+.otp{display:flex;gap:9px;direction:ltr;justify-content:center;margin:6px 0}
+.otp input{width:50px;height:58px;text-align:center;font:inherit;font-size:1.25rem;font-weight:600;color:var(--ink);
+  border:1px solid rgba(166,124,51,.34);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
+  -webkit-backdrop-filter:blur(9px) saturate(160%);backdrop-filter:blur(9px) saturate(160%);
+  box-shadow:0 8px 20px -14px rgba(12,17,23,.6),0 1px 0 rgba(255,255,255,.8) inset;
+  transition:border-color .2s,box-shadow .25s var(--ease),transform .2s var(--ease),background .2s}
+.otp input:focus{outline:none;border-color:var(--gold);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6));
+  box-shadow:0 0 0 3px rgba(166,124,51,.16),0 12px 26px -16px rgba(201,164,92,.9);transform:translateY(-2px)}
+.otp input.filled{border-color:rgba(166,124,51,.6);background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(253,250,243,.75))}
+.otp.done input{border-color:rgba(63,122,99,.55);box-shadow:0 0 0 3px rgba(63,122,99,.12)}
+.otp.shake{animation:otpshake .42s var(--ease)}
+@keyframes otpshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.otp-note{font-size:.82rem;color:var(--muted);text-align:center;margin:0}
+
+/* ٤) زرار الدخول: حركة ضغط ناعمة */
+.lsubmit{transition:transform .3s cubic-bezier(.34,1.5,.64,1),box-shadow .3s var(--ease),background .2s}
+.lsubmit:active{transform:translateY(1px) scale(.978);
+  box-shadow:0 6px 16px -12px rgba(166,124,51,.9),0 1px 0 rgba(255,255,255,.25) inset}
+.lsubmit:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(166,124,51,.3),0 14px 30px -18px rgba(166,124,51,.85)}
+
+/* ٥) كروت الأعمال: هوفر خفيف */
+@media(hover:hover){
+  .card{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s}
+  .card:hover{transform:translateY(-6px);border-color:rgba(166,124,51,.45);
+    box-shadow:0 34px 64px -46px rgba(12,17,23,.6),0 1px 0 rgba(255,255,255,.7) inset}
+  .card::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
+    background:linear-gradient(115deg,transparent 40%,rgba(201,164,92,.13) 50%,transparent 60%);
+    transition:opacity .5s var(--ease)}
+  .card:hover::after{opacity:1;animation:cardsheen 1.2s var(--ease)}
+}
+@media(hover:none){.card:active{transform:translateY(-2px);border-color:rgba(166,124,51,.35)}}
+@keyframes cardsheen{0%{transform:translateX(-28%)}100%{transform:translateX(28%)}}
+
+@media(prefers-reduced-motion:reduce){
+  .login-bg i,.lsubmit,.card,.lform.on,.lcheck span{animation:none!important;transition:none!important}
+  .login-bg i{transform:none!important}
+}
+
+/* تصحيحات الصقل */
+.otp{gap:clamp(6px,2vw,9px)}
+.otp input{width:clamp(34px,10vw,50px);height:clamp(44px,11.5vw,58px);font-size:clamp(1rem,4.4vw,1.25rem);min-width:0;padding:0}
+.login-panel .lform{padding-top:13px;gap:16px}
+@media(max-width:420px){.login-panel .field>label{font-size:.9rem}}
+/* حالة التركيز كمان عبر كلاس JS (يضمن التوهّج في كل المتصفحات) */
+.login-panel .field.focus>input,.login-panel .field.focus>select,
+.login-panel .field.focus>.pw>input{border-color:#a67c33;
+  box-shadow:0 0 0 3px rgba(166,124,51,.18),0 0 26px -6px rgba(201,164,92,.6)}
+.login-panel .field.focus>label{top:0;transform:translateY(-50%) scale(.86);color:var(--gold);background:#fdfaf3}
