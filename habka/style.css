@@ -486,3 +486,6 @@ body.has-cmp{padding-bottom:92px}
   .login-side-title{font-size:1.3rem;margin:2px 0 0}
   .login-panel{padding:20px 18px 24px}
 }
+
+.pw input{width:100%;padding:12px 14px;padding-inline-end:74px;border:1px solid var(--line-2);background:#fffdf8;border-radius:2px;font:inherit;font-size:.96rem;color:var(--ink)}
+.pw input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(166,124,51,.16)}
