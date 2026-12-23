@@ -1280,10 +1280,12 @@
         return batch.commit().catch(function () {});
       });
     }).then(function () {
-      return userDoc().set({
-        name: '', email: '', contact: '', favorites: [], deleted: true,
-        deletedAt: new Date().toISOString()
-      }, { merge: true }).catch(function () {});
+      return userDoc().delete().catch(function () {
+        return userDoc().set({
+          name: '', email: '', contact: '', favorites: [], deleted: true,
+          deletedAt: new Date().toISOString()
+        }, { merge: true }).catch(function () {});
+      });
     }).then(function () {
       return u.delete();
     }).then(function () {
@@ -1530,6 +1532,12 @@
     } catch (e) {}
     return 'index.html';
   }
+  function celebrate(then) {
+    var card = $('#login-card'), chk = $('#lcheck');
+    if (card) card.classList.add('done');
+    if (chk) { chk.hidden = false; }
+    setTimeout(then, 950);
+  }
   function busyBtn(btn, on, label) {
     if (!btn) return;
     if (on) { if (!btn._t) btn._t = btn.textContent; btn.disabled = true; btn.textContent = label || 'لحظة…'; }
@@ -1612,8 +1620,8 @@
       if (!pw) { err('#lf-login-err', 'اكتب كلمة السر'); return; }
       var b = $('#lf-login-btn'); busyBtn(b, true, 'بيدخل…');
       signIn(em, pw).then(function () {
-        busyBtn(b, false);
-        location.replace(nextUrl());
+        busyBtn(b, false, 'تم ✓');
+        celebrate(function () { location.replace(nextUrl()); });
       }).catch(function (msg) { busyBtn(b, false); err('#lf-login-err', msg); });
     });
 
@@ -1631,8 +1639,8 @@
       if (d.password !== d.confirm) { err('#lf-signup-err', 'كلمة السر مش زي تأكيدها'); return; }
       var b = $('#lf-signup-btn'); busyBtn(b, true, 'بيعمل الحساب…');
       signUp(d).then(function () {
-        busyBtn(b, false);
-        location.replace(nextUrl());
+        busyBtn(b, false, 'تم ✓');
+        celebrate(function () { location.replace(nextUrl()); });
       }).catch(function (msg) { busyBtn(b, false); err('#lf-signup-err', msg); });
     });
 
