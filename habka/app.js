@@ -232,7 +232,9 @@
       }
       document.title = w.title + ' — ' + SITE;
       var meta = w.details || {};
-      var metaHTML = Object.keys(meta).map(function (k) {
+      var metaHTML = Object.keys(meta).filter(function (k) {
+        return String(meta[k] == null ? '' : meta[k]).trim();
+      }).map(function (k) {
         return '<div><dt>' + esc(k) + '</dt><dd>' + esc(meta[k]) + '</dd></div>';
       }).join('');
       var rightsHTML = (w.rights || []).map(function (r) { return '<span class="chip">' + esc(r) + '</span>'; }).join('');
