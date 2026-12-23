@@ -1582,12 +1582,24 @@
       });
     });
 
-    var m = $('#su-meter'), sp = $('#su-pass');
-    if (m && sp) sp.addEventListener('input', function () {
-      var s = passScore(sp.value);
-      m.setAttribute('data-s', String(s));
-      m.textContent = ['ضعيفة', 'ضعيفة', 'مقبولة', 'قوية', 'قوية جدًا'][s];
-    });
+    var bar = $('#su-bar'), rules = $('#su-rules'), sp = $('#su-pass');
+    function paintStrength(v) {
+      var s = passScore(v);
+      if (bar) bar.setAttribute('data-s', String(s));
+      if (rules) {
+        var checks = {
+          len: v.length >= 8,
+          mix: /[A-Za-z\u0600-\u06FF]/.test(v) && /[0-9]/.test(v),
+          sym: /[^A-Za-z0-9\u0600-\u06FF]/.test(v),
+          long: v.length >= 12
+        };
+        $$('li', rules).forEach(function (li) {
+          var k = li.getAttribute('data-r');
+          li.classList.toggle('ok', !!checks[k]);
+        });
+      }
+    }
+    if (sp) sp.addEventListener('input', function () { paintStrength(sp.value); });
 
     function err(id, msg) { var el = $(id); if (!el) return; el.className = 'form-err'; el.textContent = msg || ''; el.hidden = !msg; }
     function ok(id, msg) { var el = $(id); if (!el) return; el.className = 'login-ok'; el.textContent = msg; el.hidden = false; }

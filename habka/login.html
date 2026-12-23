@@ -11,7 +11,7 @@
 <meta property="og:description" content="سجّل دخول على حبكة أو اعمل حساب جديد: أعمالك، طلباتك، وإشعاراتك في مكان واحد.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-page="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -119,7 +119,13 @@
               <input type="password" id="su-pass" name="password" autocomplete="new-password" placeholder="٨ حروف على الأقل">
               <button class="pw-eye" type="button" data-eye="su-pass" aria-label="إظهار كلمة السر">إظهار</button>
             </div>
-            <span class="meter" id="su-meter" data-s="0"></span>
+            <div class="pwbar" id="su-bar" data-s="0"><i></i></div>
+            <ul class="pwrules" id="su-rules">
+              <li data-r="len">٨ حروف على الأقل</li>
+              <li data-r="mix">حروف وأرقام مع بعض</li>
+              <li data-r="sym">رمز زي ! أو @ أو #</li>
+              <li data-r="long">١٢ حرف أو أكتر (أقوى)</li>
+            </ul>
           </div>
           <div class="field">
             <label for="su-confirm">تأكيد كلمة السر</label>
@@ -197,6 +203,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
