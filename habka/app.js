@@ -1180,7 +1180,24 @@
     });
     paintBell();
   }
+  function paintWho() {
+    var wrap = $('#acct');
+    if (!wrap) return;
+    var a = me(), el = $('.who', wrap);
+    if (!el) return;
+    if (a) {
+      el.className = 'who';
+      el.innerHTML = '<span class="av">' + esc((a.name || '؟').trim().charAt(0)) + '</span>' +
+        '<span class="who-name">' + esc((a.name || '').trim().split(/\s+/)[0]) + '</span>';
+    } else {
+      el.className = 'who who-in';
+      el.innerHTML = 'دخول';
+    }
+    el.setAttribute('href', 'settings.html');
+    el.setAttribute('title', a ? 'إعدادات الحساب' : 'دخول أو حساب جديد');
+  }
   function paintBell() {
+    paintWho();
     var dot = $('#bell-dot');
     if (!dot) return;
     var n = unreadCount();
@@ -1291,6 +1308,7 @@
       if (!a) {
         var note = $('#guest-note');
         if (note) note.textContent = any ? 'فيه حساب على الجهاز ده (' + any.email + ') — سجّل دخول.' : 'لسه مفيش حساب. اعمل حساب في أقل من دقيقة.';
+        paintBell();
         return;
       }
       $('#a-name').value = a.name || '';
@@ -1302,6 +1320,7 @@
       var who = $('#a-who'); if (who) who.textContent = (a.name || '').trim().split(/\s+/)[0];
       var p = $('#pref-box');
       if (p) { p.innerHTML = prefHTML(); wirePrefs(p); }
+      paintBell();
     }
     var loginForm = $('#login-form');
     if (loginForm) loginForm.addEventListener('submit', function (e) {
