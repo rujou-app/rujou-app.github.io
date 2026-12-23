@@ -244,7 +244,8 @@
             '<div class="work-cover' + (w.coverImage ? ' has-img' : '') + '" style="' + coverStyle(w.cover) + '">' +
               (w.coverImage ? '<img class="cv-img" src="' + esc(w.coverImage) + '" alt="غلاف ' + esc(w.title) + '" decoding="async">' : '<h1 class="cv-title">' + esc(w.title) + '</h1>') + '</div>' +
             '<div class="sticky-cta" style="margin-top:22px">' +
-              '<a class="btn btn-gold" style="width:100%" href="request.html?work=' + encodeURIComponent(w.id) + '">اطلب الحقوق</a>' +
+              '<a class="btn btn-gold" style="width:100%" id="req-cta" href="' + reqHref(w) + '">اطلب الحقوق</a>' +
+              '<p class="tiny" id="req-note" style="margin:10px 0 0;line-height:1.7">الطلب بيتم من حساب. سجّل دخول أو اعمل حساب في دقيقة، وبعدها نرجّعك لنفس الصفحة.</p>' +
               '<button class="btn btn-line" id="share" style="width:100%;margin-top:10px" type="button">شارك العمل</button>' +
               '<button class="btn btn-line no-print" id="print-work" style="width:100%;margin-top:10px" type="button">اطبع بطاقة العمل</button>' +
               '<button class="btn btn-line no-print" id="fav-work" style="width:100%;margin-top:10px" type="button">' + (favIds().indexOf(w.id) > -1 ? '★ في المفضلة' : '☆ أضف للمفضلة') + '</button>' +
@@ -271,7 +272,21 @@
               '<strong>إزاي الاتفاق بيمشي:</strong> المنتج يطلب، الكاتب يوافق على المقتطف، وبعدها بيتفقوا على النطاق (سينما / تلفزيون / مسرح)، المدة، والمقابل. المنصة بتسهّل الوصول، والعقد بين الطرفين.' +
             '</div>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        '<div class="cta-bar" id="cta-bar"><a class="btn btn-gold" id="cta-request" href="' + reqHref(w) + '">اطلب الحقوق</a></div>';
+
+      document.body.classList.add('has-ctabar');
+      function paintReq() {
+        var href = reqHref(w);
+        ['#req-cta', '#cta-request'].forEach(function (sel) {
+          var el = $(sel);
+          if (el) el.setAttribute('href', href);
+        });
+        var note = $('#req-note');
+        if (note) note.hidden = signedIn();
+      }
+      paintReq();
+      onAuth(function () { paintReq(); });
 
       var pw = $('#print-work');
       if (pw) pw.addEventListener('click', function () { window.print(); });
@@ -352,6 +367,13 @@
     if (!form) return;
     var workTitle = '';
     if (kind === 'request') {
+      var gate = $('#req-gate'), gateLink = $('#req-gate-link');
+      function paintGate() {
+        if (gate) gate.hidden = signedIn() || fbFailed;
+        if (gateLink) gateLink.setAttribute('href', 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+      }
+      paintGate();
+      onAuth(function () { paintGate(); });
       var id = new URLSearchParams(location.search).get('work');
       var slot = $('#work-name');
       if (id) {
@@ -368,6 +390,10 @@
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (kind === 'request' && !signedIn() && !fbFailed) {
+        location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
+        return;
+      }
       var name = fieldValue(form, 'name');
       var contact = fieldValue(form, 'contact');
       if (!name || !contact) { toast('اكتب اسمك ووسيلة تواصل'); return; }
@@ -1296,6 +1322,11 @@
   function acct() { return PROF && PROF.email ? PROF : null; }
   function me() { return (fbUser && PROF) ? PROF : null; }
   function userDoc() { return fbDb.collection('users').doc(fbUser.uid); }
+  function signedIn() { return !!acct(); }
+  function reqHref(w) {
+    var to = 'request.html?work=' + encodeURIComponent(w.id);
+    return signedIn() ? to : 'login.html?next=' + encodeURIComponent(to);
+  }
 
   function syncProfile() {
     if (!fbUser) return Promise.resolve(null);
@@ -1760,6 +1791,16 @@
     }).catch(function (e) { throw fbErr(e); });
   }
   function initLogin() {
+    try {
+      var nx = new URLSearchParams(location.search).get('next') || '';
+      var note = $('#login-next-note');
+      if (note && nx) {
+        note.textContent = nx.indexOf('request') > -1
+          ? 'سجّل دخول أو اعمل حساب عشان نبعت طلب حقوق العمل ونجهّز بياناتك، وبعدها نرجّعك لنفس الصفحة.'
+          : 'سجّل دخول عشان تكمّل اللي بدأته، وبعدها نرجّعك لنفس الصفحة.';
+        note.hidden = false;
+      }
+    } catch (e) {}
     var tl = $('#tab-login'), ts = $('#tab-signup'), ink = $('#ltab-ink');
     var f = { login: $('#lf-login'), signup: $('#lf-signup'), reset: $('#lf-reset') };
     function show(k) {

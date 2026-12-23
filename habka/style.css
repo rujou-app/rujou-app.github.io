@@ -728,3 +728,11 @@ body.has-cmp{padding-bottom:92px}
   .adm-stat b{font-size:1.3rem}
   .adm-stat span,.adm-stat i{font-size:.72rem}
 }
+
+/* ---------- شريط الطلب على الموبايل ---------- */
+.cta-bar{display:none}
+@media(max-width:900px){
+  body.has-ctabar{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  .cta-bar{display:block;position:fixed;inset-inline:0;bottom:0;z-index:45;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(250,246,238,.96);border-top:1px solid rgba(17,24,32,.08);box-shadow:0 -8px 26px rgba(17,24,32,.07)}
+  .cta-bar .btn{width:100%;padding:11px 18px;font-size:.95rem;min-height:0}
+}
