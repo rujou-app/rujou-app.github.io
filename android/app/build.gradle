@@ -16,8 +16,8 @@ android {
         applicationId "io.github.rujou_app.twa"
         minSdk 24
         targetSdk 34
-        versionCode 100
-        versionName "1.2.0"
+        versionCode 101
+        versionName "1.3.0"
     }
 
     signingConfigs {
@@ -45,4 +45,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Trusted Web Activity: بتشغّل الموقع جوه Chrome بنفس الـservice worker (أوفلاين حقيقي)
+    implementation 'com.meta.androidbrowserhelper:androidbrowserhelper:2.5.0'
 }
