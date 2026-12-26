@@ -12,15 +12,33 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
 
+        <!-- الشاشة الأساسية: Trusted Web Activity — بتفتح الموقع جوه Chrome،
+             فبيشتغل نفس الـservice worker (أوفلاين حقيقي) والتحديثات تلقائية. -->
         <activity
-            android:name=".MainActivity"
+            android:name="com.meta.androidbrowserhelper.trusted.LauncherActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
             android:launchMode="singleTask">
+            <meta-data
+                android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                android:value="https://rujou.web.app/" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="rujou.web.app" />
+            </intent-filter>
         </activity>
+
+        <!-- بديل WebView لو احتجناه -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
+            android:launchMode="singleTask" />
     </application>
 </manifest>
