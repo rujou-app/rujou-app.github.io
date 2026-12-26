@@ -60,15 +60,12 @@
         '<div class="rjnf-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M12 3.4a5.6 5.6 0 0 0-5.6 5.6c0 3.1-.7 4.6-1.6 5.7-.4.5 0 1.2.6 1.2h13.2c.6 0 1-.7.6-1.2-.9-1.1-1.6-2.6-1.6-5.7A5.6 5.6 0 0 0 12 3.4Z"/>' +
           '<path d="M9.7 19.2a2.4 2.4 0 0 0 4.6 0"/></svg></div>' +
-        '<h3 id="rjnf-t">تفعّل إشعارات رجوع؟</h3>' +
-        '<p>هنبعتلك تنبيه عند وقت كل صلاة، وتذكير لو فاتتك. مفيش رسائل تانية، وتقدر تقفلها في أي وقت من الإعدادات.</p>' +
-        '<div class="rjnf-f" id="rjnf-ios"></div>' +
-        '<button class="rjnf-y" type="button" id="rjnf-yes">فعّل الإشعارات</button>' +
+        '<h3 id="rjnf-t">فعّل إشعارات رجوع</h3>' +
+        '<p>هنبعتلك تنبيه بوقت كل صلاة، وتذكير لو فاتتك.</p>' +
+        '<button class="rjnf-y" type="button" id="rjnf-yes">فعّل</button>' +
         '<button class="rjnf-n" type="button" id="rjnf-no">مش دلوقتي</button>' +
       '</div>';
     D.body.appendChild(box);
-    var fine = D.getElementById('rjnf-ios');
-    if (fine && isIOS()) fine.textContent = 'على الآيفون: إشعارات المتصفح مش بتوصل والتطبيق مقفول.';
     D.getElementById('rjnf-no').onclick = function () { close(); };
     D.getElementById('rjnf-yes').onclick = function () { ask(); };
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
