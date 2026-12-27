@@ -101,15 +101,15 @@ jobs:
             adb shell cmd connectivity airplane-mode enable || adb shell svc wifi disable
             sleep 6
             adb shell am force-stop io.github.rujou_app.twa
-            adb shell am force-stop com.android.chrome || true
             sleep 3
             adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
-            sleep 25
+            sleep 30
             adb exec-out screencap -p > shot-offline.png
-            adb logcat -d -t 400 | grep -iE 'chromium|trusted|rujou' | tail -25 || true
+            echo "--- what is on screen ---"
+            adb shell dumpsys activity activities | grep -iE 'mResumedActivity|ResumedActivity' | head -3 || true
             echo "--- service worker cache on disk ---"
-            adb shell su 0 du -sh /data/data/com.android.chrome/app_chrome/Default/Service\ Worker 2>/dev/null || true
-            adb shell su 0 ls /data/data/com.android.chrome/app_chrome/Default/Service\ Worker 2>/dev/null || true
+            adb shell su 0 ls /data/data/com.android.chrome/app_chrome/Default/ | grep -i 'service' || true
+            adb shell su 0 du -sh "/data/data/com.android.chrome/app_chrome/Default/Service Worker" || true
       - uses: actions/upload-artifact@v4
         with:
           name: rujoo-shots
