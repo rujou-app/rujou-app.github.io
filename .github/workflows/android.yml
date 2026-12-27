@@ -58,16 +58,55 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Copy APK into download/
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rujoo-apk
+          path: apk
+      - name: Get the version already on her phone
+        run: curl -sSL -o old.apk https://github.com/rujou-app/rujou-app.github.io/releases/download/rujoo-1.2.0/rujoo-1.2.0.apk && ls -l old.apk apk/
+      - name: Enable KVM
         run: |
-          mkdir -p download
-          cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo-1.2.0.apk
-          ls -l download/rujoo-1.2.0.apk
-
-      - name: Commit APK
-        run: |
-          git config user.name "rujou-app"
-          git config user.email "rujou-app@users.noreply.github.com"
-          git add download/rujoo-1.2.0.apk
-          git diff --staged --quiet || git commit -m "بناء نسخة 1.2.0 من التطبيق (APK) بالتوقيع الأصلي"
-          git push
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install over the old version, then test with no internet
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            set -x
+            adb root || true
+            sleep 4
+            echo "chrome packages: $(adb shell pm list packages | grep -c chrome)"
+            adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line' || true
+            adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line' || true
+            adb install -r old.apk
+            adb install -r apk/app-debug.apk
+            adb shell dumpsys package io.github.rujou_app.twa | grep -E 'versionCode=|versionName=' | head -4
+            adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 30
+            adb exec-out screencap -p > shot-online.png
+            adb shell cmd connectivity airplane-mode enable || adb shell svc wifi disable
+            sleep 6
+            adb shell am force-stop io.github.rujou_app.twa
+            adb shell am force-stop com.android.chrome || true
+            sleep 3
+            adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 25
+            adb exec-out screencap -p > shot-offline.png
+            adb logcat -d -t 300 | grep -iE 'chromium|trusted|rujou' | tail -25 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rujoo-shots
+          path: shot-*.png
+          if-no-files-found: error
