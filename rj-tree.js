@@ -38,9 +38,8 @@
 
   function leaf(x, y, ang, len, tone, rib) {
     var tr = 'translate(' + n1(x) + ' ' + n1(y) + ') rotate(' + n1(ang) + ') scale(' + n1(len) + ')';
-    if (!rib) return '<path d="' + (tone === 4 ? LEAF2 : LEAF) + '" transform="' + tr + '" fill="url(#lf' + tone + ')"/>';
-    return '<path d="' + (tone === 4 ? LEAF2 : LEAF) + '" transform="' + tr + '" fill="url(#lf' + tone + ')" stroke="#33502f" stroke-opacity=".2" stroke-width=".7" vector-effect="non-scaling-stroke"/>' +
-      '<path d="M0.12 0L0.88 0" transform="' + tr + '" stroke="#2b4129" stroke-opacity=".15" stroke-width=".8" vector-effect="non-scaling-stroke" fill="none"/>';
+    var st = rib ? ' stroke="#33502f" stroke-opacity=".22" stroke-width=".8" vector-effect="non-scaling-stroke"' : '';
+    return '<path d="' + (tone === 4 ? LEAF2 : LEAF) + '" transform="' + tr + '" fill="url(#lf' + tone + ')"' + st + '/>';
   }
 
   function petal(cx, cy, r, ang, tone) {
@@ -87,7 +86,7 @@
     '<radialGradient id="pt1" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="#eec9a8"/><stop offset=".58" stop-color="#d9a173"/><stop offset="1" stop-color="#b97048"/></radialGradient>' +
     '<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4d8" stop-opacity=".55"/><stop offset=".6" stop-color="#fbe9c4" stop-opacity=".2"/><stop offset="1" stop-color="#fbe9c4" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="halo" cx=".5" cy=".44" r=".66"><stop offset="0" stop-color="#fdf6e9"/><stop offset=".74" stop-color="#f8efdc"/><stop offset="1" stop-color="#f2e5cc"/></radialGradient>' +
-    '<filter id="f2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>' +
+    '<radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#3f5c39" stop-opacity=".5"/><stop offset="1" stop-color="#3f5c39" stop-opacity="0"/></radialGradient>' +
     '<filter id="f3" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>' +
     '</defs>';
 
@@ -125,7 +124,7 @@
 
   function cluster(x, y, n, rx, ry, lmin, lmax, rnd, h) {
     var k, a, rr, px, py, ang, len, tone, up;
-    h += '<ellipse cx="' + n1(x) + '" cy="' + n1(y) + '" rx="' + n1(rx * 0.95) + '" ry="' + n1(ry * 0.95) + '" fill="#3f5c39" opacity=".42" filter="url(#f2)"/>';
+    h += '<ellipse cx="' + n1(x) + '" cy="' + n1(y) + '" rx="' + n1(rx * 1.05) + '" ry="' + n1(ry * 1.05) + '" fill="url(#sh)"/>';
     for (k = 0; k < n; k++) {
       a = rnd() * Math.PI * 2;
       rr = Math.pow(rnd(), 0.5);
@@ -151,21 +150,21 @@
     var rx = (maxX - minX) / 2 + 16, ry = (maxY - minY) / 2 + 16;
 
     /* الحشو الداخلي: بيملا قلب التاج */
-    var fill = level === 1 ? 6 : level === 2 ? 14 : level === 3 ? 28 : 48;
+    var fill = level === 1 ? 6 : level === 2 ? 12 : level === 3 ? 22 : 38;
     for (i = 0; i < fill; i++) {
       var a = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.62);
       var px = cx + Math.cos(a) * rx * rr * 0.92;
       var py = cy + Math.sin(a) * ry * rr * 0.86;
       if (py > cy + ry * 0.78 && Math.abs(px - 150) < 26) continue;
-      h = cluster(px, py, 13, 16, 13, 7, 11, rnd, h);
+      h = cluster(px, py, 10, 16, 13, 7, 11.5, rnd, h);
     }
     if (level >= 3) {
       h = cluster(cx - rx * 0.26, cy + ry * 0.62, 14, 20, 15, 7, 11, rnd, h);
       h = cluster(cx + rx * 0.28, cy + ry * 0.58, 14, 20, 15, 7, 11, rnd, h);
       h = cluster(cx, cy + ry * 0.72, 12, 18, 13, 7, 11, rnd, h);
     }
-    for (i = 0; i < sk.mids.length; i++) h = cluster(sk.mids[i][0], sk.mids[i][1], 10, 14, 12, 7, 11, rnd, h);
-    for (i = 0; i < sk.tips.length; i++) h = cluster(sk.tips[i][0], sk.tips[i][1], 18, 17, 14, 7.5, 12, rnd, h);
+    for (i = 0; i < sk.mids.length; i++) h = cluster(sk.mids[i][0], sk.mids[i][1], 8, 14, 12, 7, 11, rnd, h);
+    for (i = 0; i < sk.tips.length; i++) h = cluster(sk.tips[i][0], sk.tips[i][1], 15, 17, 14, 7.5, 12.5, rnd, h);
     return h;
   }
 
@@ -258,5 +257,9 @@
     return h + '</svg>';
   }
 
-  window.rjTreeSVG = tree;
+  var MEM = {};
+  window.rjTreeSVG = function (lv) {
+    if (!MEM[lv]) MEM[lv] = tree(lv);
+    return MEM[lv];
+  };
 })();
