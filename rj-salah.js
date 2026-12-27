@@ -30,14 +30,13 @@
     for (; i < 400; i++) { if (dayDone(data[dateKeyBack(i)])) n++; else break; }
     return n;
   }
+  /* رقم اليوم بالتوقيت العالمي — عشان فرق الساعة (التوقيت الصيفي) ميكسرش السلسلة */
+  function dayNum(k) { var p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function longest(data) {
     var keys = Object.keys(data).sort(), best = 0, run = 0, prev = null;
     keys.forEach(function (k) {
-      if (!dayDone(data[k])) { run = 0; prev = k; return; }
-      if (prev) {
-        var a = new Date(prev + 'T00:00:00'), b = new Date(k + 'T00:00:00');
-        run = ((b - a) / 86400000 === 1) ? run + 1 : 1;
-      } else run = 1;
+      if (!dayDone(data[k])) { run = 0; prev = null; return; }
+      run = (prev !== null && dayNum(k) - dayNum(prev) === 1) ? run + 1 : 1;
       if (run > best) best = run;
       prev = k;
     });
