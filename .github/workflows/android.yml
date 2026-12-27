@@ -92,7 +92,7 @@ jobs:
             adb install -r old.apk
             adb install -r apk/app-debug.apk
             adb shell am start -n com.android.chrome/com.google.android.apps.chrome.Main
-            sleep 8
+            sleep 10
             python3 android/ci/dismiss_chrome_first_run.py
             adb shell dumpsys package io.github.rujou_app.twa | grep -E 'versionCode=|versionName=' | head -4
             adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
