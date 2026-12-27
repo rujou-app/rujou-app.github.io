@@ -88,10 +88,11 @@ jobs:
             adb root || true
             sleep 4
             echo "chrome packages: $(adb shell pm list packages | grep -c chrome)"
-            adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line' || true
-            adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line' || true
             adb install -r old.apk
             adb install -r apk/app-debug.apk
+            adb shell am start -n com.android.chrome/com.google.android.apps.chrome.Main
+            sleep 8
+            python3 android/ci/dismiss_chrome_first_run.py
             adb shell dumpsys package io.github.rujou_app.twa | grep -E 'versionCode=|versionName=' | head -4
             adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 30
@@ -104,7 +105,10 @@ jobs:
             adb shell am start -n io.github.rujou_app.twa/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 25
             adb exec-out screencap -p > shot-offline.png
-            adb logcat -d -t 300 | grep -iE 'chromium|trusted|rujou' | tail -25 || true
+            adb logcat -d -t 400 | grep -iE 'chromium|trusted|rujou' | tail -25 || true
+            echo "--- service worker cache on disk ---"
+            adb shell su 0 du -sh /data/data/com.android.chrome/app_chrome/Default/Service\ Worker 2>/dev/null || true
+            adb shell su 0 ls /data/data/com.android.chrome/app_chrome/Default/Service\ Worker 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: rujoo-shots
