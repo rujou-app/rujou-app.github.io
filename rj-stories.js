@@ -127,3 +127,11 @@
   setTimeout(fromHash, 500);
   setInterval(function () { try { entry(); } catch (e) {} }, 1200);
 })();
+
+
+/* شريط الأقسام: مساحة على الطرفين وتدرّج خفيف يقول إن فيه كمان */
+(function () {
+  var st = document.createElement('style');
+  st.textContent = '.mshaf-chips{padding-inline:16px!important;scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(to left,#000 86%,rgba(0,0,0,0));mask-image:linear-gradient(to left,#000 86%,rgba(0,0,0,0))}';
+  document.head.appendChild(st);
+})();
