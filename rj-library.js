@@ -54,11 +54,14 @@
   }
 
   function bar(cur) {
-    var h = '<div class="mshaf-chips" style="display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:2px">';
+    var h = '<div style="position:relative;margin:10px 0 6px">';
+    h += '<div class="mshaf-chips" style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 4px">';
     h += '<button class="chip' + (cur ? '' : ' on') + '" onclick="RJLback()">الدروس</button>';
     ORDER.forEach(function (k) {
       h += '<button class="chip' + (cur === k ? ' on' : '') + '" onclick="RJLgo(\'' + k + '\')">' + esc(SEC[k].t) + '</button>';
     });
+    h += '</div>';
+    h += '<div style="position:absolute;top:0;bottom:4px;left:0;width:26px;background:linear-gradient(to right,var(--bg) 35%,rgba(251,243,234,0));pointer-events:none"></div>';
     h += '</div>';
     return h;
   }
