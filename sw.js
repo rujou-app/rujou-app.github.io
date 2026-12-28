@@ -194,3 +194,7 @@ self.addEventListener('fetch', function (e) {
     );
   }
 });
+
+/* v54 */
+V = 'roujou-v54';
+['./rj-lib-data.js', './rj-library.js'].forEach(function (u) { if (SHELL.indexOf(u) < 0) SHELL.push(u); });
