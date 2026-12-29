@@ -1,8 +1,8 @@
 /* رجوع — عامل الخدمة: يخلي التطبيق يفتح من غير إنترنت بعد أول فتح */
-var V = 'roujou-v53';
+var V = 'roujou-v58';
 var AUDIO = 'rujou-audio';
 var QDATA = './quran-uthmani.json';
-var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json', './amiri-quran.woff2', './rj-qsearch.js', './rj-notif.js', './rj-videos.js', './rj-salah.js', './rj-tree.js'];
+var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json', './amiri-quran.woff2', './rj-qsearch.js', './rj-notif.js', './rj-videos.js', './rj-salah.js', './rj-tree.js', './rj-lib-data.js', './rj-library.js', './rj-stories.js', './rj-more.js', './rj-kids-edu.js', './rj-offline.js'];
 
 function save(cacheName, req, res) {
   try { caches.open(cacheName).then(function (c) { c.put(req, res.clone()); }); } catch (e) {}
@@ -28,7 +28,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== V && k !== 'rujou-data' && k !== AUDIO) return caches.delete(k);
+        if (k !== V && k !== 'roujou-data' && k !== AUDIO && k !== 'roujou-img') return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -108,6 +108,15 @@ self.addEventListener('fetch', function (e) {
 
   if (u.hostname === 'cdn.mp3quran.net' && AUDIO_RE.test(u.pathname)) {
     e.respondWith(audioFromCache(r, u));
+    return;
+  }
+  if (u.hostname === 'i.ytimg.com') {
+    e.respondWith(caches.open('roujou-img').then(function (c) {
+      return c.match(r).then(function (m) {
+        if (m) return m;
+        return fetch(r).then(function (res) { if (res && res.ok) c.put(r, res.clone()); return res; });
+      });
+    }));
     return;
   }
   if (u.hostname === 'api.alquran.cloud') {
@@ -195,16 +204,3 @@ self.addEventListener('fetch', function (e) {
   }
 });
 
-/* v54 */
-V = 'roujou-v54';
-['./rj-lib-data.js', './rj-library.js'].forEach(function (u) { if (SHELL.indexOf(u) < 0) SHELL.push(u); });
-
-if (SHELL.indexOf('./rj-stories.js') < 0) SHELL.push('./rj-stories.js');
-
-V = 'roujou-v55';
-
-if (SHELL.indexOf('./rj-more.js') < 0) SHELL.push('./rj-more.js');
-V = 'roujou-v56';
-
-if (SHELL.indexOf('./rj-kids-edu.js') < 0) SHELL.push('./rj-kids-edu.js');
-V = 'roujou-v57';
