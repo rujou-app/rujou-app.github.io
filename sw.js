@@ -202,3 +202,6 @@ V = 'roujou-v54';
 if (SHELL.indexOf('./rj-stories.js') < 0) SHELL.push('./rj-stories.js');
 
 V = 'roujou-v55';
+
+if (SHELL.indexOf('./rj-more.js') < 0) SHELL.push('./rj-more.js');
+V = 'roujou-v56';
