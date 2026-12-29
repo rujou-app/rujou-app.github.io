@@ -163,8 +163,8 @@
     var b = D.createElement('button');
     b.id = 'rjs-entry';
     b.className = host.className;
-    b.innerHTML = '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 12C9 12 7 10 7 7c3 0 5 2 5 5Z"/><path d="M12 10c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M8 21h8"/></svg></span>سجل الصلاة';
-    b.onclick = function () { S.tab = 'more'; S.sub = 'salah'; render(); window.scrollTo(0, 0); };
+    b.innerHTML = '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 12C9 12 7 10 7 7c3 0 5 2 5 5Z"/><path d="M12 10c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M8 21h8"/></svg></span>شجرة الصلاة';
+    b.onclick = function () { S.tab = 'more'; S.sub = 'rjlog'; render(); window.scrollTo(0, 0); };
     host.parentNode.insertBefore(b, host);
   }
 
@@ -172,7 +172,7 @@
   if (typeof R === 'function') {
     window.render = function () {
       var out = R.apply(this, arguments);
-      try { if (window.S && S.sub === 'salah') { D.getElementById('app').innerHTML = page(); } } catch (e) {}
+      try { if (window.S && S.sub === 'rjlog') { D.getElementById('app').innerHTML = page(); } } catch (e) {}
       try { inject(); } catch (e) {}
       return out;
     };
