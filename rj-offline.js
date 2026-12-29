@@ -22,7 +22,7 @@
     return Math.max(1, Math.round(b / 1024)) + ' كيلو';
   }
   function clean(n) {
-    return String(n).replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').replace(/^سورة\s*/, '').trim();
+    return String(n).replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').replace(/\u0671/g, 'ا').replace(/^سورة\s*/, '').trim();
   }
   function nameOf(n) { return NAMES[n] || ('سورة ' + ar(n)); }
 
