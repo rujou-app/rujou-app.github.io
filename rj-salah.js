@@ -89,6 +89,17 @@
     var h = '<h2 class="hi">سجل الصلاة</h2>';
     h += '<div class="mut" style="margin-bottom:12px">سجّل صلواتك كل يوم، والشجرة بتكبر مع كل يوم بتحافظ عليه. كل حاجة محفوظة على جهازك.</div>';
 
+    /* الشجرة */
+    h += '<div class="card" style="text-align:center">' +
+      '<div class="label" style="text-align:right">شجرة التقدم</div>' +
+      '<div style="display:grid;place-items:center;margin:2px 0 0;padding:4px 0">' + tree(st) + '</div>' +
+      '<div style="font-weight:800;font-size:15px;color:var(--ink)">' + sg.n + '</div>' +
+      '<div class="mut" style="font-size:12.5px;margin-top:4px">' +
+      (st ? 'محافظ على ' + ar(st) + ' يوم ورا بعض' : 'لسه مفيش أيام كاملة. سجّل الخمس صلوات النهارده وابدأ.') + '</div>';
+    var nextAt = st < 7 ? 7 : st < 30 ? 30 : st < 60 ? 60 : st < 100 ? 100 : 0;
+    if (nextAt) h += '<div class="mut" style="font-size:11.5px;margin-top:6px">فاضل ' + ar(nextAt - st) + ' يوم للمرحلة اللي بعدها</div>';
+    h += '</div>';
+
     /* كارت النهارده */
     h += '<div class="card"><div class="label">النهارده · ' + ar(done) + ' من ' + ar(5) + '</div>' +
       '<div class="mut" style="font-size:11.5px;margin-top:4px">كل صلاة في وقتها بتسقي الشجرة.</div>';
@@ -100,17 +111,6 @@
         '</div>';
     });
     h += '<div class="mut" style="font-size:11.5px;margin-top:6px">تقدر تعدّل النهارده بس. الأيام اللي فاتت مقفولة.</div></div>';
-
-    /* الشجرة */
-    h += '<div class="card" style="text-align:center">' +
-      '<div class="label" style="text-align:right">شجرة التقدم</div>' +
-      '<div style="display:grid;place-items:center;margin:2px 0 0;padding:4px 0">' + tree(st) + '</div>' +
-      '<div style="font-weight:800;font-size:15px;color:var(--ink)">' + sg.n + '</div>' +
-      '<div class="mut" style="font-size:12.5px;margin-top:4px">' +
-      (st ? 'محافظ على ' + ar(st) + ' يوم ورا بعض' : 'لسه مفيش أيام كاملة. سجّل الخمس صلوات النهارده وابدأ.') + '</div>';
-    var nextAt = st < 7 ? 7 : st < 30 ? 30 : st < 60 ? 60 : st < 100 ? 100 : 0;
-    if (nextAt) h += '<div class="mut" style="font-size:11.5px;margin-top:6px">فاضل ' + ar(nextAt - st) + ' يوم للمرحلة اللي بعدها</div>';
-    h += '</div>';
 
     /* إحصائيات */
     h += '<div class="card"><div class="label">إحصائياتك</div><div class="row" style="gap:8px;text-align:center">';
