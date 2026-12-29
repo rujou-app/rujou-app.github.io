@@ -15,7 +15,20 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
   }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save(o) {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    /* نكتب كمان في سجل التطبيق الأساسي عشان الإنجازات والسلسلة تشوف الصلوات */
+    try {
+      var st = JSON.parse(localStorage.getItem('rj_st') || '{}') || {};
+      st.pr = st.pr || {};
+      Object.keys(o).forEach(function (d) {
+        var rec = o[d] || {}, m = {};
+        Object.keys(rec).forEach(function (k) { if (rec[k] && rec[k] !== 'missed') m[k] = 1; });
+        if (Object.keys(m).length) st.pr[d] = m;
+      });
+      localStorage.setItem('rj_st', JSON.stringify(st));
+    } catch (e) {}
+  }
 
   /* يوم «محفوظ» = الخمس صلوات متسجلة ومفيش ولا واحدة فاتت */
   function dayDone(rec) {
@@ -75,7 +88,7 @@
     var bg = on ? (val === 'ontime' ? 'var(--navy)' : val === 'late' ? 'var(--gold)' : '#b4543a') : 'transparent';
     var fg = on ? '#fbf3ea' : 'var(--ink)';
     var bd = on ? 'transparent' : 'var(--line)';
-    return '<button onclick="RJSset(\'' + pk + '\',\'' + val + '\')" style="flex:1;font:inherit;font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:9px;border:1px solid ' + bd + ';background:' + bg + ';color:' + fg + ';cursor:pointer">' + ST.filter(function (s) { return s[0] === val; })[0][1] + '</button>';
+    return '<button data-rjp="' + pk + '|' + val + '" style="flex:1;font:inherit;font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:9px;border:1px solid ' + bd + ';background:' + bg + ';color:' + fg + ';cursor:pointer">' + ST.filter(function (s) { return s[0] === val; })[0][1] + '</button>';
   }
 
   function page() {
@@ -141,7 +154,7 @@
     return h;
   }
 
-  window.RJSset = function (pk, val) {
+  window.RJSlog = function (pk, val) {
     var data = load(), tk = todayKey();
     var rec = data[tk] || {};
     rec[pk] = rec[pk] === val ? '' : val;
@@ -151,7 +164,7 @@
     render();
     window.scrollTo(0, 0);
   };
-  window.RJSdata = function () { return load(); };
+  window.RJSlogData = function () { return load(); };
 
   /* زر الدخول في صفحة «المزيد» */
   function inject() {
@@ -167,6 +180,15 @@
     b.onclick = function () { S.tab = 'more'; S.sub = 'rjlog'; render(); window.scrollTo(0, 0); };
     host.parentNode.insertBefore(b, host);
   }
+
+  D.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-rjp]') : null;
+    if (!b) return;
+    var parts = (b.getAttribute('data-rjp') || '').split('|');
+    if (parts.length !== 2) return;
+    ev.preventDefault();
+    window.RJSlog(parts[0], parts[1]);
+  }, true);
 
   var R = window.render;
   if (typeof R === 'function') {
