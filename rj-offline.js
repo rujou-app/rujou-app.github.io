@@ -16,6 +16,7 @@
   function ar(n) { return String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
   function fmt(b) {
     b = b || 0;
+    if (!b) return '٠';
     if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' جيجا';
     if (b >= 1048576) return (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' ميجا';
     return Math.max(1, Math.round(b / 1024)) + ' كيلو';
@@ -184,7 +185,12 @@
   if (typeof R === 'function') {
     window.render = function () {
       var out = R.apply(this, arguments);
-      try { if (window.S && S.sub === 'saved') paint(); } catch (e) {}
+      try {
+        if (window.S && S.sub === 'saved') {
+          if (!STATE.busy) { STATE.busy = true; refresh().then(function () { STATE.busy = false; }); }
+          else paint();
+        }
+      } catch (e) {}
       return out;
     };
   }
