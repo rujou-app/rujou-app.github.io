@@ -174,6 +174,7 @@
     };
   }
 
+  window.RJremTick = function () { try { tick(); } catch (e) {} };
   window.RJremTest = function () { push('رجوع', 'الإشعارات شغالة يا هيام 🤍', 'rj-test'); };
   window.RJremAsk = function () { try { Notification.requestPermission(); } catch (e) {} };
 
