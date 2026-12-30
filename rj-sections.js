@@ -1,104 +1,132 @@
-/* رجوع — تنظيم «المزيد»: القصص والفيديوهات كأقسام، وإزالة تكرار «البنات» */
+/* رجوع — «المزيد» منظمة في أقسام واضحة: عبادة، قصص، فيديوهات، تعلّم، أنا، التطبيق */
 (function () {
   'use strict';
   var D = document;
 
-  var GROUPS = {
-    stories: { t: 'القصص', names: ['قصة السورة', 'القصص المؤثرة', 'قصص مؤثرة', 'قصص الأنبياء'] },
-    videos: { t: 'الفيديوهات', names: ['خطب الجمعة', 'بودكاست', 'فيديوهات'] }
-  };
-  var HIDE = ['للبنات'];
-  var STORE = { stories: [], videos: [] };
-
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var ICON = {
-    stories: '<path d="M4 5.5h6.5v14H4z"/><path d="M13.5 5.5H20v14h-6.5z"/><path d="M10.5 5.5v14"/>',
-    videos: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z"/>'
+  var I = {
+    daily: '<path d="M4 5.5h7v14H4z"/><path d="M13 5.5h7v14h-7z"/>',
+    tree: '<path d="M12 21V9"/><path d="M12 12C9 12 7 10 7 7c3 0 5 2 5 5Z"/><path d="M12 10c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M8 21h8"/>',
+    names: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+    taj: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',
+    bell: '<path d="M12 4a5 5 0 0 0-5 5v4l-2 3h14l-2-3V9a5 5 0 0 0-5-5Z"/><path d="M10 19h4"/>',
+    qasas: '<path d="M4 5.5h6.5v14H4z"/><path d="M13.5 5.5H20v14h-6.5z"/><path d="M10.5 5.5v14"/>',
+    surah: '<path d="M5 4.5h14v15H5z"/><path d="M9 9h6M9 13h6"/>',
+    stories: '<path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/>',
+    anbiya: '<path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/>',
+    play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z"/>',
+    mic: '<rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/>',
+    film: '<path d="M4 5h16v14H4z"/><path d="M8 5v14M16 5v14M4 9h4M16 9h4M4 15h4M16 15h4"/>',
+    women: '<circle cx="12" cy="9" r="4"/><path d="M12 13v7M9 17h6"/>',
+    sira: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+    kids: '<circle cx="12" cy="8" r="3.4"/><path d="M6 20c1.2-3.6 3.4-5.4 6-5.4s4.8 1.8 6 5.4"/>',
+    badge: '<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>',
+    heart: '<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/>',
+    journal: '<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    sadaqa: '<path d="M4 12h16"/><path d="M12 4v16"/><circle cx="12" cy="12" r="8"/>',
+    chal: '<path d="M5 4h14v16l-7-4-7 4z"/>',
+    down: '<path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+    share: '<path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/>'
   };
   function icon(k) {
-    return '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg></span>';
+    return '<span style="flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f3e7d4;color:var(--navy)">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[k] || '') + '</svg></span>';
+  }
+  var CHEV = '<span style="flex:none;color:var(--mut)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>';
+
+  /* كل صف: أيقونة + اسم + سهم، وبيفتح الصفحة اللي هو بيشاور عليها */
+  var SECTIONS = [
+    { t: 'العبادة اليومية', rows: [
+      { k: 'daily', n: 'وِرد اليوم', f: function () { window.RJMgo('daily'); } },
+      { k: 'tree', n: 'شجرة الصلاة', f: function () { S.tab = 'more'; S.sub = 'rjlog'; render(); window.scrollTo(0, 0); } },
+      { k: 'names', n: 'أسماء الله', f: function () { S.tab = 'more'; S.sub = 'names'; render(); window.scrollTo(0, 0); } },
+      { k: 'taj', n: 'التجويد', f: function () { S.tab = 'more'; S.sub = 'taj'; render(); window.scrollTo(0, 0); } },
+      { k: 'bell', n: 'تذكير', f: function () { S.tab = 'more'; S.sub = 'rem'; render(); window.scrollTo(0, 0); } }
+    ]},
+    { t: 'القصص', rows: [
+      { k: 'stories', n: 'القصص المؤثرة', f: function () { S.tab = 'more'; S.sub = 'stories'; render(); window.scrollTo(0, 0); } },
+      { k: 'surah', n: 'قصة السورة', f: function () { window.RJLgo('surah'); } },
+      { k: 'anbiya', n: 'قصص الأنبياء', f: function () { window.goSub ? goSub('ps') : null; } }
+    ]},
+    { t: 'الفيديوهات', rows: [
+      { k: 'play', n: 'خطب الجمعة', f: function () { window.RJLgo('khutab'); } },
+      { k: 'mic', n: 'بودكاست', f: function () { window.RJLgo('podcast'); } },
+      { k: 'qasas', n: 'قصص القرآن', f: function () { window.RJLgo('qasas'); } },
+      { k: 'film', n: 'كل الفيديوهات', f: function () { S.tab = 'more'; S.sub = 'videos'; render(); window.scrollTo(0, 0); } }
+    ]},
+    { t: 'التعلّم', rows: [
+      { k: 'women', n: 'أحكام النساء', f: function () { window.RJMgo('women'); } },
+      { k: 'sira', n: 'سيرة النبي ﷺ', f: function () { window.RJMgo('sira'); } },
+      { k: 'kids', n: 'قسم الأطفال', f: function () { window.RJMgo('kids'); } }
+    ]},
+    { t: 'أنا', rows: [
+      { k: 'badge', n: 'إنجازاتي', f: function () { S.tab = 'more'; S.sub = 'badges'; render(); window.scrollTo(0, 0); } },
+      { k: 'heart', n: 'قلبي', f: function () { S.tab = 'more'; S.sub = 'heart'; render(); window.scrollTo(0, 0); } },
+      { k: 'journal', n: 'يوميات الشكر', f: function () { S.tab = 'more'; S.sub = 'journal'; render(); window.scrollTo(0, 0); } },
+      { k: 'chal', n: 'تحدي ٣٠ يوم', f: function () { window.goSub ? goSub('ch') : null; } },
+      { k: 'sadaqa', n: 'سجل الصدقة', f: function () { window.goSub ? goSub('sd') : null; } },
+      { k: 'heart', n: 'المفضلة', f: function () { S.tab = 'more'; S.sub = 'fav'; render(); window.scrollTo(0, 0); } },
+      { k: 'down', n: 'اللي نزّلته', f: function () { window.RJOgo ? RJOgo() : null; } }
+    ]},
+    { t: 'التطبيق', rows: [
+      { k: 'gear', n: 'الإعدادات', f: function () { window.goSet ? goSet() : null; } },
+      { k: 'share', n: 'شارك التطبيق', f: share }
+    ]}
+  ];
+
+  function share() {
+    var url = 'https://rujou.web.app';
+    var txt = 'رجوع — تطبيق يرجّعك لربنا بهدوء: قرآن وأذكار وصلوات وقصص.\n' + url;
+    try {
+      if (navigator.share) { navigator.share({ title: 'رجوع', text: txt, url: url }); return; }
+    } catch (e) {}
+    try {
+      navigator.clipboard.writeText(txt);
+      alert('اتنسخ اللينك. ابعته لأي حد تحبه.');
+    } catch (e) { alert(url); }
   }
 
-  function text(b) { return (b.textContent || '').trim(); }
-
-  /* نلمّ الأزرار من صفحة «المزيد» ونسيب مكانها قسمين */
-  function grab() {
-    var app = D.getElementById('app');
-    if (!app || !(window.S && S.tab === 'more') || S.sub) return;
-    var grid = app.querySelector('.feel');
-    if (!grid) return;
-
-    var btns = Array.prototype.slice.call(grid.querySelectorAll('button'));
-
-    HIDE.forEach(function (n) {
-      btns.filter(function (b) { return text(b) === n; }).forEach(function (b) {
-        if (b.parentNode) b.parentNode.removeChild(b);
-      });
-    });
-
-    Object.keys(GROUPS).forEach(function (k) {
-      GROUPS[k].names.forEach(function (n) {
-        btns.filter(function (b) { return text(b) === n; }).forEach(function (b) {
-          if (STORE[k].indexOf(b) < 0) {
-            STORE[k].push(b);
-            if (b.parentNode) b.parentNode.removeChild(b);
-          } else if (b.parentNode) {
-            b.parentNode.removeChild(b);
-          }
-        });
-      });
-    });
-
-    Object.keys(GROUPS).forEach(function (k) {
-      var id = 'rjsx-' + k;
-      if (D.getElementById(id)) return;
-      if (!STORE[k].length) return;
-      var ref = grid.firstElementChild;
-      var b = D.createElement('button');
-      b.id = id;
-      b.className = ref ? ref.className : '';
-      b.innerHTML = icon(k) + esc(GROUPS[k].t);
-      b.onclick = function () {
-        if (!window.S) return;
-        S.tab = 'more'; S.sub = 'rjsections'; S.grp = k;
-        render(); window.scrollTo(0, 0);
-      };
-      grid.insertBefore(b, grid.firstChild);
-    });
+  function row(r, last) {
+    return '<button data-mrow="' + esc(r.n) + '" style="display:flex;align-items:center;gap:11px;width:100%;padding:12px 0;background:none;border:0;' + (last ? '' : 'border-bottom:1px solid var(--line);') + 'font:inherit;color:var(--ink);text-align:right;cursor:pointer">' +
+      icon(r.k) +
+      '<span style="flex:1;font-size:14px;font-weight:700">' + esc(r.n) + '</span>' + CHEV +
+    '</button>';
   }
 
-  /* أي زرار تاني بيتحشر في الصفحة دي (زي «شجرة الصلاة») بيتشال */
-  function prune() {
-    var grid = D.getElementById('rjsx-grid');
-    if (!grid) return;
-    var keep = STORE[(window.S && S.grp) || 'stories'] || [];
-    Array.prototype.slice.call(grid.children).forEach(function (c) {
-      if (keep.indexOf(c) < 0) grid.removeChild(c);
+  function page() {
+    var h = '<h2 class="hi">المزيد</h2>' +
+      '<div class="mut" style="margin-bottom:6px">كل حاجة في مكانها. دوس على أي بند يفتح.</div>';
+    SECTIONS.forEach(function (s, si) {
+      h += '<div class="label" style="margin:20px 2px 8px;color:var(--navy)">' + esc(s.t) + '</div>' +
+        '<div class="card" style="padding:2px 14px;margin:0">' +
+        s.rows.map(function (r, i) { return row(r, i === s.rows.length - 1); }).join('') +
+        '</div>';
     });
+    return h;
   }
 
-  function subPage() {
-    var k = (window.S && S.grp) || 'stories';
-    var g = GROUPS[k] || GROUPS.stories;
-    var h = '<div style="margin:2px 0 6px"><button class="chip" id="rjsx-back" style="font-size:12px">رجوع</button></div>' +
-      '<h2 class="hi">' + esc(g.t) + '</h2>' +
-      '<div class="mut" style="margin-bottom:10px">' + (k === 'stories' ? 'كل القصص في مكان واحد.' : 'كل الفيديوهات في مكان واحد.') + '</div>' +
-      '<div class="feel" id="rjsx-grid"></div>';
+  var MAP = {};
+  SECTIONS.forEach(function (s) { s.rows.forEach(function (r) { MAP[r.n] = r.f; }); });
+
+  D.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-mrow]') : null;
+    if (!b) return;
+    var n = b.getAttribute('data-mrow');
+    var f = MAP[n];
+    if (!f) return;
+    ev.preventDefault();
+    try { f(); } catch (e) {}
+  }, true);
+
+  function paint() {
+    if (!(window.S && S.tab === 'more') || S.sub) return;
     var app = D.getElementById('app');
     if (!app) return;
-    app.innerHTML = h;
-    var grid = D.getElementById('rjsx-grid');
-    var back = D.getElementById('rjsx-back');
-    if (back) back.onclick = function () { S.sub = null; render(); window.scrollTo(0, 0); };
-    (STORE[k] || []).forEach(function (b) { grid.appendChild(b); });
-    prune();
-    try {
-      if (window.__rjsxObs) window.__rjsxObs.disconnect();
-      window.__rjsxObs = new MutationObserver(function () { prune(); });
-      window.__rjsxObs.observe(grid, { childList: true });
-    } catch (e) {}
-    if (!grid.children.length) grid.innerHTML = '<div class="mut" style="font-size:13px">مفيش حاجة هنا لسه.</div>';
+    if (app.getAttribute('data-rjmore') === '1') return;
+    app.innerHTML = page();
+    app.setAttribute('data-rjmore', '1');
   }
 
   var R = window.render;
@@ -106,20 +134,30 @@
     window.render = function () {
       var out = R.apply(this, arguments);
       try {
-        if (window.S && S.sub === 'rjsections') subPage();
-        else grab();
+        var app = D.getElementById('app');
+        if (app) app.removeAttribute('data-rjmore');
+        paint();
       } catch (e) {}
       return out;
     };
   }
+  var busy = false;
+  try {
+    new MutationObserver(function () {
+      if (busy) return;
+      if (!(window.S && S.tab === 'more') || S.sub) return;
+      var app = D.getElementById('app');
+      if (!app || app.getAttribute('data-rjmore') === '1') return;
+      busy = true;
+      try { app.innerHTML = page(); app.setAttribute('data-rjmore', '1'); } catch (e) {}
+      busy = false;
+    }).observe(D.body, { childList: true, subtree: true });
+  } catch (e) {}
+  setTimeout(function () { try { paint(); } catch (e) {} }, 800);
   function fromHash() {
     var h = (location.hash || '').replace('#', '');
-    if (h.indexOf('rjsections') !== 0 || !window.S) return;
-    var k = /videos/.test(h) ? 'videos' : 'stories';
+    if (h !== 'more' || !window.S) return;
     S.tab = 'more'; S.sub = null; render();
-    setTimeout(function () { S.sub = 'rjsections'; S.grp = k; render(); window.scrollTo(0, 0); }, 900);
   }
-  setInterval(function () { try { if (window.S && S.sub === 'rjsections') prune(); else grab(); } catch (e) {} }, 1200);
   setTimeout(fromHash, 700);
-  setTimeout(function () { try { grab(); } catch (e) {} }, 700);
 })();
