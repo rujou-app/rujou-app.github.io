@@ -70,10 +70,6 @@
       { k: 'heart', n: 'المفضلة', f: function () { S.tab = 'more'; S.sub = 'fav'; render(); window.scrollTo(0, 0); } },
       { k: 'down', n: 'اللي نزّلته', f: function () { window.RJOgo ? RJOgo() : null; } }
     ]},
-    { t: 'التطبيق', rows: [
-      { k: 'gear', n: 'الإعدادات', f: function () { window.goSet ? goSet() : null; } },
-      { k: 'share', n: 'شارك التطبيق', f: share }
-    ]}
   ];
 
   function share() {
@@ -107,14 +103,34 @@
     return '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SECICON[t] || '') + '</svg></span>';
   }
 
+  var GEARSVG = '<svg viewBox="0 0 24 24" class="ri" aria-hidden="true" focusable="false" style="vertical-align:-3px"><circle class="a2" cx="12" cy="12" r="7.2"></circle><circle cx="12" cy="12" r="7.2"></circle><circle cx="12" cy="12" r="3.1"></circle><path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M18.2 5.8l-1.1 1.1M6.9 17.1l-1.1 1.1"></path></svg>';
+
+  function topIconBtn(attr, path, label) {
+    return '<button ' + attr + ' aria-label="' + label + '" title="' + label + '" style="width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(27,42,74,.04)">' +
+      '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg></button>';
+  }
+
+  function topBar() {
+    return '<div style="display:flex;gap:10px;justify-content:flex-end;margin:0 0 10px">' +
+      topIconBtn('data-mshare="1"', I.share, 'شارك التطبيق') +
+      topIconBtn('data-mset="1"', '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 5 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>', 'الإعدادات') +
+      '</div>';
+  }
+
+  function foot() {
+    return '<div class="foot">رجوع<br>تطبيق وِرد يومي وقصص وتحدّي لطيف يقرّبك من ربنا<br>للأحكام والفتاوى راجع أهل العلم الثقات' +
+      '<a class="dev nuya-entry" href="javascript:void(0)" data-mnuya="1">عن التطبيق ونويا</a></div>';
+  }
+
   function page() {
-    var h = '<h2 class="hi">المزيد</h2>' +
+    var h = topBar() +
+      '<h2 class="hi">المزيد</h2>' +
       '<div class="mut" style="margin-bottom:10px">اختار قسم يفتحلك اللي جواه.</div>' +
       '<div class="feel">';
     SECTIONS.forEach(function (s, i) {
       h += '<button data-msec="' + i + '">' + secIcon(s.t) + esc(s.t) + '</button>';
     });
-    return h + '</div>';
+    return h + '</div>' + foot();
   }
 
   function secPage() {
@@ -136,6 +152,9 @@
     if (!t || !t.closest) return;
     var back = t.closest('[data-mback]');
     if (back) { S.sub = null; render(); window.scrollTo(0, 0); return; }
+    if (t.closest('[data-mshare]')) { ev.preventDefault(); share(); return; }
+    if (t.closest('[data-mset]')) { ev.preventDefault(); try { if (window.goSet) goSet(); } catch (e) {} return; }
+    if (t.closest('[data-mnuya]')) { ev.preventDefault(); try { if (window.openNuya) openNuya(); } catch (e) {} return; }
     var sec = t.closest('[data-msec]');
     if (sec && window.S) {
       ev.preventDefault();
@@ -152,22 +171,38 @@
     try { f(); } catch (e) {}
   }, true);
 
+  function mount(html, kind, val) {
+    var app = D.getElementById('app');
+    if (!app) return;
+    var old = D.getElementById('rjsec-wrap');
+    if (old) old.parentNode.removeChild(old);
+    var top = app.querySelector('.top');
+    if (top) {
+      var n = top.nextElementSibling;
+      while (n) { var nx = n.nextElementSibling; n.parentNode.removeChild(n); n = nx; }
+    } else {
+      app.innerHTML = '';
+    }
+    var w = D.createElement('div');
+    w.id = 'rjsec-wrap';
+    w.innerHTML = html;
+    app.appendChild(w);
+    app.setAttribute(kind, val);
+    app.removeAttribute(kind === 'data-rjmore' ? 'data-rjsec' : 'data-rjmore');
+  }
+
   function paint() {
     if (!(window.S && S.tab === 'more')) return;
     var app = D.getElementById('app');
     if (!app) return;
     if (S.sub === 'rjsec') {
-      if (app.getAttribute('data-rjsec') === String(S.sec)) return;
-      app.innerHTML = secPage();
-      app.setAttribute('data-rjsec', String(S.sec));
-      app.removeAttribute('data-rjmore');
+      if (app.getAttribute('data-rjsec') === String(S.sec) && D.getElementById('rjsec-wrap')) return;
+      mount(secPage(), 'data-rjsec', String(S.sec));
       return;
     }
     if (S.sub) return;
-    if (app.getAttribute('data-rjmore') === '1') return;
-    app.innerHTML = page();
-    app.setAttribute('data-rjmore', '1');
-    app.removeAttribute('data-rjsec');
+    if (app.getAttribute('data-rjmore') === '1' && D.getElementById('rjsec-wrap')) return;
+    mount(page(), 'data-rjmore', '1');
   }
 
   var R = window.render;
