@@ -62,7 +62,7 @@
           '<path d="M9.7 19.2a2.4 2.4 0 0 0 4.6 0"/></svg></div>' +
         '<h3 id="rjnf-t">فعّل إشعارات رجوع</h3>' +
         '<p>هنبعتلك تنبيه بوقت كل صلاة، وتذكير لو فاتتك.</p>' +
-        '<button class="rjnf-y" type="button" id="rjnf-yes">فعّل</button>' +
+        '<button class="rjnf-y" type="button" id="rjnf-yes">سماح</button>' +
         '<button class="rjnf-n" type="button" id="rjnf-no">مش دلوقتي</button>' +
       '</div>';
     D.body.appendChild(box);
@@ -112,4 +112,15 @@
 
   window.RJnotifAsk = function () { open(); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* تحميل ملف التذكيرات (الجمعة والوِرد + إشعارات أندرويد) */
+(function () {
+  try {
+    if (document.querySelector('script[src="/rj-reminders.js"]')) return;
+    var s = document.createElement('script');
+    s.src = '/rj-reminders.js';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
 })();
