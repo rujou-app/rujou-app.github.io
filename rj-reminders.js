@@ -15,8 +15,10 @@
   function rem() {
     var raw = null;
     try { raw = JSON.parse(ls(KEY) || 'null'); } catch (e) {}
-    var o = { fri: true, wird: true };
-    if (raw) { if (raw.fri !== undefined) o.fri = !!raw.fri; if (raw.wird !== undefined) o.wird = !!raw.wird; }
+    var o = { fri: true, wird: true, sabah: true, masaa: true, qiyam: true };
+    if (raw) {
+      ['fri', 'wird', 'sabah', 'masaa', 'qiyam'].forEach(function (k) { if (raw[k] !== undefined) o[k] = !!raw[k]; });
+    }
     return o;
   }
   function saveRem(o) { ls(KEY, JSON.stringify(o)); }
@@ -79,16 +81,47 @@
     } catch (e) { return false; }
   }
 
-  function tick() {
+  function ptTimes() {
+    try {
+      var o = JSON.parse(ls('rj_pt') || 'null');
+      if (o && o.t) return o.t;
+    } catch (e) {}
+    return null;
+  }
+  function hhmm(v) {
+    var p = String(v || '').split(':');
+    var h = +p[0], m = +p[1];
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function tick(fakeMin, fakeDay) {
     if (perm() !== 'granted') return;
-    var r = rem(), now = new Date(), h = now.getHours();
-    if (r.fri && now.getDay() === 5 && h >= 8 && !fired('fri')) {
+    var r = rem(), now = new Date();
+    var day = (fakeDay === undefined) ? now.getDay() : fakeDay;
+    var mins = (fakeMin === undefined) ? (now.getHours() * 60 + now.getMinutes()) : fakeMin;
+    var t = ptTimes() || {};
+    var maghrib = hhmm(t.Maghrib), lastThird = hhmm(t.Lastthird), fajr = hhmm(t.Fajr);
+
+    if (r.fri && day === 5 && mins >= 8 * 60 && mins < 12 * 60 && !fired('fri')) {
       markFired('fri');
       push('النهارده جمعة', 'متنساش صلاة الجمعة، واقرأ سورة الكهف. ربنا يتقبل 🤍', 'fri');
     }
-    if (r.wird && h >= 19 && !fired('wird') && !wirdDone()) {
+    if (r.wird && mins >= 19 * 60 && mins < 23 * 60 && !fired('wird') && !wirdDone()) {
       markFired('wird');
       push('وِرد اليوم مستنيك', 'لسه ما قرأتش وِرد النهارده. دقيقتين وتبقى خلصت.', 'wird');
+    }
+    if (r.sabah && mins >= 6 * 60 && mins < 11 * 60 && !fired('sabah')) {
+      markFired('sabah');
+      push('أذكار الصباح', 'ابدأ يومك بالأذكار. دقيقتين وهتبقى في حفظ الله.', 'sabah');
+    }
+    if (r.masaa && maghrib !== null && mins >= maghrib + 10 && mins < 22 * 60 + 30 && !fired('masaa')) {
+      markFired('masaa');
+      push('أذكار المساء', 'وقت أذكار المساء. اقرأها وارتاح.', 'masaa');
+    }
+    if (r.qiyam && lastThird !== null && mins >= lastThird && mins < (fajr === null ? lastThird + 180 : fajr + 45) && !fired('qiyam')) {
+      markFired('qiyam');
+      push('قيام الليل', 'دخل التلت الأخير من الليل. ركعتين في السحر أحب إلى الله.', 'qiyam');
     }
   }
 
@@ -109,6 +142,12 @@
         '<button class="sw ' + (r.fri ? 'on' : '') + '" data-rjrem="fri" aria-label="تذكير الجمعة"><i></i></button></div>' +
       '<div class="srow"><div><div class="t">تذكير الوِرد اليومي</div><div class="d">كل يوم الساعة ٧ بالليل لو ما قرأتش</div></div>' +
         '<button class="sw ' + (r.wird ? 'on' : '') + '" data-rjrem="wird" aria-label="تذكير الوِرد"><i></i></button></div>' +
+      '<div class="srow"><div><div class="t">أذكار الصباح</div><div class="d">كل يوم ٦ الصبح</div></div>' +
+        '<button class="sw ' + (r.sabah ? 'on' : '') + '" data-rjrem="sabah" aria-label="أذكار الصباح"><i></i></button></div>' +
+      '<div class="srow"><div><div class="t">أذكار المساء</div><div class="d">بعد المغرب</div></div>' +
+        '<button class="sw ' + (r.masaa ? 'on' : '') + '" data-rjrem="masaa" aria-label="أذكار المساء"><i></i></button></div>' +
+      '<div class="srow"><div><div class="t">قيام الليل</div><div class="d">في التلت الأخير من الليل</div></div>' +
+        '<button class="sw ' + (r.qiyam ? 'on' : '') + '" data-rjrem="qiyam" aria-label="قيام الليل"><i></i></button></div>' +
       (p === 'granted' ? '' : '<button class="btn ghost" data-rjrem="ask" style="margin-top:12px">فعّل الإشعارات</button>') +
       '<button class="btn ghost" data-rjrem="test" style="margin-top:8px">جرّب إشعار</button>' +
       '<div class="note">التنبيهات بتوصل والتطبيق مفتوح أو في الخلفية. لو قفلتيه خالص، المتصفح بيوقف الموقع؛ سيبيه في الخلفية عشان يوصلك.</div>' +
@@ -134,7 +173,7 @@
     if (!b) return;
     var k = b.getAttribute('data-rjrem');
     ev.preventDefault();
-    if (k === 'fri' || k === 'wird') {
+    if (k === 'fri' || k === 'wird' || k === 'sabah' || k === 'masaa' || k === 'qiyam') {
       var r = rem();
       r[k] = !r[k];
       saveRem(r);
@@ -175,6 +214,7 @@
   }
 
   window.RJremTick = function () { try { tick(); } catch (e) {} };
+  window.RJremTickAt = function (m, d) { try { tick(m, d); } catch (e) {} };
   window.RJremTest = function () { push('رجوع', 'الإشعارات شغالة يا هيام 🤍', 'rj-test'); };
   window.RJremAsk = function () { try { Notification.requestPermission(); } catch (e) {} };
 
