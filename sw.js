@@ -1,8 +1,8 @@
 /* رجوع — عامل الخدمة: يخلي التطبيق يفتح من غير إنترنت بعد أول فتح */
-var V = 'roujou-v70';
+var V = 'roujou-v71';
 var AUDIO = 'rujou-audio';
 var QDATA = './quran-uthmani.json';
-var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json', './amiri-quran.woff2', './rj-qsearch.js', './rj-notif.js', './rj-videos.js', './rj-salah.js', './rj-tree.js', './rj-lib-data.js', './rj-library.js', './rj-stories.js', './rj-more.js', './rj-kids-edu.js', './rj-offline.js', './rj-badges.js', './rj-sections.js'];
+var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json', './amiri-quran.woff2', './rj-qsearch.js', './rj-notif.js', './rj-videos.js', './rj-salah.js', './rj-tree.js', './rj-lib-data.js', './rj-library.js', './rj-stories.js', './rj-more.js', './rj-kids-edu.js', './rj-offline.js', './rj-badges.js', './rj-sections.js', './rj-reminders.js'];
 
 function save(cacheName, req, res) {
   try { caches.open(cacheName).then(function (c) { c.put(req, res.clone()); }); } catch (e) {}
@@ -204,3 +204,18 @@ self.addEventListener('fetch', function (e) {
   }
 });
 
+
+
+/* الضغط على الإشعار يفتح التطبيق */
+self.addEventListener('notificationclick', function (e) {
+  try { e.notification.close(); } catch (err) {}
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if ('focus' in c) return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
+});
