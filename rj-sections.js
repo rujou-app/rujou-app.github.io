@@ -95,15 +95,36 @@
     '</button>';
   }
 
+  var SECICON = {
+    'العبادة اليومية': '<path d="M4 5.5h7v14H4z"/><path d="M13 5.5h7v14h-7z"/>',
+    'القصص': '<path d="M4 5.5h6.5v14H4z"/><path d="M13.5 5.5H20v14h-6.5z"/><path d="M10.5 5.5v14"/>',
+    'الفيديوهات': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.2v5.6l4.6-2.8z"/>',
+    'التعلّم': '<path d="M4 9l8-4 8 4-8 4z"/><path d="M7 11.5V16c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5v-4.5"/>',
+    'أنا': '<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/>',
+    'التطبيق': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>'
+  };
+  function secIcon(t) {
+    return '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SECICON[t] || '') + '</svg></span>';
+  }
+
   function page() {
     var h = '<h2 class="hi">المزيد</h2>' +
-      '<div class="mut" style="margin-bottom:6px">كل حاجة في مكانها. دوس على أي بند يفتح.</div>';
-    SECTIONS.forEach(function (s, si) {
-      h += '<div class="label" style="margin:20px 2px 8px;color:var(--navy)">' + esc(s.t) + '</div>' +
-        '<div class="card" style="padding:2px 14px;margin:0">' +
-        s.rows.map(function (r, i) { return row(r, i === s.rows.length - 1); }).join('') +
-        '</div>';
+      '<div class="mut" style="margin-bottom:10px">اختار قسم يفتحلك اللي جواه.</div>' +
+      '<div class="feel">';
+    SECTIONS.forEach(function (s, i) {
+      h += '<button data-msec="' + i + '">' + secIcon(s.t) + esc(s.t) + '</button>';
     });
+    return h + '</div>';
+  }
+
+  function secPage() {
+    var i = (window.S && typeof S.sec === 'number') ? S.sec : 0;
+    var s = SECTIONS[i] || SECTIONS[0];
+    var h = '<div style="margin:2px 0 6px"><button class="chip" data-mback="1" style="font-size:12px">رجوع</button></div>' +
+      '<h2 class="hi">' + esc(s.t) + '</h2>' +
+      '<div class="card" style="padding:2px 14px;margin-top:10px">' +
+      s.rows.map(function (r, j) { return row(r, j === s.rows.length - 1); }).join('') +
+      '</div>';
     return h;
   }
 
@@ -111,7 +132,18 @@
   SECTIONS.forEach(function (s) { s.rows.forEach(function (r) { MAP[r.n] = r.f; }); });
 
   D.addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('[data-mrow]') : null;
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var back = t.closest('[data-mback]');
+    if (back) { S.sub = null; render(); window.scrollTo(0, 0); return; }
+    var sec = t.closest('[data-msec]');
+    if (sec && window.S) {
+      ev.preventDefault();
+      S.tab = 'more'; S.sub = 'rjsec'; S.sec = +sec.getAttribute('data-msec');
+      render(); window.scrollTo(0, 0);
+      return;
+    }
+    var b = t.closest('[data-mrow]');
     if (!b) return;
     var n = b.getAttribute('data-mrow');
     var f = MAP[n];
@@ -121,12 +153,21 @@
   }, true);
 
   function paint() {
-    if (!(window.S && S.tab === 'more') || S.sub) return;
+    if (!(window.S && S.tab === 'more')) return;
     var app = D.getElementById('app');
     if (!app) return;
+    if (S.sub === 'rjsec') {
+      if (app.getAttribute('data-rjsec') === String(S.sec)) return;
+      app.innerHTML = secPage();
+      app.setAttribute('data-rjsec', String(S.sec));
+      app.removeAttribute('data-rjmore');
+      return;
+    }
+    if (S.sub) return;
     if (app.getAttribute('data-rjmore') === '1') return;
     app.innerHTML = page();
     app.setAttribute('data-rjmore', '1');
+    app.removeAttribute('data-rjsec');
   }
 
   var R = window.render;
@@ -135,7 +176,7 @@
       var out = R.apply(this, arguments);
       try {
         var app = D.getElementById('app');
-        if (app) app.removeAttribute('data-rjmore');
+        if (app) { app.removeAttribute('data-rjmore'); app.removeAttribute('data-rjsec'); }
         paint();
       } catch (e) {}
       return out;
@@ -145,18 +186,24 @@
   try {
     new MutationObserver(function () {
       if (busy) return;
-      if (!(window.S && S.tab === 'more') || S.sub) return;
+      if (!(window.S && S.tab === 'more')) return;
       var app = D.getElementById('app');
-      if (!app || app.getAttribute('data-rjmore') === '1') return;
+      if (!app) return;
+      var want = (S.sub === 'rjsec') ? ('sec' + S.sec) : 'more';
+      var have = app.getAttribute('data-rjsec') ? ('sec' + app.getAttribute('data-rjsec')) : (app.getAttribute('data-rjmore') === '1' ? 'more' : '');
+      if (want === have) return;
       busy = true;
-      try { app.innerHTML = page(); app.setAttribute('data-rjmore', '1'); } catch (e) {}
+      try { paint(); } catch (e) {}
       busy = false;
     }).observe(D.body, { childList: true, subtree: true });
   } catch (e) {}
   setTimeout(function () { try { paint(); } catch (e) {} }, 800);
   function fromHash() {
     var h = (location.hash || '').replace('#', '');
-    if (h !== 'more' || !window.S) return;
+    if (!window.S) return;
+    var m = /^sec(\d)$/.exec(h);
+    if (m) { S.tab = 'more'; S.sub = 'rjsec'; S.sec = +m[1]; render(); return; }
+    if (h !== 'more') return;
     S.tab = 'more'; S.sub = null; render();
   }
   setTimeout(fromHash, 700);
