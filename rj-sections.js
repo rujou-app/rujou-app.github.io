@@ -124,11 +124,12 @@
 
   function page() {
     var h = topBar() +
-      '<h2 class="hi">المزيد</h2>' +
-      '<div class="mut" style="margin-bottom:10px">اختار قسم يفتحلك اللي جواه.</div>' +
-      '<div class="feel">';
+      '<h2 class="hi" style="margin:2px 0 4px">المزيد</h2>' +
+      '<div class="mut" style="margin:0 0 14px">اختار قسم يفتحلك اللي جواه.</div>' +
+      '<div class="feel" style="grid-template-columns:1fr;gap:10px">';
     SECTIONS.forEach(function (s, i) {
-      h += '<button data-msec="' + i + '">' + secIcon(s.t) + esc(s.t) + '</button>';
+      h += '<button data-msec="' + i + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:92px;padding:16px 12px;text-align:center">' +
+        secIcon(s.t) + '<span style="font-size:15px;font-weight:700">' + esc(s.t) + '</span></button>';
     });
     return h + '</div>' + foot();
   }
@@ -170,6 +171,12 @@
     ev.preventDefault();
     try { f(); } catch (e) {}
   }, true);
+
+  try {
+    var st = D.createElement('style');
+    st.textContent = '#rjsec-wrap .feel button,#rjsec-wrap .hi,#rjsec-wrap .top{animation:none!important}#rjsec-wrap{min-height:60vh}';
+    (D.head || D.documentElement).appendChild(st);
+  } catch (e) {}
 
   function mount(html, kind, val) {
     var app = D.getElementById('app');
@@ -232,7 +239,8 @@
       busy = false;
     }).observe(D.body, { childList: true, subtree: true });
   } catch (e) {}
-  setTimeout(function () { try { paint(); } catch (e) {} }, 800);
+  try { paint(); } catch (e) {}
+  setTimeout(function () { try { paint(); } catch (e) {} }, 400);
   function fromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!window.S) return;
