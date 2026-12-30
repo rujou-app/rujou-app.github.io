@@ -100,7 +100,7 @@
     'التطبيق': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>'
   };
   function secIcon(t) {
-    return '<span style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SECICON[t] || '') + '</svg></span>';
+    return '<span style="flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#f3e7d4;color:var(--navy)"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SECICON[t] || '') + '</svg></span>';
   }
 
   var GEARSVG = '<svg viewBox="0 0 24 24" class="ri" aria-hidden="true" focusable="false" style="vertical-align:-3px"><circle class="a2" cx="12" cy="12" r="7.2"></circle><circle cx="12" cy="12" r="7.2"></circle><circle cx="12" cy="12" r="3.1"></circle><path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M18.2 5.8l-1.1 1.1M6.9 17.1l-1.1 1.1"></path></svg>';
@@ -128,8 +128,8 @@
       '<div class="mut" style="margin:0 0 14px">اختار قسم يفتحلك اللي جواه.</div>' +
       '<div class="feel" style="grid-template-columns:1fr;gap:10px">';
     SECTIONS.forEach(function (s, i) {
-      h += '<button data-msec="' + i + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:92px;padding:16px 12px;text-align:center">' +
-        secIcon(s.t) + '<span style="font-size:15px;font-weight:700">' + esc(s.t) + '</span></button>';
+      h += '<button data-msec="' + i + '" style="display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 14px;text-align:right">' +
+        secIcon(s.t) + '<span style="flex:1;font-size:15px;font-weight:800;color:var(--ink)">' + esc(s.t) + '</span>' + CHEV + '</button>';
     });
     return h + '</div>' + foot();
   }
