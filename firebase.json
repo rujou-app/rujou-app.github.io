@@ -3,6 +3,7 @@
     "target": "app",
     "public": ".",
     "ignore": [
+      "docs/**",
       "firebase.json",
       ".firebaserc",
       ".git/**",
