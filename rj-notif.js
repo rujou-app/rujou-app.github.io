@@ -114,13 +114,15 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-/* تحميل ملف التذكيرات (الجمعة والوِرد + إشعارات أندرويد) */
+/* تحميل ملفات الإضافات (التذكيرات + مشغل الفيديو) */
 (function () {
   try {
-    if (document.querySelector('script[src="/rj-reminders.js"]')) return;
-    var s = document.createElement('script');
-    s.src = '/rj-reminders.js';
-    s.defer = true;
-    (document.head || document.documentElement).appendChild(s);
+    ['/rj-reminders.js', '/rj-vplayer.js'].forEach(function (src) {
+      if (document.querySelector('script[src="' + src + '"]')) return;
+      var s = document.createElement('script');
+      s.src = src;
+      s.defer = true;
+      (document.head || document.documentElement).appendChild(s);
+    });
   } catch (e) {}
 })();
