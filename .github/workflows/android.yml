@@ -85,14 +85,33 @@ jobs:
           "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" verify --print-certs \
             android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Commit APK to download/
+      - name: Publish APK to download/
         run: |
+          VER=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle | head -1)
+          cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo-$VER.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo.apk
           git config user.name "rujoo-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add download/rujoo.apk
-          git commit -m "تحديث ملف التطبيق (APK) من آخر بيلد" || echo "no change"
-          git push
+          git add download/rujoo-$VER.apk download/rujoo.apk
+          git commit -m "نشر ملف التطبيق $VER" || echo "no change"
+          git pull --rebase origin main || true
+          git push || (sleep 3 && git pull --rebase origin main && git push)
+          OK=0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://raw.githubusercontent.com/rujou-app/rujou-app.github.io/main/download/rujoo-$VER.apk")
+            echo "check $i -> $CODE"
+            if [ "$CODE" = "200" ]; then OK=1; break; fi
+            sleep 6
+          done
+          if [ "$OK" = "1" ]; then
+            sed -i "s|download/rujoo[^']*\.apk|download/rujoo-$VER.apk|" rj-extras.js
+            git add rj-extras.js
+            git commit -m "لينك التنزيل على $VER" || echo "no change"
+            git pull --rebase origin main || true
+            git push || (sleep 3 && git pull --rebase origin main && git push)
+          else
+            echo "الملف مش متاح على الشبكة، لينك الموقع سايبه زي ما هو"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
