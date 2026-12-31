@@ -55,7 +55,6 @@ public class CityActivity extends Activity {
             btn.setOnClickListener(new android.view.View.OnClickListener() {
                 public void onClick(android.view.View v) {
                     City.set(CityActivity.this, idx);
-                    try { PrayTimes.setPlace(City.lat(CityActivity.this), City.lon(CityActivity.this)); } catch (Throwable e) {}
                     try { AdhanScheduler.scheduleAll(CityActivity.this); } catch (Throwable e) {}
                     finish();
                 }
