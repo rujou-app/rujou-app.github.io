@@ -11,6 +11,18 @@
       "**/node_modules/**",
       "download/**"
     ],
+    "redirects": [
+      {
+        "source": "/rujoo",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/rujoo/:path*",
+        "destination": "/:path*",
+        "type": 301
+      }
+    ],
     "headers": [
       {
         "source": "/sw.js",
