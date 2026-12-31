@@ -48,7 +48,7 @@ jobs:
       - name: Save build log
         if: always()
         run: |
-          { grep -iE "error|what went wrong|caused by|execution failed|FAILURE" "$GITHUB_WORKSPACE/build.log" | head -80 || true; } > android-build-log.txt
+          { grep -A4 -iE "error:|symbol:|location:" "$GITHUB_WORKSPACE/build.log" | head -120 || true; } > android-build-log.txt
           tail -c 4000 "$GITHUB_WORKSPACE/build.log" >> android-build-log.txt 2>/dev/null || true
           git config user.name "rujoo-bot"
           git config user.email "bot@users.noreply.github.com"
