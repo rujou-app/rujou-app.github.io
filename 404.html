@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصفحة اتنقلت — رجوع</title>
+<meta name="robots" content="noindex, follow">
+<style>
+  :root { --cream:#f8f2e7; --navy:#1d2b45; --terra:#a8543a; --line:#e3d7c3; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--cream); color:var(--navy);
+         font-family:"Tajawal","Segoe UI",Tahoma,sans-serif; padding:24px; }
+  .box { max-width:460px; width:100%; background:#fffdf8; border:1px solid var(--line);
+         border-radius:18px; padding:28px 24px; text-align:center; }
+  h1 { font-size:22px; margin:0 0 10px; }
+  p { font-size:15px; line-height:1.8; margin:0 0 18px; color:#4a5568; }
+  a.btn { display:inline-block; background:var(--terra); color:#fff; text-decoration:none;
+          padding:12px 26px; border-radius:999px; font-weight:700; font-size:15px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>الصفحة اتنقلت</h1>
+    <p>الرابط القديم ده بقى على عنوان جديد. بنحوّلك عليه تلقائي.</p>
+    <a class="btn" id="go" href="/index.html">افتح التطبيق</a>
+  </div>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\/rujoo(?=\/|$)/, '') || '/';
+  path = path.replace(/\/+$/, '');
+  if (!path) path = '/index.html';
+  if (!/\.[a-z0-9]+$/i.test(path)) path += '.html';
+  var pages = ['/index.html','/quran.html','/athkar.html','/prayer.html','/qibla.html',
+               '/names.html','/tasbih.html','/tajweed.html','/stories.html',
+               '/privacy.html','/challenge.html'];
+  var dirs = ['/courses','/docs','/habka','/hafez','/hakaya','/harfa','/sanad'];
+  var target = '/index.html';
+  if (pages.indexOf(path) >= 0) { target = path; }
+  else {
+    for (var i = 0; i < dirs.length; i++) {
+      if (path.indexOf(dirs[i]) === 0) { target = path; break; }
+    }
+  }
+  var base = (location.hostname === 'rujou.web.app') ? '' : 'https://rujou.web.app';
+  var url = base + target;
+  var a = document.getElementById('go');
+  if (a) { a.href = url; }
+  if (location.pathname.replace(/\/+$/, '') !== target) { location.replace(url); }
+})();
+</script>
+</body>
+</html>
