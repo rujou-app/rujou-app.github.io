@@ -3,14 +3,12 @@
     "target": "app",
     "public": ".",
     "ignore": [
-      "docs/**",
       "firebase.json",
       ".firebaserc",
       ".git/**",
       ".github/**",
       ".firebase/**",
-      "**/node_modules/**",
-      "download/**"
+      "**/node_modules/**"
     ],
     "headers": [
       {
