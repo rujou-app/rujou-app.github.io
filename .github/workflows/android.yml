@@ -39,9 +39,9 @@ jobs:
       - name: Copy adhan sound into the app
         run: |
           mkdir -p android/app/src/main/res/raw
-          if [ -f 1-a1.mp3 ]; then cp 1-a1.mp3 android/app/src/main/res/raw/adhan.mp3; else curl -fsSL -o android/app/src/main/res/raw/adhan.mp3 https://rujou.web.app/1-a1.mp3; fi
-          test -s android/app/src/main/res/raw/adhan.mp3
+          cp 1-a1.mp3 android/app/src/main/res/raw/adhan.mp3
           ls -l android/app/src/main/res/raw/
+          test -s android/app/src/main/res/raw/adhan.mp3
 
       - name: Build APK
         working-directory: android
@@ -76,8 +76,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add download/rujoo.apk
           git commit -m "تحديث ملف التطبيق (APK) من آخر بيلد" || echo "no change"
-          git pull --rebase origin main || true
-          git push || (sleep 3 && git pull --rebase origin main && git push)
+          git push
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
