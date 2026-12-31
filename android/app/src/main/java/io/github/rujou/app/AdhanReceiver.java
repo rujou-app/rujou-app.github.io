@@ -68,7 +68,9 @@ public class AdhanReceiver extends BroadcastReceiver {
 
     private static Uri sound(Context ctx) {
         try {
-            return Uri.parse("android.resource://" + ctx.getPackageName() + "/" + R.raw.adhan);
+            int id = ctx.getResources().getIdentifier("adhan", "raw", ctx.getPackageName());
+            if (id == 0) return android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+            return Uri.parse("android.resource://" + ctx.getPackageName() + "/" + id);
         } catch (Throwable t) {
             return android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
         }
