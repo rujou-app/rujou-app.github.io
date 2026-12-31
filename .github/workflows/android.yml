@@ -36,6 +36,13 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/android/rujoo-ke.jks"
           ls -l "$GITHUB_WORKSPACE/android/rujoo-ke.jks"
 
+      - name: Copy adhan sound into the app
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          if [ -f 1-a1.mp3 ]; then cp 1-a1.mp3 android/app/src/main/res/raw/adhan.mp3; else curl -fsSL -o android/app/src/main/res/raw/adhan.mp3 https://rujou.web.app/1-a1.mp3; fi
+          test -s android/app/src/main/res/raw/adhan.mp3
+          ls -l android/app/src/main/res/raw/
+
       - name: Build APK
         working-directory: android
         env:
