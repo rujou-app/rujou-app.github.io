@@ -71,12 +71,16 @@ jobs:
 
       - name: Commit APK to download/
         run: |
+          VER=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle | head -1)
+          cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo-$VER.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk download/rujoo.apk
+          sed -i "s|download/rujoo[^']*\.apk|download/rujoo-$VER.apk|" rj-extras.js
           git config user.name "rujoo-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add download/rujoo.apk
+          git add download/rujoo-$VER.apk download/rujoo.apk rj-extras.js
           git commit -m "تحديث ملف التطبيق (APK) من آخر بيلد" || echo "no change"
-          git push
+          git pull --rebase origin main || true
+          git push || (sleep 3 && git pull --rebase origin main && git push)
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
