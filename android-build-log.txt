@@ -1,18 +1,26 @@
-/home/runner/work/rujou-app.github.io/rujou-app.github.io/android/app/src/main/java/io/github/rujou/app/AdhanReceiver.java:71: error: cannot find symbol
 /home/runner/work/rujou-app.github.io/rujou-app.github.io/android/app/src/main/java/io/github/rujou/app/CityActivity.java:58: error: cannot find symbol
+                    try { PrayTimes.setPlace(City.lat(CityActivity.this), City.lon(CityActivity.this)); } catch (Throwable e) {}
+                          ^
+  symbol: variable PrayTimes
+/home/runner/work/rujou-app.github.io/rujou-app.github.io/android/app/src/main/java/io/github/rujou/app/AdhanReceiver.java:71: error: cannot find symbol
+            return Uri.parse("android.resource://" + ctx.getPackageName() + "/" + R.raw.adhan);
+                                                                                   ^
+  symbol:   variable raw
+  location: class R
 /home/runner/work/rujou-app.github.io/rujou-app.github.io/android/app/src/main/java/io/github/rujou/app/AdhanScheduler.java:18: error: cannot find symbol
+        try { PrayTimes.setPlace(City.lat(ctx), City.lon(ctx)); } catch (Throwable t) {}
+              ^
+  symbol:   variable PrayTimes
+  location: class AdhanScheduler
 /home/runner/work/rujou-app.github.io/rujou-app.github.io/android/app/src/main/java/io/github/rujou/app/AdhanScheduler.java:21: error: cannot find symbol
+        double[] t = PrayTimes.times(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, day);
+                     ^
+  symbol:   variable PrayTimes
+  location: class AdhanScheduler
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 4 errors
-FAILURE: Build failed with an exception.
-* What went wrong:
-Execution failed for task ':app:compileDebugJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDebugJavaWithJavac'.
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:282)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798722920831.json
 )
 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
@@ -51,5 +59,5 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
 
-BUILD FAILED in 12s
+BUILD FAILED in 10s
 28 actionable tasks: 28 executed
