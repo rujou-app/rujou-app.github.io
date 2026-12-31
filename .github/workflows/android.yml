@@ -48,8 +48,8 @@ jobs:
       - name: Save build log
         if: always()
         run: |
-          { grep -A4 -iE "error:|symbol:|location:" "$GITHUB_WORKSPACE/build.log" | head -120 || true; } > android-build-log.txt
-          tail -c 4000 "$GITHUB_WORKSPACE/build.log" >> android-build-log.txt 2>/dev/null || true
+          head -c 30000 "$GITHUB_WORKSPACE/build.log" > android-build-log.txt || true
+          ls -l android/app/src/main/res/raw/ >> android-build-log.txt 2>&1 || true
           git config user.name "rujoo-bot"
           git config user.email "bot@users.noreply.github.com"
           git add android-build-log.txt
