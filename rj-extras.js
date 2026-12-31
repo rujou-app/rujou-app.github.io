@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var SITE = 'https://rujou.web.app';
-  var APK_BASE = 'https://cdn.jsdelivr.net/gh/rujou-app/rujou-app.github.io@main/download/rujoo-1.3.0.apk';
+  var APK_BASE = 'https://cdn.jsdelivr.net/gh/rujou-app/rujou-app.github.io@main/download/rujoo-1.3.2.apk';
   /* رقم الإصدار في اسم الملف هو اللي بيضمن آخر نسخة، مش كسر الكاش */
   var APK = APK_BASE;
   var SHARE_TEXT = '«رجوع» تطبيق إسلامي بيجمع مواقيت الصلاة والقرآن بالتفسير والأذكار وأسماء الله الحسنى.';
