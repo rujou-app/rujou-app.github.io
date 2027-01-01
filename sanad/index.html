@@ -1056,7 +1056,7 @@ function playRecording(key, text){
   var a = audioCache[key];
   if(audioOK[key] === false){ speak(text); return; }
   if(!a){
-    a = new Audio("audio/" + key + ".wav");
+    a = new Audio("audio/" + key + ".mp3");
     a.preload = "auto";
     audioCache[key] = a;
     a.addEventListener("error", function(){ audioOK[key] = false; });
