@@ -269,6 +269,12 @@ input[type=range]{flex:1;accent-color:var(--copper);height:34px}
 .gmode b{display:block;font-size:calc(.98rem * var(--fs))}
 .gmode small{display:block;color:var(--muted);font-size:calc(.78rem * var(--fs))}
 
+/* ---------- siren ---------- */
+.sirenbar{position:fixed;inset-inline:0;bottom:0;z-index:130;display:none;align-items:center;gap:14px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#a32a1f;color:#fff;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.sirenbar.on{display:flex}
+.sirenbar .t{flex:1;font-weight:900;font-size:calc(1rem * var(--fs))}
+.sirenbar button{border:0;background:#fff;color:#a32a1f;border-radius:999px;padding:14px 28px;font-family:inherit;font-weight:900;font-size:calc(1.05rem * var(--fs));min-height:56px;cursor:pointer}
+
 /* ---------- toast / listen ---------- */
 .toast{position:fixed;inset-inline:16px;bottom:24px;z-index:95;margin:0 auto;max-width:520px;background:var(--navy);color:#f6f0e3;padding:14px 18px;border-radius:var(--r-md);text-align:center;font-weight:700;font-size:calc(.94rem * var(--fs));opacity:0;transform:translateY(14px);transition:.25s ease;pointer-events:none}
 .toast.on{opacity:1;transform:none}
@@ -715,6 +721,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
   </div>
 </div>
 
+<div class="sirenbar" id="sirenBar"><span class="t">الإنذار شغال — دوس إيقاف</span><button id="sirenStop">إيقاف</button></div>
 <div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -1632,29 +1639,94 @@ $("#sos-msg").addEventListener("click", function(){
     );
   } else send(null);
 });
-var sirenTimer = null;
+/* ---------------- siren (single audio object) ---------------- */
+var SIREN = (function(){
+  var audio = null, url = null, playing = false, autoTimer = null, bar = $("#sirenBar");
+  function buildURL(){
+    var sr = 22050, dur = 2.0, n = Math.floor(sr * dur);
+    var buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function str(o, s){ for(var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+    str(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, "data"); dv.setUint32(40, n * 2, true);
+    var phase = 0;
+    for(var i = 0; i < n; i++){
+      var t = i / sr;
+      var f = 700 + 500 * (0.5 - 0.5 * Math.cos(2 * Math.PI * t * 0.9));
+      phase += 2 * Math.PI * f / sr;
+      var s = Math.sin(phase) * 1.15;
+      var env = Math.min(1, Math.min(t * 10, (dur - t) * 10));
+      dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s * env)) * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], {type: "audio/wav"}));
+  }
+  function ensure(){
+    if(audio) return audio;
+    url = buildURL();
+    audio = new Audio(url);
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 1;
+    return audio;
+  }
+  function start(){
+    if(playing) return;
+    try{
+      var a = ensure();
+      a.currentTime = 0;
+      var pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ toast("المتصفح منع الصوت، دوس تاني"); });
+    }catch(e){ toast("الصوت مش متاح"); return; }
+    playing = true;
+    if(bar) bar.classList.add("on");
+    var sb = $("#sos-siren");
+    if(sb){ sb.setAttribute("data-state", "on"); sb.innerHTML = '<span data-icon="stop"></span> وقف الإنذار'; var si = sb.querySelector("[data-icon]"); if(si) si.innerHTML = ic("stop"); }
+    vib([300, 150, 300]);
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function(){ stop("خلص الوقت"); }, 30000);
+  }
+  function stop(reason){
+    if(!audio && !playing) return;
+    playing = false;
+    clearTimeout(autoTimer); autoTimer = null;
+    if(audio){
+      try{ audio.pause(); }catch(e){}
+      try{ audio.currentTime = 0; }catch(e){}
+      try{ audio.loop = false; }catch(e){}
+    }
+    if(bar) bar.classList.remove("on");
+    var sb2 = $("#sos-siren");
+    if(sb2 && sb2.getAttribute("data-state") === "on"){ sb2.removeAttribute("data-state"); sb2.innerHTML = '<span data-icon="sos"></span> نغمة إنذار بصوت عالي'; var si2 = sb2.querySelector("[data-icon]"); if(si2) si2.innerHTML = ic("sos"); }
+    if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
+    if(reason === "خلص الوقت") toast("الإنذار وقف لوحده");
+  }
+  function release(){
+    stop("release");
+    if(audio){ try{ audio.removeAttribute("src"); audio.load(); }catch(e){} audio = null; }
+    if(url){ try{ URL.revokeObjectURL(url); }catch(e){} url = null; }
+  }
+  return { start: start, stop: stop, release: release, isPlaying: function(){ return playing; }, _audio: function(){ return audio; } };
+})();
+window.SanadSiren = SIREN;
 $("#sos-siren").addEventListener("click", function(){
-  if(sirenTimer){ clearInterval(sirenTimer); sirenTimer = null; stopSpeech(); toast("وقفت الإنذار"); return; }
-  var AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC){ toast("الصوت مش متاح"); return; }
-  var ctx = new AC();
-  var osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.value = 800;
-  gain.gain.value = 0.18;
-  osc.connect(gain); gain.connect(ctx.destination);
-  osc.start();
-  var up = true;
-  sirenTimer = setInterval(function(){
-    up = !up;
-    osc.frequency.setTargetAtTime(up ? 1150 : 700, ctx.currentTime, 0.05);
-    vib(300);
-  }, 520);
-  this.textContent = "وقف الإنذار";
-  setTimeout(function(){
-    if(sirenTimer){ clearInterval(sirenTimer); sirenTimer = null; try{ osc.stop(); ctx.close(); }catch(e){} $("#sos-siren").textContent = "نغمة إنذار بصوت عالي"; }
-  }, 20000);
+  if(SIREN.isPlaying()){ SIREN.stop("دوس"); return; }
+  SIREN.start();
 });
+var sirenStopBtn = $("#sirenStop");
+if(sirenStopBtn) sirenStopBtn.addEventListener("click", function(e){ e.stopPropagation(); SIREN.stop("دوس"); });
+/* any tap anywhere stops it */
+document.addEventListener("pointerdown", function(e){
+  if(!SIREN.isPlaying()) return;
+  var b = e.target.closest ? e.target.closest("#sos-siren") : null;
+  if(b) return;              /* the toggle button handles itself */
+  SIREN.stop("لمسة");
+}, true);
+document.addEventListener("keydown", function(){ if(SIREN.isPlaying()) SIREN.stop("كيبورد"); }, true);
+/* stop when the page is hidden, the screen locks, or the app is left */
+document.addEventListener("visibilitychange", function(){ if(document.hidden && SIREN.isPlaying()) SIREN.stop("خروج"); });
+window.addEventListener("pagehide", function(){ if(SIREN.isPlaying()) SIREN.stop("خروج"); });
+window.addEventListener("blur", function(){ if(SIREN.isPlaying()) SIREN.stop("خروج"); });
 
 /* ---------------- reminders ---------------- */
 var reminders = lsGet("sanad.reminders", []);
