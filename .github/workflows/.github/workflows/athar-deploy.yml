@@ -1,0 +1,48 @@
+name: Deploy Athar
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: 'رابط مباشر لملف الموقع المضغوط (zip)'
+        required: true
+      project:
+        description: 'مشروع فايربيز'
+        required: false
+        default: 'assr-3c74b'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and extract site
+        run: |
+          set -e
+          rm -rf athar-site && mkdir -p athar-site
+          curl -sSL --retry 3 -o /tmp/athar.zip "${{ inputs.zip_url }}"
+          ls -l /tmp/athar.zip
+          unzip -o -q /tmp/athar.zip -d athar-site
+          echo "--- ملفات الموقع ---"
+          find athar-site -type f | wc -l
+          ls athar-site | head -20
+
+      - name: Hosting config
+        run: |
+          cat > athar-site/firebase.json <<'JSON'
+          {
+            "hosting": {
+              "public": ".",
+              "ignore": ["firebase.json", ".git/**", "**/.*"]
+            }
+          }
+          JSON
+
+      - name: Deploy hosting only
+        run: npx --yes firebase-tools@16 deploy --only hosting --project "${{ inputs.project }}" --config athar-site/firebase.json --non-interactive
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
