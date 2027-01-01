@@ -1,4 +1,4 @@
-var CACHE = "sanad-v14";
+var CACHE = "sanad-v15";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./fonts/cairo.woff2"];
 
 self.addEventListener("install", function(e){
