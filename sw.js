@@ -1,5 +1,5 @@
 /* رجوع — عامل الخدمة: يخلي التطبيق يفتح من غير إنترنت بعد أول فتح */
-var V = 'roujou-v77';
+var V = 'roujou-v78';
 var AUDIO = 'rujou-audio';
 var QDATA = './quran-uthmani.json';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './og-image.jpg', './apple-touch-icon.png', './quran-uthmani.json', './amiri-quran.woff2', './rj-qsearch.js', './rj-notif.js', './rj-videos.js', './rj-salah.js', './rj-tree.js', './rj-lib-data.js', './rj-library.js', './rj-stories.js', './rj-more.js', './rj-kids-edu.js', './rj-offline.js', './rj-badges.js', './rj-sections.js', './rj-fix.js', './rj-reminders.js', './rj-vplayer.js'];
@@ -218,4 +218,26 @@ self.addEventListener('notificationclick', function (e) {
       if (self.clients.openWindow) return self.clients.openWindow('./');
     })
   );
+});
+
+/* ---------- Web Push: إشعار وقت الصلاة ---------- */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  var title = d.title || 'رجوع — وقت الصلاة';
+  var body = d.body || 'حان الآن وقت الصلاة.';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body, icon: './icon-192.png', badge: './icon-192.png',
+    tag: d.tag || 'rj-prayer', renotify: true, dir: 'rtl', lang: 'ar',
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { if (list[i].url.indexOf(location.origin) === 0) return list[i].focus(); }
+    return clients.openWindow(url);
+  }));
 });
