@@ -89,10 +89,12 @@ button{margin:2px auto 0;display:block;background:var(--navy);color:var(--cream)
 
   <div class="wrap">
     <div class="grid">
-      <div class="card"><div class="k">⬇️ تحميلات التطبيق</div><div class="v" id="dl">…</div><div class="d" id="dlsub">من GitHub</div></div>
+      <div class="card"><div class="k">⬇️ تحميلات التطبيق</div><div class="v" id="dl">…</div><div class="d" id="dlsub">من GitHub — رجوع بس</div></div>
       <div class="card"><div class="k">📱 أجهزة فتحت التطبيق</div><div class="v" id="dev">…</div><div class="d">جهاز مختلف</div></div>
       <div class="card"><div class="k">👀 فتحات النهارده</div><div class="v" id="op">…</div><div class="d"><span id="opd">—</span></div></div>
       <div class="card"><div class="k">📈 آخر ٧ أيام</div><div class="v" id="w7">…</div><div class="d">مجموع الفتحات</div></div>
+      <div class="card"><div class="k">🌐 زيارات صفحة الهبوط</div><div class="v" id="lv">…</div><div class="d" id="lvsub">جهاز مرة في اليوم</div></div>
+      <div class="card"><div class="k">⬇️ تنزيلات من الصفحة</div><div class="v" id="ldl">…</div><div class="d" id="ldlsub">زرار «نزّل التطبيق»</div></div>
     </div>
 
     <div class="panel">
@@ -149,7 +151,7 @@ async function load(){
   fetch("https://api.github.com/repos/rujou-app/rujou-app.github.io/releases",{cache:"no-store"})
    .then(r => r.json()).then(rs => {
      let t = 0, sub = [];
-     (rs||[]).forEach(r => (r.assets||[]).forEach(a => { if(/\.apk$/i.test(a.name)){ t += a.download_count; sub.push(r.tag_name+" · "+a.download_count); }}));
+     (rs||[]).forEach(r => (r.assets||[]).forEach(a => { if(/rujoo/i.test(a.name) && /\.apk$/i.test(a.name)){ t += a.download_count; sub.push(r.tag_name+" · "+a.download_count); }}));
      $("dl").textContent = ar(t); $("dlsub").textContent = sub.join(" | ") || "من GitHub";
    }).catch(() => { $("dl").textContent = "؟"; });
 
@@ -160,10 +162,12 @@ async function load(){
     const devSnap = await getDocs(collection(db,"devices"));
     $("dev").textContent = ar(devSnap.size);
 
-    const vals = [];
+    const vals = [], lvals = [];
     for(const d of days){
       const s = await getDoc(doc(db,"stats",d));
-      vals.push(s.exists() ? (s.data().opens||0) : 0);
+      const v = s.exists() ? s.data() : {};
+      vals.push(v.opens||0);
+      lvals.push(v.lvisits||0);
     }
     const tdy = vals[6], yst = vals[5];
     $("op").textContent = ar(tdy);
@@ -175,6 +179,15 @@ async function load(){
         : '<span class="pill flat">زي إمبارح</span>';
     }
     $("w7").textContent = ar(vals.reduce((a,b)=>a+b,0));
+
+    $("lv").textContent = ar(lvals[6]);
+    $("lvsub").textContent = "النهارده · " + ar(lvals.reduce((a,b)=>a+b,0)) + " في آخر ٧ أيام";
+
+    const lnd = await getDoc(doc(db,"stats","landing"));
+    const lndD = lnd.exists() ? lnd.data() : {};
+    const lc = lndD.dl||0, lb = lndD.base||0;
+    $("ldl").textContent = ar(lc + lb);
+    $("ldlsub").textContent = ar(lc) + " من الصفحة + " + ar(lb) + " من GitHub قبل التركيب";
 
     const max = Math.max(...vals, 1), ch = $("chart"), xa = $("xaxis");
     ch.innerHTML = ""; xa.innerHTML = "";
@@ -208,7 +221,7 @@ async function load(){
     $("act").innerHTML = '<div class="empty"><div class="ic">⚠️</div><b>مش قادر أجيب البيانات</b><p>'+esc(e && e.message ? e.message : "خطأ")+' — جرّب زرار «تحديث الأرقام».</p></div>';
   }
 
-  $("note").innerHTML = "مصادر الأرقام: تحميلات APK من صفحة الإصدار على GitHub، والفتحات والأجهزة من عدّاد بيبدأ من ٤ ديسمبر ٢٠٢٦ الساعة ٥:٠٥ م. القراءة محمية بحساب صاحبة التطبيق على Firebase. مفيش أرقام قبل الوقت ده ولا أرقام مزوّقة.";
+  $("note").innerHTML = "مصادر الأرقام: تحميلات APK من صفحة الإصدار على GitHub، والفتحات والأجهزة من عدّاد بيبدأ من ٤ ديسمبر ٢٠٢٦ الساعة ٥:٠٥ م. زيارات صفحة الهبوط وتنزيلاتها من عدّاد حقيقي على الصفحة نفسها (بيبدأ ١ يناير ٢٠٢٧). القراءة محمية بحساب صاحبة التطبيق على Firebase. مفيش أرقام قبل الوقت ده ولا أرقام مزوّقة.";
 }
 
 function show(user){
