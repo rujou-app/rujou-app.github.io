@@ -2,7 +2,7 @@
   "id": "./",
   "name": "سند — تطبيق واحد لكل ذوي الهمم",
   "short_name": "سند",
-  "description": "خمس أوضاع في تطبيق واحد: مكفوف، أصم، مش بيتكلم، حركي، وتوحد. مجاني، بدون حساب، وبيشتغل من غير نت.",
+  "description": "خمس أوضاع في تطبيق واحد: مكفوف، أصم، مش بيتكلم، حركي، وتوحد. مع زرار مساعدة، قارئ كاميرا، وتذكير الدوا. مجاني، بدون حساب، ويعمل بلا إنترنت.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#0e1b2c",
-  "theme_color": "#0e1b2c",
+  "background_color": "#12283f",
+  "theme_color": "#12283f",
   "categories": [
     "health",
     "education",
