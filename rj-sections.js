@@ -267,3 +267,224 @@
 
 /* تحميل ملف الإصلاحات */
 (function(){try{if(!document.querySelector('script[src="/rj-fix.js"]')){var s=document.createElement('script');s.src='/rj-fix.js';s.defer=1;document.head.appendChild(s);}}catch(e){}})();
+
+/* ===== تحسينات: فهرس السور، بحث الأسماء، حجم الخط، رسالة تحديد الموقع ===== */
+/* رجوع — تحسينات: فهرس السور، بحث أسماء الله، حجم الخط، رسالة فشل تحديد الموقع */
+(function () {
+  'use strict';
+  var D = document;
+  function el(tag, cls, html) { var e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0625\u0623\u0622\u0671]/g, 'ا').replace(/\u0649/g, 'ي').replace(/\u0629/g, 'ه')
+      .replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
+  }
+
+  var st = D.createElement('style');
+  st.textContent = [
+    '.rjx-fab{position:fixed;bottom:96px;left:14px;z-index:30;background:#1b2a4a;color:#fbf3ea;border:0;border-radius:999px;padding:11px 16px;font:700 13px Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(27,42,74,.28);display:flex;align-items:center;gap:7px;cursor:pointer}',
+    '.rjx-ov{position:fixed;inset:0;z-index:80;background:rgba(10,17,32,.55);display:none;padding:14px;overflow:auto}',
+    '.rjx-ov.on{display:block}',
+    '.rjx-sheet{background:#fbf3ea;border-radius:20px;max-width:520px;margin:14px auto 0;max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}',
+    '.rjx-hd{padding:14px 16px 6px;display:flex;align-items:center;gap:10px}',
+    '.rjx-hd b{font:800 16px Tajawal,system-ui,sans-serif;color:#1b2a4a}',
+    '.rjx-x{margin-inline-start:auto;background:none;border:0;font-size:24px;line-height:1;color:#1b2a4a;opacity:.55;cursor:pointer;padding:4px 8px}',
+    '.rjx-pad{padding:0 14px 10px}',
+    '.rjx-in{width:100%;border:1px solid #e6d9c6;border-radius:12px;padding:11px 13px;font:600 14px Tajawal,system-ui,sans-serif;background:#fff;color:#1b2a4a;outline:none}',
+    '.rjx-list{overflow:auto;padding:0 10px 16px}',
+    '.rjx-it{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #eee2cf;border-radius:12px;padding:11px 13px;margin:6px 0;font:700 14px Tajawal,system-ui,sans-serif;color:#1b2a4a;cursor:pointer}',
+    '.rjx-it small{color:#8a8d9b;font-weight:600;font-size:11.5px;margin-inline-start:auto}',
+    '.rjx-card{margin:12px 0 0;background:#fffdf8;border:1px solid #e6d9c6;border-radius:16px;padding:14px}',
+    '.rjx-card b{display:block;font:800 14px Tajawal,system-ui,sans-serif;color:#1b2a4a;margin-bottom:10px}',
+    '.rjx-row{display:flex;gap:8px;flex-wrap:wrap}',
+    '.rjx-chip{background:#f3ead9;border:1px solid #e6d9c6;color:#1b2a4a;border-radius:999px;padding:9px 15px;font:700 13px Tajawal,system-ui,sans-serif;cursor:pointer}',
+    '.rjx-chip.on{background:#1b2a4a;color:#fbf3ea;border-color:#1b2a4a}',
+    '.rjx-err{margin:12px 0 0;background:#fff6f2;border:1px solid #efc7b7;border-radius:16px;padding:14px;font:600 13.5px Tajawal,system-ui,sans-serif;color:#7a2f1b;line-height:1.9}',
+    '.rjx-err b{display:block;font-weight:800;margin-bottom:6px}',
+    '.rjx-note{font:600 12px Tajawal,system-ui,sans-serif;color:#8a8d9b;margin-top:8px;line-height:1.8}'
+  ].join('');
+  D.head.appendChild(st);
+
+  /* ---------- ١٢) حجم الخط ---------- */
+  var FS = 'rj_fs';
+  function fsGet() { try { return localStorage.getItem(FS) || '1'; } catch (e) { return '1'; } }
+  function fsApply(v) { try { D.documentElement.style.zoom = v; } catch (e) {} }
+  fsApply(fsGet());
+  function fsCard() {
+    var cur = fsGet();
+    var c = el('div', 'rjx-card');
+    c.innerHTML = '<b>حجم الخط</b><div class="rjx-row">' +
+      [['0.92', 'صغير'], ['1', 'عادي'], ['1.12', 'كبير'], ['1.24', 'أكبر']].map(function (o) {
+        return '<button class="rjx-chip' + (cur === o[0] ? ' on' : '') + '" data-rjxfs="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div><div class="rjx-note">بيتطبّق على التطبيق كله ويفضل محفوظ.</div>';
+    c.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rjxfs]'); if (!b) return;
+      var v = b.getAttribute('data-rjxfs');
+      try { localStorage.setItem(FS, v); } catch (e) {}
+      fsApply(v);
+      [].forEach.call(c.querySelectorAll('[data-rjxfs]'), function (x) { x.classList.toggle('on', x.getAttribute('data-rjxfs') === v); });
+    });
+    return c;
+  }
+
+  /* ---------- ٨) فهرس السور ---------- */
+  var SUR = null;
+  function loadSur() {
+    if (SUR) return Promise.resolve(SUR);
+    return fetch('/quran-uthmani.json', { cache: 'force-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { SUR = (j.surahs || []).map(function (s) { return { n: s.n, name: norm(s.name).replace(/^سوره /, ''), full: s.name }; }); return SUR; })
+      .catch(function () { SUR = []; return SUR; });
+  }
+  function openSurah(n) {
+    try {
+      if (typeof window.quran === 'function') { window.S.tab = 'quran'; window.S.sur = n; render(); }
+    } catch (e) {}
+    closeOv();
+    window.scrollTo(0, 0);
+  }
+  function surOverlay() {
+    var ov = el('div', 'rjx-ov');
+    ov.innerHTML = '<div class="rjx-sheet"><div class="rjx-hd"><b>فهرس السور</b><button class="rjx-x" aria-label="إغلاق">×</button></div>' +
+      '<div class="rjx-pad"><input class="rjx-in" placeholder="اكتب اسم السورة أو رقمها…" inputmode="search"></div>' +
+      '<div class="rjx-list"></div></div>';
+    var list = ov.querySelector('.rjx-list'), inp = ov.querySelector('.rjx-in');
+    function paint(q) {
+      var nq = norm(q);
+      var items = (SUR || []).filter(function (s) {
+        if (!nq) return true;
+        return s.name.indexOf(nq) >= 0 || String(s.n) === nq.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); });
+      });
+      list.innerHTML = items.map(function (s) {
+        return '<button class="rjx-it" data-sur="' + s.n + '">' + s.name + '<small>' + ar(s.n) + '</small></button>';
+      }).join('') || '<div class="rjx-note">مفيش سورة بالاسم ده.</div>';
+    }
+    ov.addEventListener('click', function (ev) {
+      if (ev.target === ov || ev.target.closest('.rjx-x')) { closeOv(); return; }
+      var it = ev.target.closest('[data-sur]');
+      if (it) openSurah(+it.getAttribute('data-sur'));
+    });
+    inp.addEventListener('input', function () { paint(inp.value); });
+    D.body.appendChild(ov);
+    ov.classList.add('on');
+    loadSur().then(function () { paint(''); });
+    setTimeout(function () { inp.focus(); }, 120);
+    return ov;
+  }
+  function closeOv() { [].forEach.call(D.querySelectorAll('.rjx-ov'), function (o) { o.remove(); }); }
+
+  /* ---------- ٩) بحث أسماء الله ---------- */
+  function namesSearch() {
+    var app = D.getElementById('app'); if (!app) return;
+    if (app.querySelector('.rjx-nsearch')) return;
+    var cards = [].slice.call(app.querySelectorAll('.card')).filter(function (c) { return c.textContent.trim().length > 12; });
+    if (cards.length < 10) return;
+    var box = el('div', 'rjx-card rjx-nsearch');
+    box.innerHTML = '<b>دوّر على اسم</b><input class="rjx-in" placeholder="اكتب الاسم… مثال: الرحيم" inputmode="search"><div class="rjx-note"></div>';
+    var inp = box.querySelector('input'), note = box.querySelector('.rjx-note');
+    cards[0].parentNode.insertBefore(box, cards[0]);
+    function paint() {
+      var q = norm(inp.value), shown = 0;
+      cards.forEach(function (c) {
+        var ok = !q || norm(c.textContent).indexOf(q) >= 0;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      note.textContent = q ? (ar(shown) + ' اسم ظاهر') : '';
+    }
+    inp.addEventListener('input', paint);
+  }
+
+  /* ---------- ٥) فشل تحديد الموقع ---------- */
+  var CITIES = [
+    ['القاهرة', 30.0444, 31.2357], ['الجيزة', 30.0131, 31.2089], ['الإسكندرية', 31.2001, 29.9187],
+    ['المنصورة', 31.0409, 31.3785], ['طنطا', 30.7865, 31.0004], ['الزقازيق', 30.5877, 31.5020],
+    ['دمياط', 31.4165, 31.8133], ['بورسعيد', 31.2653, 32.3019], ['السويس', 29.9668, 32.5498],
+    ['الإسماعيلية', 30.5965, 32.2715], ['أسيوط', 27.1809, 31.1837], ['سوهاج', 26.5591, 31.6957],
+    ['المنيا', 28.1099, 30.7503], ['بني سويف', 29.0661, 31.0994], ['الفيوم', 29.3084, 30.8428],
+    ['قنا', 26.1551, 32.7160], ['الأقصر', 25.6872, 32.6396], ['أسوان', 24.0889, 32.8998],
+    ['الغردقة', 27.2579, 33.8116], ['شرم الشيخ', 27.9158, 34.3300], ['مرسى مطروح', 31.3543, 27.2373]
+  ];
+  function setCity(name, lat, lon) {
+    try {
+      localStorage.setItem('rj_loc', JSON.stringify({ lat: lat, lon: lon, n: name }));
+      localStorage.removeItem('rj_pt');
+    } catch (e) {}
+    location.reload();
+  }
+  function locCard(msg) {
+    var app = D.getElementById('app'); if (!app) return;
+    if (app.querySelector('.rjx-err')) return;
+    var c = el('div', 'rjx-err');
+    c.innerHTML = '<b>معرفناش نحدّد موقعك</b>' + (msg || 'المتصفح رفض إذن الموقع أو الشبكة مش مساعدة.') +
+      '<div class="rjx-row" style="margin-top:10px"><button class="rjx-chip" data-rjxretry="1">جرّب تاني</button>' +
+      '<button class="rjx-chip" data-rjxman="1">أدخل مدينتك</button></div>' +
+      '<div class="rjx-man" style="display:none;margin-top:10px">' +
+        '<input class="rjx-in" placeholder="اكتب اسم المدينة…" inputmode="search">' +
+        '<div class="rjx-row rjx-cities" style="margin-top:8px"></div></div>';
+    var top = app.querySelector('.top') || app.firstChild;
+    if (top && top.nextSibling) app.insertBefore(c, top.nextSibling); else app.appendChild(c);
+    var inp = c.querySelector('input'), cities = c.querySelector('.rjx-cities');
+    function paintCities() {
+      var q = norm(inp.value);
+      cities.innerHTML = CITIES.filter(function (x) { return !q || norm(x[0]).indexOf(q) >= 0; }).slice(0, 8)
+        .map(function (x) { return '<button class="rjx-chip" data-rjxcity="' + x[0] + '">' + x[0] + '</button>'; }).join('');
+    }
+    c.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-rjxretry]')) { c.remove(); try { window.getLoc(); } catch (e) {} return; }
+      if (ev.target.closest('[data-rjxman]')) { c.querySelector('.rjx-man').style.display = 'block'; paintCities(); inp.focus(); return; }
+      var b = ev.target.closest('[data-rjxcity]');
+      if (b) {
+        var nm = b.getAttribute('data-rjxcity');
+        var hit = CITIES.filter(function (x) { return x[0] === nm; })[0];
+        if (hit) setCity(hit[0], hit[1], hit[2]);
+      }
+    });
+    inp.addEventListener('input', paintCities);
+    paintCities();
+  }
+  (function hookGeo() {
+    var g = navigator.geolocation; if (!g || g.__rjx) return;
+    var orig = g.getCurrentPosition.bind(g);
+    g.getCurrentPosition = function (ok, err, opts) {
+      return orig(function (p) { var c = D.querySelector('.rjx-err'); if (c) c.remove(); ok(p); },
+        function (e) {
+          var why = (e && e.code === 1) ? 'المتصفح رفض إذن الموقع. من إعدادات الموقع اسمح بالموقع وجرّب تاني.'
+            : (e && e.code === 3) ? 'خد وقت أطول من المسموح في تحديد الموقع.'
+            : 'معرفناش نحدّد موقعك دلوقتي.';
+          locCard(why);
+          if (err) err(e);
+        }, opts);
+    };
+    g.__rjx = 1;
+  })();
+
+  /* ---------- الحقن حسب الصفحة ---------- */
+  var lastKey = '';
+  function tick() {
+    var S = window.S; if (!S || typeof window.render !== 'function') return;
+    var key = (S.tab || '') + '|' + (S.sub || '') + '|' + (S.sur || '') + '|' + (S.view || '');
+    if (key === lastKey) return;
+    lastKey = key;
+    [].forEach.call(D.querySelectorAll('.rjx-fab'), function (b) { b.remove(); });
+    var app = D.getElementById('app'); if (!app) return;
+
+    if (S.tab === 'quran' && !S.view) {
+      var fab = el('button', 'rjx-fab', 'فهرس السور');
+      fab.onclick = function () { surOverlay(); };
+      D.body.appendChild(fab);
+    }
+    if (S.tab === 'more' && S.sub === 'names') setTimeout(namesSearch, 250);
+    if (S.tab === 'more' && !S.sub) {
+      if (!app.querySelector('.rjx-fscard')) {
+        var card = fsCard(); card.classList.add('rjx-fscard');
+        app.appendChild(card);
+      }
+    }
+  }
+  setInterval(tick, 700);
+  var R = window.render;
+  if (typeof R === 'function') window.render = function () { var o = R.apply(this, arguments); try { lastKey = ''; tick(); } catch (e) {} return o; };
+})();
