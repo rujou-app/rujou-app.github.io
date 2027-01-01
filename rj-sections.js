@@ -397,70 +397,6 @@
     inp.addEventListener('input', paint);
   }
 
-  /* ---------- ٥) فشل تحديد الموقع ---------- */
-  var CITIES = [
-    ['القاهرة', 30.0444, 31.2357], ['الجيزة', 30.0131, 31.2089], ['الإسكندرية', 31.2001, 29.9187],
-    ['المنصورة', 31.0409, 31.3785], ['طنطا', 30.7865, 31.0004], ['الزقازيق', 30.5877, 31.5020],
-    ['دمياط', 31.4165, 31.8133], ['بورسعيد', 31.2653, 32.3019], ['السويس', 29.9668, 32.5498],
-    ['الإسماعيلية', 30.5965, 32.2715], ['أسيوط', 27.1809, 31.1837], ['سوهاج', 26.5591, 31.6957],
-    ['المنيا', 28.1099, 30.7503], ['بني سويف', 29.0661, 31.0994], ['الفيوم', 29.3084, 30.8428],
-    ['قنا', 26.1551, 32.7160], ['الأقصر', 25.6872, 32.6396], ['أسوان', 24.0889, 32.8998],
-    ['الغردقة', 27.2579, 33.8116], ['شرم الشيخ', 27.9158, 34.3300], ['مرسى مطروح', 31.3543, 27.2373]
-  ];
-  function setCity(name, lat, lon) {
-    try {
-      localStorage.setItem('rj_loc', JSON.stringify({ lat: lat, lon: lon, n: name }));
-      localStorage.removeItem('rj_pt');
-    } catch (e) {}
-    location.reload();
-  }
-  function locCard(msg) {
-    var app = D.getElementById('app'); if (!app) return;
-    if (app.querySelector('.rjx-err')) return;
-    var c = el('div', 'rjx-err');
-    c.innerHTML = '<b>معرفناش نحدّد موقعك</b>' + (msg || 'المتصفح رفض إذن الموقع أو الشبكة مش مساعدة.') +
-      '<div class="rjx-row" style="margin-top:10px"><button class="rjx-chip" data-rjxretry="1">جرّب تاني</button>' +
-      '<button class="rjx-chip" data-rjxman="1">أدخل مدينتك</button></div>' +
-      '<div class="rjx-man" style="display:none;margin-top:10px">' +
-        '<input class="rjx-in" placeholder="اكتب اسم المدينة…" inputmode="search">' +
-        '<div class="rjx-row rjx-cities" style="margin-top:8px"></div></div>';
-    var top = app.querySelector('.top') || app.firstChild;
-    if (top && top.nextSibling) app.insertBefore(c, top.nextSibling); else app.appendChild(c);
-    var inp = c.querySelector('input'), cities = c.querySelector('.rjx-cities');
-    function paintCities() {
-      var q = norm(inp.value);
-      cities.innerHTML = CITIES.filter(function (x) { return !q || norm(x[0]).indexOf(q) >= 0; }).slice(0, 8)
-        .map(function (x) { return '<button class="rjx-chip" data-rjxcity="' + x[0] + '">' + x[0] + '</button>'; }).join('');
-    }
-    c.addEventListener('click', function (ev) {
-      if (ev.target.closest('[data-rjxretry]')) { c.remove(); try { window.getLoc(); } catch (e) {} return; }
-      if (ev.target.closest('[data-rjxman]')) { c.querySelector('.rjx-man').style.display = 'block'; paintCities(); inp.focus(); return; }
-      var b = ev.target.closest('[data-rjxcity]');
-      if (b) {
-        var nm = b.getAttribute('data-rjxcity');
-        var hit = CITIES.filter(function (x) { return x[0] === nm; })[0];
-        if (hit) setCity(hit[0], hit[1], hit[2]);
-      }
-    });
-    inp.addEventListener('input', paintCities);
-    paintCities();
-  }
-  (function hookGeo() {
-    var g = navigator.geolocation; if (!g || g.__rjx) return;
-    var orig = g.getCurrentPosition.bind(g);
-    g.getCurrentPosition = function (ok, err, opts) {
-      return orig(function (p) { var c = D.querySelector('.rjx-err'); if (c) c.remove(); ok(p); },
-        function (e) {
-          var why = (e && e.code === 1) ? 'المتصفح رفض إذن الموقع. من إعدادات الموقع اسمح بالموقع وجرّب تاني.'
-            : (e && e.code === 3) ? 'خد وقت أطول من المسموح في تحديد الموقع.'
-            : 'معرفناش نحدّد موقعك دلوقتي.';
-          locCard(why);
-          if (err) err(e);
-        }, opts);
-    };
-    g.__rjx = 1;
-  })();
-
   /* ---------- الحقن حسب الصفحة ---------- */
   var lastKey = '';
   function tick() {
@@ -490,3 +426,6 @@
   var R = window.render;
   if (typeof R === 'function') window.render = function () { var o = R.apply(this, arguments); try { lastKey = ''; tick(); } catch (e) {} return o; };
 })();
+
+/* تحميل ملف اختيار المدينة (يعمل جوه التطبيق المثبّت) */
+(function(){try{if(!document.querySelector('script[src="/rj-city.js"]')){var s=document.createElement('script');s.src='/rj-city.js';s.defer=1;document.head.appendChild(s);}}catch(e){}})();
