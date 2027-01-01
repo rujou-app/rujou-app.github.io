@@ -251,3 +251,6 @@
   }
   setTimeout(fromHash, 700);
 })();
+
+/* تحميل ملف الإصلاحات */
+(function(){try{if(!document.querySelector('script[src="/rj-fix.js"]')){var s=document.createElement('script');s.src='/rj-fix.js';s.defer=1;document.head.appendChild(s);}}catch(e){}})();
