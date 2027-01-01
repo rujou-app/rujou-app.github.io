@@ -95,13 +95,12 @@
       '<h2 class="hi">اللي نزّلته</h2>' +
       '<div class="mut" style="margin-bottom:4px">الملفات اللي حفظتها على جهازك، بتشتغل من غير نت.</div>';
 
-    var st = STATE.st, rawPct = st && st.quota ? (st.usage / st.quota * 100) : 0, pct = Math.max(0.35, Math.min(100, +rawPct.toFixed(2)));
+    var st = STATE.st, pct = st && st.quota ? Math.min(100, Math.round(st.usage / st.quota * 100)) : 0;
     h += '<div class="card"><b style="font-size:14px">مساحة الجهاز</b>' +
       '<div class="mut" style="font-size:12.5px;margin-top:4px">' +
         (st ? ('التطبيق واخد ' + fmt(st.usage) + ' من ' + fmt(st.quota) + ' متاحة للموقع') : 'مش عارفين نقيس المساحة على المتصفح ده') +
       '</div>' +
-      (st ? ('<div style="height:8px;border-radius:99px;background:var(--line);margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--navy);border-radius:99px"></div></div>' +
-        '<div class="mut" style="font-size:11.5px">' + (rawPct < 1 ? 'أقل من ١٪ من المساحة المتاحة' : ar(Math.round(rawPct)) + '٪ من المساحة المتاحة') + '</div>') : '') +
+      (st ? ('<div style="height:8px;border-radius:99px;background:var(--line);margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:' + Math.max(2, pct) + '%;background:var(--navy)"></div></div>') : '') +
       '<div class="mut" style="font-size:12px">منهم تلاوات محفوظة: ' + fmt(total) + ' · ' + ar(rows.length) + ' ملف</div>' +
       (STATE.kept ? '<div class="mut" style="font-size:12px;margin-top:6px">المساحة مثبّتة: المتصفح مش هيمسح الملفات دي لوحده.</div>'
         : '<button class="chip" data-act="keep" style="margin-top:10px;font-size:12px">ثبّت المساحة</button>' +
