@@ -148,6 +148,19 @@
   var MAP = {};
   SECTIONS.forEach(function (s) { s.rows.forEach(function (r) { MAP[r.n] = r.f; }); });
 
+  /* فتح قسم من «المزيد» بالاسم — بتستخدمه روابط صفحات الهبوط (?tab=more&sub=...) */
+  function _norm(x) {
+    return String(x).replace(/[\u0625\u0623\u0622\u0627]/g, 'ا').replace(/\u0629/g, 'ه')
+      .replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, '').replace(/ال/g, '').trim();
+  }
+  window.RJSgoto = function (label) {
+    var want = _norm(label), k;
+    if (MAP[label]) { MAP[label](); return true; }
+    for (k in MAP) { if (_norm(k) === want) { MAP[k](); return true; } }
+    for (k in MAP) { var nk = _norm(k); if (nk.indexOf(want) >= 0 || want.indexOf(nk) >= 0) { MAP[k](); return true; } }
+    return false;
+  };
+
   D.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
