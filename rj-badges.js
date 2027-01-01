@@ -15,7 +15,13 @@
   function data() {
     var st = js('rj_st', {}) || {};
     var log = js('rj_salah_v1', {}) || {};
+    var pr = st.pr || {};
     var full = {}, any = {};
+    Object.keys(pr).forEach(function (d) {
+      var n = Object.keys(pr[d] || {}).length;
+      if (n > 0) any[d] = 1;
+      if (n >= 5) full[d] = 1;
+    });
     Object.keys(log).forEach(function (d) {
       var rec = log[d] || {}, n = 0, ok = true;
       P.forEach(function (k) { var v = rec[k]; if (v) { if (v === 'missed') ok = false; else n++; } else ok = false; });
@@ -45,7 +51,7 @@
       { i: 's3', n: '٣ أيام متتالية', g: 3, v: x.streak, d: 'ثلاث أيام ورا بعض، كل يوم فيه الخمس صلوات.' },
       { i: 's7', n: '٧ أيام متتالية', g: 7, v: x.streak, d: 'سبعة أيام ورا بعض بالخمس صلوات.' },
       { i: 's30', n: '٣٠ يوم متتالي', g: 30, v: x.streak, d: 'شهر كامل من غير ما يوم يفوتك.' },
-      { i: 'c1', n: 'أول تحدي', g: 1, v: x.chDays ? 1 : 0, d: 'سجّل يوم واحد على الأقل في «تحدي ٣٠ يوم» من الرئيسية.' },
+      { i: 'c1', n: 'أول تحدي', g: 1, v: x.chStart ? 1 : 0, d: 'ابدأ «تحدي ٣٠ يوم» من الرئيسية.' },
       { i: 'c7', n: '٧ أيام في التحدي', g: 7, v: x.chDays, d: 'سبعة أيام من التحدي اليومي متسجلين.' },
       { i: 'z100', n: '١٠٠ ذكر', g: 100, v: x.tot, d: 'عدّ ١٠٠ ذكر بالسبحة أو «عملته» في تحدي النهارده.' },
       { i: 'z1000', n: '١٠٠٠ ذكر', g: 1000, v: x.tot, d: 'ألف ذكر متسجلين على السبحة.' },
