@@ -115,15 +115,15 @@ svg{display:block}
 /* ---------- emergency hero ---------- */
 .emergency{
   display:block;width:100%;margin-top:22px;text-align:center;cursor:pointer;
-  background:var(--navy);color:#f6f0e3;border:0;border-radius:var(--r-lg);
-  padding:30px 22px 26px;position:relative;overflow:hidden
+  background:#a32a1f;color:#fff;border:0;border-radius:var(--r-lg);
+  padding:28px 22px 24px;position:relative;overflow:hidden
 }
 html[data-theme="contrast"] .emergency{border:2px solid #fff}
 .emergency .ill{display:block;width:76px;height:92px;margin:0 auto 8px}
 .emergency .ill svg{width:100%;height:100%;display:block}
 .emergency b{display:block;font-size:calc(1.62rem * var(--fs));font-weight:900;line-height:1.25;letter-spacing:-.02em}
-.emergency small{display:block;margin-top:8px;color:#c3ceda;font-size:calc(.9rem * var(--fs));line-height:1.6}
-.emergency .go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:12px 22px;border:1px solid var(--copper-l);border-radius:999px;color:var(--copper-l);font-weight:800;font-size:calc(.92rem * var(--fs))}
+.emergency small{display:block;margin-top:8px;color:#f3d9d4;font-size:calc(.9rem * var(--fs));line-height:1.6}
+.emergency .go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:13px 26px;background:#fff;border:0;border-radius:999px;color:#a32a1f;font-weight:900;font-size:calc(.94rem * var(--fs))}
 
 /* ---------- modes list ---------- */
 .modes{list-style:none;margin:0;padding:0}
@@ -138,6 +138,13 @@ html[data-theme="contrast"] .emergency{border:2px solid #fff}
 .mode b{display:block;font-size:calc(1.34rem * var(--fs));font-weight:800;line-height:1.25;letter-spacing:-.01em}
 .mode small{display:block;color:var(--muted);font-size:calc(.88rem * var(--fs));margin-top:5px;line-height:1.6}
 .mode .chev{flex:0 0 auto;color:var(--line-2)}
+
+/* ---------- mode hero ---------- */
+.modehero{display:flex;align-items:center;gap:16px;padding:0 0 18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.modehero .ill{flex:0 0 auto;width:76px;height:92px}
+.modehero .ill svg{width:100%;height:100%;display:block}
+.modehero b{display:block;font-size:calc(1.3rem * var(--fs));font-weight:900;letter-spacing:-.01em}
+.modehero p{margin:4px 0 0;color:var(--muted);font-size:calc(.9rem * var(--fs));line-height:1.6}
 
 /* ---------- footer links ---------- */
 .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
@@ -363,6 +370,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ BLIND ============ -->
 <section class="screen" id="s-blind" data-title="مكفوف" data-speak="وضع المكفوف. اسمع اللي على الشاشة، اقرا لي نص، اقرا ورقة بالكاميرا، أوامر بالصوت، وقف الكلام.">
+  <div class="modehero"><span class="ill" data-ill="blind"></span><div><b>وضع المكفوف</b><p>بيقرا الشاشة بصوت عربي، ويقرا الورق بالكاميرا، وبيتنقّل بأوامرك.</p></div></div>
   <p class="hint">كل حاجة هنا بتتقرا بصوت عربي. دوس على الزرار اللي عايزه.</p>
   <div class="btn-col">
     <button class="btn big primary" id="b-hear"><span data-icon="speaker"></span> اسمع اللي على الشاشة</button>
@@ -402,6 +410,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ DEAF ============ -->
 <section class="screen" id="s-deaf" data-title="أصم" data-speak="وضع الأصم. دوس ابدأ وخلّي اللي قدامك يتكلم، كلامه هيظهر بخط كبير.">
+  <div class="modehero"><span class="ill" data-ill="deaf"></span><div><b>وضع الأصم</b><p>كلام اللي قدامك يتحوّل كتابة كبيرة، وفلاش واهتزاز لما الصوت يعلى.</p></div></div>
   <div class="live" id="d-show"><div class="txt empty" id="d-live">الجملة هتظهر هنا بخط كبير…</div></div>
   <div class="micstate"><span class="dot" id="d-dot"></span><span id="d-state">الميكروفون مقفول</span></div>
   <button class="btn primary big" id="d-toggle"><span data-icon="mic"></span> ابدأ</button>
@@ -432,6 +441,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ SPEAK ============ -->
 <section class="screen" id="s-speak" data-title="مش بيتكلم" data-speak="وضع مش بيتكلم. اضغط على صورة والموبايل ينطقها، وتقدر تجمّع جملة كاملة.">
+  <div class="modehero"><span class="ill" data-ill="speak"></span><div><b>وضع مش بيتكلم</b><p>بطاقات مصوّرة بتتكلم، وتجمّع جملة كاملة تنطقها مرة واحدة.</p></div></div>
   <div class="strip" id="strip"><span class="placeholder">الجملة هتتكتب هنا...</span></div>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="sp-say"><span data-icon="speaker"></span> انطق الجملة</button>
@@ -452,6 +462,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ MOTOR ============ -->
 <section class="screen" id="s-motor" data-title="حركي" data-speak="وضع حركي. زرار واحد كبير. دوس في أي حتة فيه والموبايل هينطق الكلمة.">
+  <div class="modehero"><span class="ill" data-ill="motor"></span><div><b>الوضع الحركي</b><p>زرار واحد كبير على قد الشاشة، وإسكان تلقائي لو مش قادر تدوس كتير.</p></div></div>
   <p class="hint" id="m-hint">دوس في أي حتة في الزرار الكبير، والموبايل هينطق الكلمة المعلّمة.</p>
   <button class="bigbtn" id="m-big"><span class="em" id="m-em"></span><span class="w" id="m-word">ماية</span></button>
   <div class="scanlist" id="m-list"></div>
@@ -465,6 +476,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ AUTISM ============ -->
 <section class="screen" id="s-autism" data-title="توحد / تأخر ذهني" data-speak="وضع توحد أو تأخر ذهني. خطوة واحدة كل مرة.">
+  <div class="modehero"><span class="ill" data-ill="autism"></span><div><b>وضع التوحد والتأخر الذهني</b><p>خطوة واحدة كبيرة كل مرة، وروتين ثابت، وتعبير عن الإحساس بالصور.</p></div></div>
   <div id="au-picker">
     <p class="sec-title" style="margin-top:6px">اختار الروتين</p>
     <div class="grid" id="au-routines"></div>
@@ -811,71 +823,85 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML = ic(el.getAttribute("data-
 /* ---------------- hand-drawn illustrations ---------------- */
 var INK="#13263a", PAPER="#f6f0e3", COP="#a9762f", COP2="#c99a52", LINE="#c9bda3";
 var SK='stroke="'+INK+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-function fig(o){
-  o = o || {};
-  var bodyFill = o.body || INK, hair = o.hair || INK;
-  return '<svg viewBox="0 0 120 150" aria-hidden="true">'
-   + '<path d="M16 134h88" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
-   + (o.back || "")
-   + '<path d="M60 52v8" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
-   + '<path d="M44 62q16-7 32 0l3 40q-19 7-38 0z" fill="'+bodyFill+'"/>'
-   + (o.legs || '<path d="M54 100v30M68 100v30" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
-      + '<path d="M54 130h-9M68 130h9" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>')
-   + (o.arms || "")
-   + '<circle cx="60" cy="36" r="14" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
-   + '<path d="M46 36a14 14 0 0 1 28 0" fill="'+hair+'"/>'
-   + (o.face || "")
-   + (o.front || "")
-   + '</svg>';
+function head(hair, face){
+  return '<circle cx="60" cy="36" r="14" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
+   + '<path d="M46 36a14 14 0 0 1 28 0" fill="'+hair+'"/>' + (face||"");
 }
 var ILL = {
-blind: fig({
-  face:'<path d="M47 33h26" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>'
-      +'<circle cx="53" cy="33" r="4.6" fill="'+INK+'"/><circle cx="67" cy="33" r="4.6" fill="'+INK+'"/>',
-  arms:'<path d="M46 68q-12 6-14 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
-      +'<circle cx="31" cy="88" r="5.5" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>'
-      +'<path d="M76 68q7 8 7 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>',
-  front:'<path d="M31 94L22 130" stroke="'+COP+'" stroke-width="5" stroke-linecap="round"/>'
-      +'<path d="M22 130l-1 4" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
-}),
-deaf: fig({
-  arms:'<path d="M46 66l-6-10 8-10" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-      +'<path d="M76 66l6-10-8-10" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-      +'<circle cx="50" cy="44" r="6" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>'
-      +'<circle cx="72" cy="44" r="6" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>',
-  front:'<path d="M18 34q-6-9 0-18M104 34q6-9 0-18" stroke="'+COP+'" stroke-width="3.6" stroke-linecap="round" fill="none"/>'
-       +'<path d="M10 30q-5-7 0-14" stroke="'+COP2+'" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>'
-}),
-speak: fig({
-  arms:'<path d="M74 70l10-6" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
-      +'<path d="M46 70q-8 6-8 16" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>',
-  front:'<rect x="82" y="46" width="30" height="24" rx="3" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
-      +'<circle cx="92" cy="57" r="4.5" fill="'+COP+'"/><path d="M84 63h24" stroke="'+COP+'" stroke-width="3" stroke-linecap="round"/>'
-}),
-motor: fig({
-  legs:'<path d="M54 98v14h20" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-  arms:'<path d="M76 68l14 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>',
-  back:'<path d="M40 78h32" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
-      +'<path d="M40 52v26" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
-      +'<circle cx="70" cy="108" r="21" fill="none" stroke="'+COP+'" stroke-width="4.5"/>'
-      +'<circle cx="70" cy="108" r="4" fill="'+COP+'"/>'
-      +'<path d="M70 87v42M49 108h42M55 93l30 30M85 93l-30 30" stroke="'+COP2+'" stroke-width="1.8" opacity=".8"/>'
-      +'<circle cx="40" cy="126" r="7" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
-}),
-autism: fig({
-  body:'#1b3a56',
-  legs:'<path d="M42 104q18 12 36 0" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" fill="none"/>'
-      +'<path d="M48 116q12 7 24 0" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" fill="none"/>',
-  arms:'<path d="M46 70q-6 10-2 20" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
-      +'<path d="M76 70q6 10 2 20" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>',
-  front:'<path d="M44 34a16 16 0 0 1 32 0" stroke="'+COP+'" stroke-width="5" stroke-linecap="round" fill="none"/>'
-      +'<rect x="38" y="30" width="10" height="14" rx="5" fill="'+COP+'"/>'
-      +'<rect x="72" y="30" width="10" height="14" rx="5" fill="'+COP+'"/>'
-      +'<circle cx="20" cy="60" r="2.6" fill="'+COP2+'"/><circle cx="102" cy="74" r="2.6" fill="'+COP2+'"/>'
-}),
-sos:'<svg viewBox="0 0 120 150" aria-hidden="true"><g fill="none" stroke="#f6f0e3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'
- +'<path d="M40 44c4 0 6 2 7 6l2 6c1 3 0 5-3 6l-4 2c3 7 8 12 15 15l2-4c1-3 3-4 6-3l6 2c4 1 6 3 6 7v6c0 4-3 6-7 6C46 88 24 66 24 42c0-4 2-6 6-6z" stroke="'+COP2+'"/>'
- +'<path d="M84 40q10 10 0 22M96 32q16 18 0 36" stroke="'+COP2+'" stroke-width="4"/>'
+/* walking with a cane, profile */
+blind:'<svg viewBox="0 0 120 150" aria-hidden="true"><g>'
+ +'<path d="M16 136h88" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M60 50v8" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M45 60q15-7 30 0l2 18-6 22q-11 4-22 0l-6-22z" fill="'+INK+'"/>'
+ +'<path d="M47 62q13-5 26 0" stroke="'+COP+'" stroke-width="6" stroke-linecap="round" fill="none"/>'
+ +'<path d="M50 100l-6 32M70 100l6 32" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M44 132h-9M76 132h9" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M46 66q-13 5-16 16" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<circle cx="29" cy="85" r="5.5" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>'
+ +'<path d="M29 90L20 132" stroke="'+COP+'" stroke-width="4.6" stroke-linecap="round"/>'
+ +'<path d="M20 132l-1 4" stroke="'+INK+'" stroke-width="4.6" stroke-linecap="round"/>'
+ +'<path d="M75 66q6 9 4 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +head(INK,'<path d="M47 33h26" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/><circle cx="53" cy="33" r="4.6" fill="'+INK+'"/><circle cx="67" cy="33" r="4.6" fill="'+INK+'"/>')
+ +'</g></svg>',
+/* signing, copper sweater, hands up */
+deaf:'<svg viewBox="0 0 120 150" aria-hidden="true"><g>'
+ +'<path d="M16 136h88" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M60 50v8" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M44 60q16-7 32 0l4 42q-20 7-40 0z" fill="'+COP+'"/>'
+ +'<path d="M46 62q14-5 28 0" stroke="'+COP2+'" stroke-width="3" fill="none"/>'
+ +'<path d="M53 102v28M67 102v28" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M53 130h-9M67 130h9" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M45 66L34 50M75 66l11-16" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<circle cx="32" cy="46" r="6.5" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>'
+ +'<circle cx="88" cy="46" r="6.5" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3"/>'
+ +'<path d="M20 36q-7-9 0-18M100 36q7-9 0-18" stroke="'+COP+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+ +head(INK,'<path d="M50 38q10 5 20 0" stroke="'+INK+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>')
+ +'</g></svg>',
+/* holding a picture card, cream coat */
+speak:'<svg viewBox="0 0 120 150" aria-hidden="true"><g>'
+ +'<path d="M16 136h88" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M60 50v8" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M46 60q14-6 28 0l3 44q-17 6-34 0z" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
+ +'<path d="M50 104v26M70 104v26" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M50 130h-9M70 130h9" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M72 70l12-4" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<rect x="84" y="44" width="28" height="24" rx="3" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
+ +'<circle cx="94" cy="55" r="4.5" fill="'+COP+'"/><path d="M86 62h24" stroke="'+COP+'" stroke-width="3" stroke-linecap="round"/>'
+ +'<path d="M46 68q-9 7-9 17" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +head(INK,'<path d="M54 38q6 4 12 0" stroke="'+INK+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>')
+ +'</g></svg>',
+/* wheelchair, navy jacket */
+motor:'<svg viewBox="0 0 120 150" aria-hidden="true"><g>'
+ +'<path d="M14 136h92" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="72" cy="106" r="24" fill="none" stroke="'+COP+'" stroke-width="4.5"/>'
+ +'<circle cx="72" cy="106" r="4" fill="'+COP+'"/>'
+ +'<path d="M72 82v48M48 106h48M55 89l34 34M89 89L55 123" stroke="'+COP2+'" stroke-width="1.8" opacity=".85"/>'
+ +'<circle cx="40" cy="126" r="7.5" fill="'+PAPER+'" stroke="'+INK+'" stroke-width="3.4"/>'
+ +'<path d="M42 82h30" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M40 56v28" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M60 50v8" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M48 60q12-6 24 0v24h-24z" fill="'+INK+'"/>'
+ +'<path d="M74 66l12 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M52 84v10h18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+ +head(INK,'<path d="M54 38q6 4 12 0" stroke="'+INK+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>')
+ +'</g></svg>',
+/* child sitting, headphones */
+autism:'<svg viewBox="0 0 120 150" aria-hidden="true"><g>'
+ +'<path d="M14 132h92" stroke="'+LINE+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M60 52v6" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M44 60q16-8 32 0l6 26q-22 8-44 0z" fill="'+COP+'"/>'
+ +'<path d="M40 92q20 14 40 0" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" fill="none"/>'
+ +'<path d="M47 106q13 9 26 0" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" fill="none"/>'
+ +'<path d="M44 68q-8 8-4 18M76 68q8 8 4 18" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" fill="none"/>'
+ +'<path d="M44 32a16 16 0 0 1 32 0" stroke="'+INK+'" stroke-width="6" stroke-linecap="round" fill="none"/>'
+ +'<rect x="38" y="28" width="11" height="15" rx="5.5" fill="'+COP+'"/>'
+ +'<rect x="71" y="28" width="11" height="15" rx="5.5" fill="'+COP+'"/>'
+ +head(INK,'<path d="M54 40q6 4 12 0" stroke="'+INK+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>')
+ +'<circle cx="22" cy="62" r="2.6" fill="'+COP2+'"/><circle cx="100" cy="78" r="2.6" fill="'+COP2+'"/>'
+ +'</g></svg>',
+sos:'<svg viewBox="0 0 120 150" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'
+ +'<path d="M40 44c4 0 6 2 7 6l2 6c1 3 0 5-3 6l-4 2c3 7 8 12 15 15l2-4c1-3 3-4 6-3l6 2c4 1 6 3 6 7v6c0 4-3 6-7 6C46 88 24 66 24 42c0-4 2-6 6-6z"/>'
+ +'<path d="M84 40q10 10 0 22M96 32q16 18 0 36" stroke-width="4"/>'
  +'</g></svg>'
 };
 $$("[data-ill]").forEach(function(el){ el.innerHTML = ILL[el.getAttribute("data-ill")] || ""; });
