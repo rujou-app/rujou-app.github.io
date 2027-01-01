@@ -480,7 +480,9 @@
     if (S.tab === 'more' && !S.sub) {
       if (!app.querySelector('.rjx-fscard')) {
         var card = fsCard(); card.classList.add('rjx-fscard');
-        app.appendChild(card);
+        var hd = app.querySelector('.top') || app.firstElementChild;
+        if (hd && hd.parentNode === app && hd.nextSibling) app.insertBefore(card, hd.nextSibling);
+        else app.appendChild(card);
       }
     }
   }
