@@ -600,7 +600,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <label class="field"><span>تبدأ من الساعة</span><input type="time" id="med-start" value="08:00"></label>
   </div>
   <button class="btn primary" id="med-add">ضيف الدوا</button>
-  <p class="hint">الإشعار بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، محتاج نسخة الأندرويد اللي فيها منبّه حقيقي.</p>
+  <p class="hint" id="med-native-note">الإشعار بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، محتاج نسخة الأندرويد اللي فيها منبّه حقيقي.</p>
 </section>
 
 <!-- ============ REMINDERS ============ -->
@@ -610,7 +610,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
   <label class="field"><span>نص التذكير</span><input type="text" id="rem-text" placeholder="مثلاً: روتين قبل النوم"></label>
   <label class="field"><span>الميعاد</span><input type="time" id="rem-time" value="20:00"></label>
   <button class="btn primary" id="rem-add">ضيف التذكير</button>
-  <p class="hint">التذكير بيتكرر كل يوم في نفس الوقت.</p>
+  <p class="hint" id="rem-native-note">التذكير بيتكرر كل يوم في نفس الوقت.</p>
 </section>
 
 <!-- ============ GUIDE ============ -->
@@ -1041,6 +1041,35 @@ function pickVoice(){
   }
   return arVoice || ar[0];
 }
+var audioCache = {}, audioOK = {}, audioList = null;
+(function loadAudioIndex(){
+  try{
+    fetch("audio/index.json", { cache: "no-cache" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(list){ if(Array.isArray(list)) audioList = list; })
+      .catch(function(){});
+  }catch(e){}
+})();
+function hasRecording(key){ return !audioList || audioList.indexOf(key) !== -1; }
+function playRecording(key, text){
+  if(!hasRecording(key)){ speak(text); return; }
+  var a = audioCache[key];
+  if(audioOK[key] === false){ speak(text); return; }
+  if(!a){
+    a = new Audio("audio/" + key + ".wav");
+    a.preload = "auto";
+    audioCache[key] = a;
+    a.addEventListener("error", function(){ audioOK[key] = false; });
+  }
+  try{
+    if(synth) synth.cancel();
+    a.currentTime = 0;
+    var pr = a.play();
+    if(pr && pr.catch) pr.catch(function(){ if(audioOK[key] !== true) speak(text); });
+    else if(audioOK[key] === false) speak(text);
+  }catch(e){ speak(text); }
+}
+function cardKey(n){ return "card-" + ("0" + n).slice(-2); }
 function speak(text, opts){
   opts = opts || {};
   if(!synth){ toast("جهازك مش بيدعم النطق"); return; }
@@ -1579,14 +1608,25 @@ function renderTabs(active){
     t.appendChild(b);
   });
 }
+function boardOffset(i){
+  var n = 0;
+  for(var k = 0; k < i; k++) n += boardData[k].items.length;
+  return n;
+}
 function renderBoard(i){
   renderTabs(i);
   var g = $("#sp-grid"); g.innerHTML = "";
-  boardData[i].items.forEach(function(it){
+  var base = boardOffset(i);
+  boardData[i].items.forEach(function(it, idx){
     var b = document.createElement("button");
     b.className = "card";
     b.innerHTML = '<span class="em">' + ic(it.em) + '</span><span>' + it.w + '</span>';
-    b.addEventListener("click", function(){ speak(it.w); addToStrip(it.w); vib(20); });
+    b.addEventListener("click", function(){
+      lastPhrase = it.w;
+      playRecording(cardKey(base + idx + 1), it.w);
+      addToStrip(it.w);
+      vib(20);
+    });
     g.appendChild(b);
   });
 }
@@ -1731,11 +1771,11 @@ function renderRoutines(){
     g.appendChild(b);
   });
   var f = $("#au-feel");
-  feelings.forEach(function(x){
+  feelings.forEach(function(x, fi){
     var b = document.createElement("button");
     b.className = "feel";
     b.innerHTML = '<span class="em">' + ic(x.em) + '</span><span>' + x.t + '</span>';
-    b.addEventListener("click", function(){ speak(x.t); vib(20); });
+    b.addEventListener("click", function(){ playRecording("feel-" + ("0" + (fi + 1)).slice(-2), x.t); vib(20); });
     f.appendChild(b);
   });
 }
@@ -2405,6 +2445,17 @@ var gl = $("#g-lock"); if(gl) gl.addEventListener("change", function(){ state.lo
 var gp = $("#g-pin"); if(gp) gp.addEventListener("input", function(){ var v = this.value.replace(/[^0-9]/g, "").slice(0,4); this.value = v; state.pin = v; saveState(); });
 var gln = $("#g-locknow"); if(gln) gln.addEventListener("click", function(){ state.lockOn = true; saveState(); renderGuardian(); lockNow(); });
 
+/* ---------------- native bridge status ---------------- */
+function nativeAlarmsOK(){ try{ return !!(window.SanadNative && SanadNative.setAlarms); }catch(e){ return false; } }
+function refreshNativeNotes(){
+  var ok = nativeAlarmsOK();
+  var a = $("#med-native-note"), b = $("#rem-native-note");
+  if(ok){
+    if(a) a.textContent = "المنبّه بيوصلك حتى والتطبيق مقفول، وإذن الإشعارات مطلوب مرة واحدة.";
+    if(b) b.textContent = "التذكير بيتكرر كل يوم في نفس الوقت، وبيوصلك حتى والتطبيق مقفول.";
+  }
+}
+
 /* ---------------- first run ---------------- */
 (function(){
   var seen = lsGet("sanad.seen", false);
@@ -2453,6 +2504,8 @@ $("#backup-file").addEventListener("change", function(){
 /* ---------------- boot ---------------- */
 applyTheme(state.theme);
 applyFs();
+refreshNativeNotes();
+pushNativeAlarms();
 renderMotor();
 renderStrip();
 var start = (location.hash || "").replace("#", "");
