@@ -257,6 +257,12 @@ input[type=range]{flex:1;accent-color:var(--copper);height:34px}
 .feel .em{width:46px;height:46px;display:grid;place-items:center;background:transparent}
 .feel .em svg{width:36px;height:36px}
 
+/* ---------- routine timer ---------- */
+.timer{margin-top:14px;display:flex;align-items:center;gap:10px}
+.timer .bar{flex:1;height:10px;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.timer .bar i{display:block;height:100%;width:100%;background:var(--copper);transition:width 1s linear}
+.timer span{font-size:calc(.82rem * var(--fs));font-weight:800;color:var(--muted);min-width:64px;text-align:left}
+
 /* ---------- lists ---------- */
 .item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
 .item .em{width:44px;height:44px;display:grid;place-items:center;background:transparent;flex:0 0 auto}
@@ -344,6 +350,13 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <span class="go">افتح المساعدة</span>
   </button>
 
+  <div class="note hide" id="firstrun">
+    أول مرة تفتح سند؟ افتح «إعداد ولي الأمر» مرة واحدة: تختار الوضع اللي يفتح عليه، الصوت، ورقم أهلك.
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn primary" data-go="guardian" style="width:auto;padding:10px 16px">افتح إعداد ولي الأمر</button>
+      <button class="btn ghost" id="firstrun-close" style="width:auto;padding:10px 16px">خلاص</button>
+    </div>
+  </div>
   <p class="sec-title">الأوضاع</p>
   <ul class="modes">
     <li><button class="mode" data-go="blind">
@@ -420,6 +433,10 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
       <button class="btn primary big" id="b-shoot">صوّر واقرا</button>
       <button class="btn" id="b-cam-close">اقفل الكاميرا</button>
     </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="b-torch">الفلاش</button>
+      <button class="btn" id="b-cont">قراءة مستمرة</button>
+    </div>
     <div class="note hide" id="b-cam-out" style="max-height:34vh;overflow:auto"></div>
   </div>
 </section>
@@ -473,6 +490,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
   <p class="sec-title">أو اكتب براحتك</p>
   <textarea class="ta" id="sp-text" placeholder="اكتب أي جملة..."></textarea>
   <button class="btn" id="sp-say-text" style="margin-top:8px">انطق اللي كتبته</button>
+  <button class="btn primary big" id="sp-repeat" style="margin-top:12px">كرر آخر جملة</button>
   <div class="row" style="margin-top:16px">
     <button class="btn" id="sp-slower">أبطأ</button>
     <button class="btn" id="sp-faster">أسرع</button>
@@ -503,12 +521,17 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <div class="grid" id="au-routines"></div>
     <p class="sec-title">أو قول إحساسك</p>
     <div class="feelgrid" id="au-feel"></div>
+    <p class="sec-title">روتين من عندك</p>
+    <label class="field"><span>اسم الروتين</span><input type="text" id="rt-name" placeholder="مثلاً: الاستعداد للخروج"></label>
+    <label class="field"><span>الخطوات (كل خطوة في سطر)</span><textarea id="rt-steps" placeholder="ألبس الجزمة&#10;آخد الشنطة&#10;أقفل الباب"></textarea></label>
+    <button class="btn" id="rt-add">ضيف الروتين</button>
   </div>
   <div id="au-run" class="hide">
     <div class="stepcard">
       <div class="em" id="au-em"></div>
       <div class="txt" id="au-txt">أصحى من النوم</div>
       <div class="num" id="au-num">خطوة ١ من ٥</div>
+      <div class="timer" id="au-timer"><div class="bar"><i id="au-bar"></i></div><span id="au-left">٣٠ ثانية</span></div>
     </div>
     <div class="dots" id="au-dots"></div>
     <button class="okbtn" id="au-done">خلصت</button>
@@ -551,7 +574,31 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
       <option value="inhaler">بخّاخة</option>
     </select>
   </label>
-  <label class="field"><span>المواعيد (كل يوم)</span><input type="time" id="med-time1" value="09:00"><input type="time" id="med-time2" style="margin-top:8px"></label>
+  <label class="field"><span>طريقة المواعيد</span>
+    <select id="med-mode">
+      <option value="times">مواعيد محددة</option>
+      <option value="every">كل كام ساعة</option>
+    </select>
+  </label>
+  <div id="med-times-box">
+    <label class="field"><span>المواعيد (لحد ٤ مواعيد)</span>
+      <input type="time" id="med-time1" value="09:00">
+      <input type="time" id="med-time2" style="margin-top:8px">
+      <input type="time" id="med-time3" style="margin-top:8px">
+      <input type="time" id="med-time4" style="margin-top:8px">
+    </label>
+  </div>
+  <div id="med-every-box" class="hide">
+    <label class="field"><span>كل كام ساعة</span>
+      <select id="med-every">
+        <option value="4">كل ٤ ساعات</option>
+        <option value="6" selected>كل ٦ ساعات</option>
+        <option value="8">كل ٨ ساعات</option>
+        <option value="12">كل ١٢ ساعة</option>
+      </select>
+    </label>
+    <label class="field"><span>تبدأ من الساعة</span><input type="time" id="med-start" value="08:00"></label>
+  </div>
   <button class="btn primary" id="med-add">ضيف الدوا</button>
   <p class="hint">الإشعار بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، محتاج نسخة الأندرويد اللي فيها منبّه حقيقي.</p>
 </section>
@@ -633,6 +680,13 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <div class="setrow"><div class="grow"><span class="lbl">التذكيرات اليومية</span><span class="sub">مواعيد ثابتة كل يوم</span></div><button class="btn" data-go="reminders" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button></div>
     <div class="setrow"><div class="grow"><span class="lbl">الدليل</span><span class="sub">شرح كل وضع بصوت</span></div><button class="btn" data-go="guide" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button></div>
     <div class="setrow"><div class="grow"><span class="lbl">إعداد ولي الأمر</span><span class="sub">الصوت، القفل، والوضع الافتراضي</span></div><button class="btn" data-go="guardian" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button></div>
+    <div class="setrow"><div class="grow"><span class="lbl">نسخة احتياطية</span><span class="sub">صدّر الأرقام والدوا والتذكيرات والروتينات في ملف، واسترجعها في أي وقت</span></div>
+      <div style="display:flex;gap:8px;flex:0 0 auto">
+        <button class="btn" id="backup-export" style="width:auto;padding:10px 14px">صدّر</button>
+        <button class="btn" id="backup-import" style="width:auto;padding:10px 14px">استرجع</button>
+      </div>
+    </div>
+    <input type="file" id="backup-file" accept="application/json,.json" class="hide">
     <div class="setrow"><div class="grow"><span class="lbl">عن التطبيق</span><span class="sub">مين عمل سند</span></div><button class="btn" data-go="about" style="width:auto;padding:10px 16px;flex:0 0 auto">افتح</button></div>
     <div class="setrow hide" id="set-install-row"><div class="grow"><span class="lbl">ثبّت سند على الشاشة</span><span class="sub">يفتح زي أي تطبيق، من غير متصفح</span></div><button class="btn" id="set-install" style="width:auto;padding:10px 16px;flex:0 0 auto">ثبّت</button></div>
   </div>
@@ -1290,7 +1344,51 @@ $("#b-cam").addEventListener("click", function(){
     })
     .catch(function(){ camState("مش قادر أفتح الكاميرا. لازم تسمح للمتصفح بالكاميرا."); });
 });
+var torchOn = false, torchTrack = null;
+$("#b-torch").addEventListener("click", function(){
+  if(!camStream){ toast("افتح الكاميرا الأول"); return; }
+  torchTrack = camStream.getVideoTracks()[0];
+  if(!torchTrack){ return; }
+  var caps = torchTrack.getCapabilities ? torchTrack.getCapabilities() : {};
+  if(!caps || !caps.torch){ toast("الفلاش مش متاح في الكاميرا دي"); return; }
+  torchOn = !torchOn;
+  torchTrack.applyConstraints({ advanced: [{ torch: torchOn }] }).then(function(){
+    toast(torchOn ? "الفلاش شغال" : "الفلاش اتقفل");
+  }).catch(function(){ toast("مش قادر أتحكم في الفلاش"); });
+});
+
+var contTimer = null, lastReadText = "";
+$("#b-cont").addEventListener("click", function(){
+  if(contTimer){
+    clearInterval(contTimer); contTimer = null;
+    this.textContent = "قراءة مستمرة";
+    toast("القراءة المستمرة اتقفلت");
+    return;
+  }
+  if(!camStream){ toast("افتح الكاميرا الأول"); return; }
+  this.textContent = "وقف القراءة المستمرة";
+  toast("بقرا كل ٥ ثواني");
+  contTimer = setInterval(function(){
+    if(!camStream) return;
+    var v = $("#b-video");
+    if(!v || !v.videoWidth) return;
+    var cv = document.createElement("canvas");
+    cv.width = v.videoWidth; cv.height = v.videoHeight;
+    cv.getContext("2d").drawImage(v, 0, 0);
+    var url = cv.toDataURL("image/jpeg", 0.85);
+    loadTesseract().then(function(T){ return T.recognize(url, "ara"); }).then(function(r){
+      var txt = (r && r.data && r.data.text || "").replace(/\s+/g, " ").trim();
+      if(!txt || txt === lastReadText) return;
+      lastReadText = txt;
+      var out = $("#b-cam-out");
+      if(out){ out.classList.remove("hide"); out.textContent = txt; }
+      speak(txt);
+    }).catch(function(){});
+  }, 5000);
+});
 $("#b-cam-close").addEventListener("click", function(){
+  if(contTimer){ clearInterval(contTimer); contTimer = null; var cb = $("#b-cont"); if(cb) cb.textContent = "قراءة مستمرة"; }
+  if(torchTrack && torchOn){ try{ torchTrack.applyConstraints({ advanced: [{ torch: false }] }); }catch(e){} torchOn = false; }
   if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
   $("#b-cam-panel").classList.add("hide");
   stopSpeech();
@@ -1451,6 +1549,12 @@ var boardData = [
     { em: "love", w: "أنا بحبك" }, { em: "hug", w: "عايز حضن" },
     { em: "dontknow", w: "مش عارف" }, { em: "tired", w: "تعبان خالص" }
   ]},
+  { name: "وجع", tone: "#f6e9ec", items: [
+    { em: "pain", w: "عندي وجع" }, { em: "dontknow", w: "وجع في راسي" },
+    { em: "food", w: "وجع في بطني" }, { em: "dontknow", w: "وجع في سناني" },
+    { em: "tired", w: "وجع في ضهري" }, { em: "walk", w: "وجع في رجلي" },
+    { em: "hand", w: "وجع في إيدي" }, { em: "hot", w: "الوجع شديد" }
+  ]},
   { name: "مدرسة", tone: "#eef0f7", items: [
     { em: "dontknow", w: "مش فاهم" }, { em: "handup", w: "ممكن تساعدني" },
     { em: "done", w: "خلصت" }, { em: "draw", w: "عايز أرسم" },
@@ -1495,15 +1599,23 @@ function renderStrip(){
     stripEl.appendChild(s);
   });
 }
+var lastPhrase = "";
 function addToStrip(w){ strip.push(w); renderStrip(); }
+$("#sp-repeat").addEventListener("click", function(){
+  var txt = lastPhrase || strip.join("، ");
+  if(!txt){ toast("لسه مفيش جملة"); return; }
+  speak(txt);
+});
 $("#sp-say").addEventListener("click", function(){
   if(!strip.length){ toast("اختار كلمة الأول"); return; }
-  speak(strip.join("، "));
+  lastPhrase = strip.join("، ");
+  speak(lastPhrase);
 });
 $("#sp-clear").addEventListener("click", function(){ strip = []; renderStrip(); });
 $("#sp-say-text").addEventListener("click", function(){
   var v = $("#sp-text").value.trim();
   if(!v){ toast("اكتب حاجة الأول"); return; }
+  lastPhrase = v;
   speak(v);
 });
 $("#sp-test").addEventListener("click", function(){ speak("أنا سند، والصوت شغال تمام"); });
@@ -1579,11 +1691,39 @@ var feelings = [
   { em: "scared", t: "أنا خايف", tone: "#f3ecf6" }, { em: "upset", t: "أنا متضايق", tone: "#f7eede" },
   { em: "tired", t: "أنا تعبان", tone: "#eef0f7" }, { em: "hug", t: "عايز حضن", tone: "#f6e9ec" }
 ];
-var auRoutine = null, auStep = 0;
+var customRoutines = lsGet("sanad.routines", []);
+var auRoutine = null, auStep = 0, auTimer = null, auLeft = 30;
+function allRoutines(){ return routines.concat(customRoutines); }
+function startTimer(){
+  clearInterval(auTimer);
+  auLeft = 30;
+  var bar = $("#au-bar"), left = $("#au-left"), box = $("#au-timer");
+  if(!bar) return;
+  box.classList.remove("hide");
+  function paint(){
+    var pct = Math.max(0, Math.min(100, (auLeft / 30) * 100));
+    bar.style.width = pct + "%";
+    left.textContent = auLeft + " ثانية";
+  }
+  paint();
+  auTimer = setInterval(function(){
+    auLeft--;
+    if(auLeft <= 0){
+      clearInterval(auTimer); auTimer = null;
+      left.textContent = "خلص الوقت";
+      vib([120, 80, 120]);
+      speak("خلص الوقت");
+      return;
+    }
+    if(auLeft <= 5) vib(30);
+    paint();
+  }, 1000);
+}
+function stopTimer(){ clearInterval(auTimer); auTimer = null; }
 function renderRoutines(){
   var g = $("#au-routines");
   if(g.children.length) return;
-  routines.forEach(function(r, i){
+  allRoutines().forEach(function(r, i){
     var b = document.createElement("button");
     b.className = "card";
     b.innerHTML = '<span class="em">' + ic(r.em) + '</span><span>' + r.name + '</span>';
@@ -1600,7 +1740,7 @@ function renderRoutines(){
   });
 }
 function startRoutine(i){
-  auRoutine = routines[i]; auStep = 0;
+  auRoutine = allRoutines()[i]; auStep = 0;
   $("#au-picker").classList.add("hide");
   $("#au-run").classList.remove("hide");
   renderStep();
@@ -1617,7 +1757,19 @@ function renderStep(){
     d.appendChild(i2);
   });
   speak(st.t);
+  startTimer();
 }
+$("#rt-add").addEventListener("click", function(){
+  var name = $("#rt-name").value.trim();
+  var steps = $("#rt-steps").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!name || !steps.length){ toast("اكتب اسم الروتين وخطوة واحدة على الأقل"); return; }
+  customRoutines.push({ name: name, em: "done", tone: "#eaf3ee", steps: steps.map(function(s){ return { em: "done", t: s }; }) });
+  lsSet("sanad.routines", customRoutines);
+  $("#rt-name").value = ""; $("#rt-steps").value = "";
+  $("#au-routines").innerHTML = "";
+  renderRoutines();
+  toast("الروتين اتضاف");
+});
 $("#au-done").addEventListener("click", function(){
   if(!auRoutine) return;
   if(auStep < auRoutine.steps.length - 1){ auStep++; renderStep(); vib(40); }
@@ -1631,6 +1783,7 @@ $("#au-done").addEventListener("click", function(){
 });
 $("#au-back").addEventListener("click", function(){
   auRoutine = null;
+  stopTimer();
   $("#au-run").classList.add("hide");
   $("#au-picker").classList.remove("hide");
   stopSpeech();
@@ -1647,10 +1800,18 @@ function renderContacts(){
     d.className = "item";
     d.innerHTML = '<span class="em">' + ic("phone") + '</span>'
       + '<span class="body"><b>' + c.name + '</b><span>' + c.phone + '</span></span>';
+    var call = document.createElement("button");
+    call.className = "btn"; call.style.cssText = "width:auto;padding:10px 12px;flex:0 0 auto;min-height:44px";
+    call.textContent = "اتصل";
+    call.addEventListener("click", function(){ vib([60, 40, 60]); speak("بتصل بـ " + c.name); location.href = "tel:+" + c.phone; });
+    var msg = document.createElement("button");
+    msg.className = "btn"; msg.style.cssText = "width:auto;padding:10px 12px;flex:0 0 auto;min-height:44px";
+    msg.textContent = "رسالة";
+    msg.addEventListener("click", function(){ sendHelpMessage(c); });
     var x = document.createElement("button");
     x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "امسح الرقم");
     x.addEventListener("click", function(){ contacts.splice(i, 1); lsSet("sanad.contacts", contacts); renderContacts(); });
-    d.appendChild(x);
+    d.appendChild(call); d.appendChild(msg); d.appendChild(x);
     s.appendChild(d);
   });
 }
@@ -1663,6 +1824,22 @@ $("#ct-add").addEventListener("click", function(){
   renderContacts();
   toast("تم حفظ الرقم");
 });
+function sendHelpMessage(c){
+  speak("بجهز رسالة لـ " + c.name);
+  function send(lat, lng){
+    var txt = "أنا محتاج مساعدة. أنا في سند، ودي مكاني:";
+    if(lat != null) txt += " https://maps.google.com/?q=" + lat + "," + lng;
+    else txt += " (مكاني مش ظاهر، كلمني)";
+    window.open("https://wa.me/" + c.phone + "?text=" + encodeURIComponent(txt), "_blank");
+  }
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      function(p){ send(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)); },
+      function(){ send(null); },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+  } else send(null);
+}
 $("#sos-call").addEventListener("click", function(){
   if(!contacts.length){ toast("ضيف رقم أهلك الأول"); return; }
   vib([80, 60, 80]);
@@ -1787,6 +1964,18 @@ var reminders = lsGet("sanad.reminders", []);
 function saveReminders(){
   lsSet("sanad.reminders", reminders);
   try{ if(window.Sanad && Sanad.setReminders) Sanad.setReminders(JSON.stringify(reminders)); }catch(e){}
+  pushNativeAlarms();
+}
+function pushNativeAlarms(){
+  try{
+    if(!(window.SanadNative && SanadNative.setAlarms)) return;
+    var list = [];
+    reminders.forEach(function(r){ list.push({ id: "rem|" + r.time + "|" + (r.text || ""), time: r.time, title: "سند — تذكير", body: r.text || "تذكير", daily: true }); });
+    meds.forEach(function(m){
+      (m.times || []).forEach(function(t){ list.push({ id: "med|" + t + "|" + m.name, time: t, title: "سند — تذكير دوا", body: "وقت دوا " + m.name + (m.dose ? "، " + m.dose : ""), daily: true }); });
+    });
+    SanadNative.setAlarms(JSON.stringify(list));
+  }catch(e){}
 }
 function renderReminders(){
   var l = $("#rem-list");
@@ -1816,15 +2005,18 @@ $("#rem-add").addEventListener("click", function(){
 
 /* ---------------- meds ---------------- */
 var meds = lsGet("sanad.meds", []);
-function saveMeds(){ lsSet("sanad.meds", meds); }
+function saveMeds(){ lsSet("sanad.meds", meds); pushNativeAlarms(); }
 var MED_LABEL = { pill: "قرص أو كبسولة", syrup: "شراب", drops: "قطرة", injection: "حقنة", inhaler: "بخّاخة" };
 var medLog = lsGet("sanad.medlog", { date: "", done: {} });
 function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function ensureMedLog(){
   var t = todayKey();
-  if(medLog.date !== t){ medLog = { date: t, done: {} }; lsSet("sanad.medlog", medLog); }
-  return medLog;
+  if(!medLog || !medLog.days){ medLog = { days: {} }; lsSet("sanad.medlog", medLog); }
+  if(!medLog.days[t]) medLog.days[t] = {};
+  medLog.date = t;
+  return { date: t, done: medLog.days[t], days: medLog.days };
 }
+function saveMedLog(){ lsSet("sanad.medlog", medLog); }
 function renderMedLog(){
   var box = $("#medlog");
   if(!box) return;
@@ -1853,7 +2045,7 @@ function renderMedLog(){
     b.addEventListener("click", function(){
       var lg = ensureMedLog();
       if(lg.done[r.key]) delete lg.done[r.key]; else lg.done[r.key] = true;
-      lsSet("sanad.medlog", lg);
+      saveMedLog();
       vib(30);
       if(!taken) speak("تمام، سجلت " + r.name);
       renderMedLog();
@@ -1866,6 +2058,35 @@ function renderMedLog(){
   sum.style.background = "transparent";
   sum.innerHTML = '<span class="body"><b>' + doneCount + " من " + rows.length + ' اتاخدوا النهارده</b><span>بيتصفّر لوحده كل يوم</span></span>';
   box.appendChild(sum);
+  var hist = document.createElement("div");
+  hist.className = "item";
+  hist.style.background = "transparent";
+  var days = Object.keys(medLog.days || {}).sort().slice(-7).reverse();
+  var lines = days.map(function(d){
+    var c = Object.keys(medLog.days[d]).length;
+    return '<div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);padding:4px 0"><span>' + d + '</span><span>' + c + ' جرعة</span></div>';
+  }).join("");
+  hist.innerHTML = '<span class="body" style="flex:1"><b>سجل آخر ٧ أيام</b>' + (lines || '<span>لسه مفيش سجل</span>') + '</span>';
+  var exp = document.createElement("button");
+  exp.className = "btn"; exp.style.cssText = "width:auto;padding:10px 12px;flex:0 0 auto;min-height:44px";
+  exp.textContent = "صدّر للدكتور";
+  exp.addEventListener("click", function(){
+    var out = ["سجل الأدوية — " + todayKey(), ""];
+    meds.forEach(function(m){ out.push(m.name + (m.dose ? " — " + m.dose : "") + " | " + (m.times || []).join(", ")); });
+    out.push("");
+    Object.keys(medLog.days || {}).sort().reverse().slice(0, 30).forEach(function(d){
+      var keys = Object.keys(medLog.days[d]);
+      out.push(d + ": " + (keys.length ? keys.join(" · ") : "مفيش"));
+    });
+    var blob = new Blob([out.join("\n")], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sanad-meds-" + todayKey() + ".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("السجل اتنزل");
+  });
+  hist.appendChild(exp);
+  box.appendChild(hist);
 }
 function renderMeds(){
   renderMedLog();
@@ -1886,9 +2107,27 @@ function renderMeds(){
     l.appendChild(d);
   });
 }
+$("#med-mode").addEventListener("change", function(){
+  var every = this.value === "every";
+  $("#med-times-box").classList.toggle("hide", every);
+  $("#med-every-box").classList.toggle("hide", !every);
+});
+function timesFromEvery(start, step){
+  var out = [], m = (parseInt(start.slice(0,2),10) * 60 + parseInt(start.slice(3,5),10));
+  for(var i = 0; i < 24 / step; i++){
+    var t = (m + i * step * 60) % (24 * 60);
+    out.push(("0" + Math.floor(t / 60)).slice(-2) + ":" + ("0" + (t % 60)).slice(-2));
+  }
+  return out;
+}
 $("#med-add").addEventListener("click", function(){
   var n = $("#med-name").value.trim();
-  var times = [$("#med-time1").value, $("#med-time2").value].filter(Boolean);
+  var times;
+  if($("#med-mode").value === "every"){
+    times = timesFromEvery($("#med-start").value || "08:00", parseInt($("#med-every").value, 10));
+  } else {
+    times = [$("#med-time1").value, $("#med-time2").value, $("#med-time3").value, $("#med-time4").value].filter(Boolean);
+  }
   if(!n || !times.length){ toast("اكتب اسم الدوا والميعاد"); return; }
   meds.push({ name: n, dose: $("#med-dose").value.trim(), icon: $("#med-icon").value, times: times });
   saveMeds(); renderMeds();
@@ -2165,6 +2404,51 @@ var gd = $("#g-default"); if(gd) gd.addEventListener("change", function(){ state
 var gl = $("#g-lock"); if(gl) gl.addEventListener("change", function(){ state.lockOn = this.checked; saveState(); toast(state.lockOn ? "قفل الشاشة اتفعّل" : "قفل الشاشة اتقفل"); });
 var gp = $("#g-pin"); if(gp) gp.addEventListener("input", function(){ var v = this.value.replace(/[^0-9]/g, "").slice(0,4); this.value = v; state.pin = v; saveState(); });
 var gln = $("#g-locknow"); if(gln) gln.addEventListener("click", function(){ state.lockOn = true; saveState(); renderGuardian(); lockNow(); });
+
+/* ---------------- first run ---------------- */
+(function(){
+  var seen = lsGet("sanad.seen", false);
+  var box = $("#firstrun");
+  if(box && !seen) box.classList.remove("hide");
+  var c = $("#firstrun-close");
+  if(c) c.addEventListener("click", function(){ box.classList.add("hide"); lsSet("sanad.seen", true); });
+  var g = $("#firstrun") && $("#firstrun").querySelector("[data-go]");
+  if(g) g.addEventListener("click", function(){ lsSet("sanad.seen", true); });
+})();
+
+/* ---------------- backup / restore ---------------- */
+var BACKUP_KEYS = ["sanad.state","sanad.voice","sanad.reminders","sanad.meds","sanad.medlog","sanad.contacts","sanad.fs","sanad.routines","sanad.seen"];
+$("#backup-export").addEventListener("click", function(){
+  var data = { app: "sanad", version: 1, date: new Date().toISOString(), data: {} };
+  BACKUP_KEYS.forEach(function(k){ var v = localStorage.getItem(k); if(v !== null) data.data[k] = v; });
+  var blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sanad-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("الملف اتنزل — احتفظي بيه");
+});
+$("#backup-import").addEventListener("click", function(){ $("#backup-file").click(); });
+$("#backup-file").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var obj = JSON.parse(r.result);
+      if(!obj || !obj.data) throw new Error("bad");
+      Object.keys(obj.data).forEach(function(k){
+        if(BACKUP_KEYS.indexOf(k) === -1) return;
+        localStorage.setItem(k, obj.data[k]);
+      });
+      toast("تم الاسترجاع — بعيد التشغيل");
+      setTimeout(function(){ location.reload(); }, 900);
+    }catch(e){ toast("الملف مش مفهوم"); }
+  };
+  r.readAsText(f);
+  this.value = "";
+});
 
 /* ---------------- boot ---------------- */
 applyTheme(state.theme);
