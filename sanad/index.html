@@ -201,7 +201,7 @@ input[type=range]{flex:1;accent-color:var(--copper);height:34px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 8px;color:var(--ink);cursor:pointer;font-family:inherit;font-size:calc(1rem * var(--fs));font-weight:700;min-height:142px}
 .card:active{background:var(--paper-2)}
-.card .em{width:58px;height:58px;display:grid;place-items:center}
+.card .em{width:58px;height:58px;display:grid;place-items:center;background:transparent}
 .card .em svg{width:46px;height:46px}
 .strip{min-height:72px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:14px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);margin-top:8px}
 .strip .placeholder{color:var(--muted);font-size:calc(.9rem * var(--fs))}
@@ -244,12 +244,12 @@ input[type=range]{flex:1;accent-color:var(--copper);height:34px}
 .feelgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 @media (min-width:560px){.feelgrid{grid-template-columns:repeat(6,1fr)}}
 .feel{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:calc(.8rem * var(--fs));cursor:pointer}
-.feel .em{width:46px;height:46px;display:grid;place-items:center}
+.feel .em{width:46px;height:46px;display:grid;place-items:center;background:transparent}
 .feel .em svg{width:36px;height:36px}
 
 /* ---------- lists ---------- */
 .item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
-.item .em{width:44px;height:44px;display:grid;place-items:center;flex:0 0 auto}
+.item .em{width:44px;height:44px;display:grid;place-items:center;background:transparent;flex:0 0 auto}
 .item .em svg{width:34px;height:34px}
 .item .body{flex:1;min-width:0}
 .item .body b{display:block;font-size:calc(.98rem * var(--fs))}
@@ -263,7 +263,7 @@ input[type=range]{flex:1;accent-color:var(--copper);height:34px}
 .gstep b{display:block;font-size:calc(1rem * var(--fs))}
 .gstep p{margin:4px 0 0;color:var(--muted);font-size:calc(.86rem * var(--fs));line-height:1.65}
 .gmode{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.gmode .em{width:44px;height:44px;display:grid;place-items:center;flex:0 0 auto}
+.gmode .em{width:44px;height:44px;display:grid;place-items:center;background:transparent;flex:0 0 auto}
 .gmode .em svg{width:36px;height:36px}
 .gmode .body{flex:1;min-width:0}
 .gmode b{display:block;font-size:calc(.98rem * var(--fs))}
@@ -723,100 +723,91 @@ var $ = function(s, r){ return (r||document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
 /* ---------------- illustrations ---------------- */
-var N="#14304d", G="#d9a441", GL="#eec87e", C="#fdf7ea", S="#f2b98c", R="#d9534f",
-    GR="#6a9a6b", SK="#6aa0c8", BR="#8a5a3b", GY="#9aa7b4", PU="#8a6aa0", OR="#e08a3c", PK="#e0607e", D="#2b3a4a";
-
-function face(fill, mouth, extra){
-  return '<circle cx="32" cy="32" r="26" fill="'+fill+'"/>'
-   + '<circle cx="24" cy="27" r="3.4" fill="'+D+'"/><circle cx="40" cy="27" r="3.4" fill="'+D+'"/>'
-   + mouth + (extra||"");
-}
 var ICONS = {
-  back:'<path d="M24 12L44 32L24 52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
-  mic:'<rect x="25" y="8" width="14" height="26" rx="7" fill="'+G+'"/><path d="M16 30a16 16 0 0 0 32 0" fill="none" stroke="'+N+'" stroke-width="4.5" stroke-linecap="round"/><path d="M32 46v10" stroke="'+N+'" stroke-width="4.5" stroke-linecap="round"/>',
-  speaker:'<path d="M10 26h10l12-10v32L20 38H10z" fill="'+N+'"/><path d="M42 22a14 14 0 0 1 0 20M50 15a24 24 0 0 1 0 34" fill="none" stroke="'+G+'" stroke-width="5" stroke-linecap="round"/>',
-  text:'<rect x="10" y="8" width="44" height="48" rx="7" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M19 20h26M19 30h26M19 40h16" stroke="'+N+'" stroke-width="4" stroke-linecap="round"/>',
-  camera:'<rect x="6" y="18" width="52" height="34" rx="9" fill="'+N+'"/><rect x="24" y="10" width="16" height="9" rx="4" fill="'+N+'"/><circle cx="32" cy="35" r="11" fill="'+C+'"/><circle cx="32" cy="35" r="6" fill="'+G+'"/>',
-  stop:'<rect x="14" y="14" width="36" height="36" rx="10" fill="'+R+'"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#fff"/>',
-  eye:'<path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="'+N+'"/><circle cx="35" cy="29" r="3" fill="#fff"/>',
-  gear:'<circle cx="32" cy="32" r="24" fill="'+N+'"/><circle cx="32" cy="32" r="9" fill="'+G+'"/><g fill="'+N+'"><rect x="29" y="2" width="6" height="10" rx="3"/><rect x="29" y="52" width="6" height="10" rx="3"/><rect x="2" y="29" width="10" height="6" rx="3"/><rect x="52" y="29" width="10" height="6" rx="3"/></g>',
-  bell:'<path d="M32 8a15 15 0 0 1 15 15v11l5 8H12l5-8V23A15 15 0 0 1 32 8z" fill="'+G+'"/><path d="M26 46a6 6 0 0 0 12 0" fill="none" stroke="'+N+'" stroke-width="4" stroke-linecap="round"/>',
-  meds:'<g transform="rotate(-40 32 32)"><rect x="12" y="24" width="40" height="16" rx="8" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M32 24v16" stroke="'+N+'" stroke-width="3"/><path d="M32 24h12a8 8 0 0 1 0 16H32z" fill="'+G+'"/></g>',
-  pill:'<g transform="rotate(-40 32 32)"><rect x="12" y="24" width="40" height="16" rx="8" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M32 24v16" stroke="'+N+'" stroke-width="3"/><path d="M32 24h12a8 8 0 0 1 0 16H32z" fill="'+G+'"/></g>',
-  syrup:'<path d="M22 20h20v8l4 6v20a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V34l4-6z" fill="'+BR+'"/><rect x="20" y="40" width="24" height="12" fill="'+C+'" opacity=".9"/><rect x="25" y="10" width="14" height="10" rx="3" fill="'+N+'"/>',
-  drops:'<path d="M32 8c8 12 14 20 14 28a14 14 0 0 1-28 0c0-8 6-16 14-28z" fill="'+SK+'"/><circle cx="27" cy="36" r="4" fill="#fff" opacity=".8"/>',
-  injection:'<g transform="rotate(40 32 32)"><rect x="26" y="10" width="12" height="26" rx="4" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><rect x="28" y="16" width="8" height="14" fill="'+G+'"/><path d="M32 36v14" stroke="'+GY+'" stroke-width="4" stroke-linecap="round"/><path d="M32 50l-3 6h6z" fill="'+GY+'"/></g>',
-  inhaler:'<rect x="20" y="16" width="18" height="34" rx="6" fill="'+N+'"/><rect x="24" y="22" width="10" height="14" rx="3" fill="'+G+'"/><path d="M38 22h10a6 6 0 0 1 6 6v6" fill="none" stroke="'+GY+'" stroke-width="5" stroke-linecap="round"/>',
-  guide:'<path d="M32 16c-6-6-18-6-24-2v36c6-4 18-4 24 2z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M32 16c6-6 18-6 24-2v36c-6-4-18-4-24 2z" fill="'+GL+'" stroke="'+N+'" stroke-width="3"/><path d="M32 18v34" stroke="'+N+'" stroke-width="3"/>',
-  sos:'<path d="M32 6L60 54H4z" fill="'+R+'"/><rect x="28.5" y="22" width="7" height="18" rx="3.5" fill="#fff"/><circle cx="32" cy="47" r="4" fill="#fff"/>',
-  phone:'<path d="M16 8c4 0 6 2 7 6l2 7c1 3 0 5-3 6l-4 2c3 7 8 12 15 15l2-4c1-3 3-4 6-3l7 2c4 1 6 3 6 7v6c0 4-3 6-7 6C28 58 6 36 6 15c0-4 2-7 6-7z" fill="'+GR+'"/>',
-  wa:'<circle cx="32" cy="32" r="26" fill="#25D366"/><path d="M22 18c1-2 3-2 4 0l3 6c1 2 0 3-1 4l-3 2c3 6 7 10 13 13l2-3c1-1 2-2 4-1l6 3c2 1 2 3 0 4l-5 3c-2 1-4 1-6 0C28 44 20 36 16 25c-1-2-1-4 0-6z" fill="#fff"/>',
-  home:'<path d="M32 8L4 30h8v24h14V40h12v14h14V30h8z" fill="'+N+'"/><rect x="27" y="42" width="10" height="12" fill="'+G+'"/>',
-  blind:'<circle cx="30" cy="22" r="15" fill="#f2b98c"/><rect x="13" y="16" width="34" height="9" rx="4.5" fill="#14304d"/><circle cx="21" cy="20.5" r="5" fill="#14304d"/><circle cx="39" cy="20.5" r="5" fill="#14304d"/><path d="M12 36h30" stroke="#6aa0c8" stroke-width="9" stroke-linecap="round"/><path d="M46 38L24 60" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><path d="M24 60l-3 3" stroke="#d9534f" stroke-width="6" stroke-linecap="round"/>',
-  deaf:'<path d="M42 6c-13 0-23 10-23 22 0 8 4 11 4 17 0 6 5 10 11 10 5 0 8-3 8-7" fill="none" stroke="#f2b98c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 18c6 0 10 4 10 10 0 5-4 7-7 9" fill="none" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/><path d="M50 18a16 16 0 0 1 0 22M58 12a26 26 0 0 1 0 34" fill="none" stroke="#d9a441" stroke-width="4.5" stroke-linecap="round"/>',
-  speak:'<path d="M8 16h40a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H30l-12 10v-10H8a8 8 0 0 1-8-8" transform="translate(4 2)" fill="'+N+'"/><circle cx="22" cy="32" r="4" fill="'+G+'"/><circle cx="34" cy="32" r="4" fill="'+G+'"/><circle cx="46" cy="32" r="4" fill="'+G+'"/>',
-  motor:'<circle cx="32" cy="32" r="24" fill="'+G+'"/><circle cx="32" cy="32" r="15" fill="'+C+'"/><circle cx="32" cy="32" r="7" fill="'+N+'"/>',
-  autism:'<path d="M32 56S6 40 6 24a14 14 0 0 1 26-8 14 14 0 0 1 26 8c0 16-26 32-26 32z" fill="'+PK+'"/><circle cx="24" cy="24" r="3" fill="#fff" opacity=".85"/><circle cx="40" cy="24" r="3" fill="#fff" opacity=".85"/>',
-
-  yes:'<circle cx="32" cy="32" r="26" fill="'+GR+'"/><path d="M18 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
-  no:'<circle cx="32" cy="32" r="26" fill="'+R+'"/><path d="M22 22l20 20M42 22L22 42" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
-  hand:'<path d="M22 54V34a4 4 0 0 1 8 0V20a4 4 0 0 1 8 0v12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v6a16 16 0 0 1-16 16h-4a14 14 0 0 1-12-6l-8-12a4 4 0 0 1 6-5z" fill="'+S+'"/>',
-  wait:'<circle cx="32" cy="32" r="26" fill="'+SK+'"/><path d="M32 16v17l11 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
-  enough:'<path d="M8 30h48a24 24 0 0 1-48 0z" fill="'+GY+'"/><path d="M6 30h52" stroke="'+N+'" stroke-width="5" stroke-linecap="round"/><path d="M20 14v10M44 14v10" stroke="'+N+'" stroke-width="4" stroke-linecap="round"/>',
-  again:'<path d="M52 22a24 24 0 1 0 4 18" fill="none" stroke="'+G+'" stroke-width="7" stroke-linecap="round"/><path d="M56 8v16H40" fill="none" stroke="'+G+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
-  help:'<circle cx="32" cy="32" r="24" fill="none" stroke="'+R+'" stroke-width="9"/><circle cx="32" cy="32" r="10" fill="'+R+'"/><path d="M32 4v12M32 48v12M4 32h12M48 32h12" stroke="'+R+'" stroke-width="7" stroke-linecap="round"/>',
-  water:'<path d="M18 14h28l-3 34a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" fill="'+SK+'" opacity=".55"/><path d="M19 30h26l-1.5 18a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" fill="'+SK+'"/><path d="M20 30c5 4 10-3 15 1 4 3 6 1 9 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
-  food:'<circle cx="32" cy="34" r="22" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M18 30c4-8 12-10 18-8 6 2 10 8 10 8z" fill="'+G+'"/><circle cx="26" cy="34" r="4" fill="'+GR+'"/><circle cx="38" cy="36" r="5" fill="'+OR+'"/>',
-  juice:'<path d="M20 18h24l-3 30a5 5 0 0 1-5 4H28a5 5 0 0 1-5-4z" fill="'+OR+'" opacity=".85"/><path d="M20 30h24" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M34 18l8-14" stroke="'+R+'" stroke-width="5" stroke-linecap="round"/>',
-  tea:'<path d="M12 22h28v12a14 14 0 0 1-28 0z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M40 26h6a7 7 0 0 1 0 14h-6" fill="none" stroke="'+N+'" stroke-width="3"/><path d="M20 10c0 4 4 4 4 8M30 10c0 4 4 4 4 8" fill="none" stroke="'+GY+'" stroke-width="3" stroke-linecap="round"/>',
-  sweet:'<path d="M32 12l18 30H14z" fill="'+PK+'"/><path d="M32 12l18 30H32z" fill="'+PK+'" opacity=".7"/><circle cx="32" cy="10" r="5" fill="'+R+'"/><path d="M22 30h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
-  rice:'<path d="M10 30h44a22 22 0 0 1-44 0z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M18 28c2-8 8-12 14-12s12 4 14 12z" fill="'+GL+'"/><circle cx="26" cy="20" r="2" fill="#fff"/><circle cx="34" cy="17" r="2" fill="#fff"/><circle cx="40" cy="22" r="2" fill="#fff"/>',
-  chicken:'<ellipse cx="24" cy="40" rx="17" ry="14" fill="#8a5a3b"/><ellipse cx="21" cy="37" rx="9" ry="6" fill="#a8714c" opacity=".7"/><path d="M34 30l13-15" stroke="#fdf7ea" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="12" r="6.5" fill="#fdf7ea"/>',
-  fruit:'<circle cx="26" cy="36" r="16" fill="'+R+'"/><circle cx="40" cy="38" r="13" fill="'+R+'" opacity=".85"/><path d="M32 22V12" stroke="'+BR+'" stroke-width="4" stroke-linecap="round"/><path d="M32 16c6-6 12-4 12-4s-2 8-8 8" fill="'+GR+'"/>',
-  tired:face('#9aa7b4','<path d="M24 42q8 4 16 0" fill="none" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/>','<path d="M16 20q8-6 16 0M34 20q8-6 16 0" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'),
-  pain:face('#f2c14e','<path d="M22 44q10-8 20 0" fill="none" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/>','<path d="M40 12l10 10M50 12L40 22" stroke="'+R+'" stroke-width="4" stroke-linecap="round"/>'),
-  toilet:'<rect x="14" y="10" width="26" height="18" rx="4" fill="#fdf7ea" stroke="#14304d" stroke-width="3"/><path d="M12 28h32c0 13-7 22-16 22S12 41 12 28z" fill="#fdf7ea" stroke="#14304d" stroke-width="3"/><ellipse cx="28" cy="29" rx="15" ry="4" fill="#6aa0c8"/><rect x="48" y="22" width="10" height="30" rx="5" fill="#9aa7b4"/>',
-  sleep:'<path d="M40 8a22 22 0 1 0 14 34A24 24 0 0 1 40 8z" fill="'+G+'"/><path d="M44 16h10l-10 12h10" fill="none" stroke="'+N+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
-  hot:'<circle cx="26" cy="24" r="13" fill="'+OR+'"/><path d="M26 6v4M26 38v4M8 24h4M40 24h4M13 11l3 3M36 34l3 3M39 11l-3 3M16 34l-3 3" stroke="'+OR+'" stroke-width="3.5" stroke-linecap="round"/><rect x="42" y="20" width="12" height="34" rx="6" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><rect x="44" y="34" width="8" height="18" rx="4" fill="'+R+'"/>',
-  cold:'<path d="M32 6v52M10 19l44 26M54 19L10 45" stroke="'+SK+'" stroke-width="5" stroke-linecap="round"/><path d="M32 14l-5 5M32 14l5 5M32 50l-5-5M32 50l5-5" stroke="'+SK+'" stroke-width="4" stroke-linecap="round"/>',
-  happy:face('#f2c14e','<path d="M20 36q12 14 24 0" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>'),
-  sad:face('#7ba7c9','<path d="M20 46q12-14 24 0" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>','<path d="M24 34q0 6-3 8 6 1 6-8" fill="'+SK+'"/>'),
-  scared:face('#b39ddb','<ellipse cx="32" cy="42" rx="7" ry="9" fill="'+D+'"/>','<path d="M18 18l8 6M46 18l-8 6" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'),
-  upset:face('#e08a3c','<path d="M22 44h20" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>','<path d="M18 20l8 4M46 20l-8 4" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'),
-  love:'<path d="M32 56S6 40 6 24a14 14 0 0 1 26-8 14 14 0 0 1 26 8c0 16-26 32-26 32z" fill="'+PK+'"/><path d="M20 26c4-6 10-4 12 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
-  hug:'<circle cx="22" cy="18" r="9" fill="#f2b98c"/><circle cx="42" cy="18" r="9" fill="#e0a172"/><path d="M4 58c0-11 8-18 18-18s18 7 18 18z" fill="#6aa0c8"/><path d="M24 58c0-11 8-18 18-18s18 7 18 18z" fill="#e0607e"/><path d="M16 40q10 8 16 2" fill="none" stroke="#fdf7ea" stroke-width="4.5" stroke-linecap="round"/><path d="M48 40q-10 8-16 2" fill="none" stroke="#fdf7ea" stroke-width="4.5" stroke-linecap="round"/>',
-  dontknow:face('#b0bec5','<path d="M26 44h12" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>','<path d="M40 16q8 0 8 8t-8 8" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>'),
-  handup:'<g fill="#f2b98c"><rect x="19" y="24" width="9" height="26" rx="4.5"/><rect x="30" y="12" width="9" height="38" rx="4.5"/><rect x="41" y="20" width="9" height="30" rx="4.5"/></g><path d="M19 44h31v4a15 15 0 0 1-15 15h-4a15 15 0 0 1-15-15z" fill="#e0a172"/><path d="M19 44h31" stroke="#c98a5f" stroke-width="3"/>',
-  done:'<circle cx="32" cy="32" r="26" fill="'+GR+'"/><path d="M18 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 4l3 6 7-2-3 6 6 3-6 3 3 6-7-2-3 6" fill="'+GL+'" opacity=".9"/>',
-  draw:'<path d="M8 56l4-14 26-26a8 8 0 0 1 12 12L24 52z" fill="'+G+'"/><path d="M34 20l10 10" stroke="'+N+'" stroke-width="3" stroke-linecap="round"/><path d="M8 56l6-6 6 6z" fill="'+N+'"/>',
-  door:'<rect x="14" y="6" width="36" height="52" rx="4" fill="'+BR+'"/><rect x="20" y="12" width="24" height="40" rx="2" fill="'+GL+'"/><circle cx="40" cy="34" r="3.5" fill="'+N+'"/>',
-  book:'<rect x="12" y="10" width="42" height="44" rx="5" fill="#6aa0c8"/><rect x="12" y="10" width="11" height="44" rx="5" fill="#14304d"/><path d="M31 21h17M31 31h17M31 41h11" stroke="#fdf7ea" stroke-width="3.5" stroke-linecap="round"/>',
-  flask:'<path d="M26 8h12v16l12 24a6 6 0 0 1-5 9H19a6 6 0 0 1-5-9l12-24z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M20 36h24l5 10a6 6 0 0 1-5 9H20a6 6 0 0 1-5-9z" fill="'+SK+'"/>',
-  clock:'<circle cx="32" cy="32" r="26" fill="'+C+'" stroke="'+N+'" stroke-width="4"/><path d="M32 16v17l11 7" fill="none" stroke="'+R+'" stroke-width="5" stroke-linecap="round"/>',
-  walk:'<circle cx="34" cy="12" r="7" fill="'+S+'"/><path d="M32 20l-6 14 8 6 4 16" stroke="'+N+'" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 34l-8 10M36 40l10 6" stroke="'+N+'" stroke-width="6" stroke-linecap="round"/>',
-  pin:'<path d="M32 58s20-18 20-32a20 20 0 1 0-40 0c0 14 20 32 20 32z" fill="'+R+'"/><circle cx="32" cy="26" r="8" fill="#fff"/>',
-  search:'<circle cx="27" cy="27" r="16" fill="none" stroke="'+N+'" stroke-width="6"/><path d="M39 39l16 16" stroke="'+G+'" stroke-width="8" stroke-linecap="round"/>',
-  house:'<path d="M32 8L6 30h8v26h12V40h12v16h12V30h8z" fill="'+G+'"/><rect x="27" y="40" width="10" height="16" fill="'+BR+'"/>',
-  car:'<path d="M10 40h44v8a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="'+N+'"/><path d="M16 40l6-14h20l6 14z" fill="'+SK+'"/><circle cx="20" cy="52" r="6" fill="'+D+'"/><circle cx="44" cy="52" r="6" fill="'+D+'"/>',
-  bag:'<path d="M12 22h40l-4 34H16z" fill="'+OR+'"/><path d="M22 22v-4a10 10 0 0 1 20 0v4" fill="none" stroke="'+N+'" stroke-width="4"/>',
-  sun:'<circle cx="32" cy="32" r="14" fill="'+OR+'"/><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6" stroke="'+OR+'" stroke-width="5" stroke-linecap="round"/>',
-  moon:'<path d="M40 6a24 24 0 1 0 16 40A26 26 0 0 1 40 6z" fill="'+G+'"/><circle cx="48" cy="14" r="2.5" fill="'+GL+'"/>',
-  alarm:'<circle cx="32" cy="34" r="20" fill="'+C+'" stroke="'+N+'" stroke-width="4"/><path d="M32 22v13l9 6" fill="none" stroke="'+R+'" stroke-width="4.5" stroke-linecap="round"/><path d="M12 12l8 8M52 12l-8 8" stroke="'+N+'" stroke-width="5" stroke-linecap="round"/>',
-  shower:'<path d="M14 10h16v14" fill="none" stroke="'+N+'" stroke-width="5" stroke-linecap="round"/><path d="M14 24h22a12 12 0 0 1 0 24H14" fill="none" stroke="'+N+'" stroke-width="5"/><path d="M38 28c0 6 4 8 4 14" stroke="'+SK+'" stroke-width="4" stroke-linecap="round"/><path d="M48 26c0 6 4 8 4 14" stroke="'+SK+'" stroke-width="4" stroke-linecap="round"/>',
-  shirt:'<path d="M20 10l12 6 12-6 12 10-6 10-6-4v28H20V26l-6 4-6-10z" fill="'+SK+'"/><path d="M26 10a6 6 0 0 0 12 0" fill="none" stroke="'+N+'" stroke-width="3"/>',
-  egg:'<path d="M32 6c10 0 18 16 18 28a18 18 0 0 1-36 0C14 22 22 6 32 6z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><circle cx="32" cy="34" r="9" fill="'+OR+'"/>',
-  backpack:'<path d="M18 24a14 14 0 0 1 28 0v30H18z" fill="'+GR+'"/><path d="M24 24v-4a8 8 0 0 1 16 0v4" fill="none" stroke="'+N+'" stroke-width="4"/><rect x="24" y="36" width="16" height="10" rx="3" fill="'+GL+'"/>',
-  sofa:'<path d="M10 32a6 6 0 0 1 12 0v6h20v-6a6 6 0 0 1 12 0v18H10z" fill="'+BR+'"/><path d="M22 32h20" stroke="'+C+'" stroke-width="4"/>',
-  blocks:'<rect x="8" y="34" width="20" height="20" rx="4" fill="'+R+'"/><rect x="34" y="34" width="20" height="20" rx="4" fill="'+SK+'"/><rect x="22" y="12" width="20" height="20" rx="4" fill="'+G+'"/>',
-  bath:'<path d="M8 34h48v8a14 14 0 0 1-14 14H22A14 14 0 0 1 8 42z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M8 34h48" stroke="'+N+'" stroke-width="5" stroke-linecap="round"/><path d="M18 28c0-8 6-10 6-16" stroke="'+SK+'" stroke-width="4" stroke-linecap="round"/>',
-  bed:'<path d="M8 26h30a10 10 0 0 1 10 10v6H8z" fill="'+C+'" stroke="'+N+'" stroke-width="3"/><path d="M8 42h48v8" stroke="'+N+'" stroke-width="5" stroke-linecap="round"/><rect x="12" y="20" width="14" height="8" rx="4" fill="'+GL+'"/>',
-  chev:'<path d="M38 14L22 32l16 18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-  lock:'<rect x="12" y="28" width="40" height="30" rx="8" fill="'+G+'"/><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="'+N+'" stroke-width="6"/><circle cx="32" cy="42" r="4.5" fill="'+N+'"/>',
-  party:'<path d="M14 50l10-28 18 18z" fill="'+G+'"/><circle cx="46" cy="14" r="4" fill="'+R+'"/><circle cx="52" cy="30" r="3.5" fill="'+SK+'"/><circle cx="34" cy="10" r="3" fill="'+GR+'"/><path d="M42 40l8-8M30 46l10-4" stroke="'+PK+'" stroke-width="4" stroke-linecap="round"/>'
+  back:'<path d="M24 12L44 32L24 52" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  chev:'<path d="M38 14L22 32l16 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  mic:'<rect x="25" y="9" width="14" height="24" rx="7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16 30a16 16 0 0 0 32 0M32 46v10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  speaker:'<path d="M10 26h10l12-10v32L20 38H10z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M42 22a14 14 0 0 1 0 20M50 15a24 24 0 0 1 0 34" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  text:'<rect x="12" y="8" width="40" height="48" rx="6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 20h24M20 30h24M20 40h14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  camera:'<rect x="6" y="18" width="52" height="34" rx="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24 18l3-6h10l3 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="35" r="11" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="35" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  stop:'<rect x="14" y="14" width="36" height="36" rx="10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="25" y="25" width="14" height="14" rx="3" fill="currentColor"/>',
+  eye:'<path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="32" r="2.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/>',
+  gear:'<circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="32" r="7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  bell:'<path d="M32 8a15 15 0 0 1 15 15v11l5 8H12l5-8V23A15 15 0 0 1 32 8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 46a6 6 0 0 0 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  meds:'<g transform="rotate(-40 32 32)"><rect x="12" y="24" width="40" height="16" rx="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 24v16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>',
+  pill:'<g transform="rotate(-40 32 32)"><rect x="12" y="24" width="40" height="16" rx="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 24v16M32 24h12a8 8 0 0 1 0 16H32" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>',
+  syrup:'<path d="M24 18h16v6l4 8v22a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V32l4-8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 8h12v10H26z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 42h20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  drops:'<path d="M32 8c8 12 14 20 14 28a14 14 0 0 1-28 0c0-8 6-16 14-28z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 34a6 6 0 0 0 6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  injection:'<g transform="rotate(40 32 32)"><rect x="26" y="10" width="12" height="24" rx="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 34v14M28 52h8M32 52v4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 20h12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>',
+  inhaler:'<rect x="20" y="16" width="18" height="34" rx="6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M38 24h8a6 6 0 0 1 6 6v6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24 24h10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  guide:'<path d="M32 16c-6-6-18-6-24-2v36c6-4 18-4 24 2z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 16c6-6 18-6 24-2v36c-6-4-18-4-24 2z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 18v34" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sos:'<path d="M32 8L58 52H6z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 24v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="44" r="2.2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/>',
+  phone:'<path d="M16 8c4 0 6 2 7 6l2 7c1 3 0 5-3 6l-4 2c3 7 8 12 15 15l2-4c1-3 3-4 6-3l7 2c4 1 6 3 6 7v6c0 4-3 6-7 6C28 58 6 36 6 15c0-4 2-7 6-7z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  wa:'<path d="M8 56l4-12a24 24 0 1 1 8 8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  home:'<path d="M10 30L32 10l22 20v24H10z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 54V38h12v16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  lock:'<rect x="14" y="28" width="36" height="28" rx="6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="42" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  blind:'<circle cx="30" cy="22" r="13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M12 18h36M20 18a5 5 0 0 1 10 0M32 18a5 5 0 0 1 10 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 40h22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M46 36L26 58" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 58h-6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  deaf:'<path d="M42 8c-13 0-22 10-22 22 0 8 4 11 4 16 0 6 5 10 10 10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M34 18c6 0 10 4 10 10 0 5-4 7-6 9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M50 18a16 16 0 0 1 0 22M58 12a26 26 0 0 1 0 34" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  speak:'<path d="M10 14h36a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H26L14 54V44h-4a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" transform="translate(4 2)" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="24" cy="30" r="2.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/><circle cx="34" cy="30" r="2.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/><circle cx="44" cy="30" r="2.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/>',
+  motor:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="32" r="11" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="32" r="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" fill="currentColor"/>',
+  autism:'<path d="M32 56S6 40 6 24a14 14 0 0 1 26-8 14 14 0 0 1 26 8c0 16-26 32-26 32z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  yes:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M20 33l9 9 17-19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  no:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M24 24l16 16M40 24L24 40" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  hand:'<path d="M22 54V34a4 4 0 0 1 8 0V22a4 4 0 0 1 8 0v12a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v6a16 16 0 0 1-16 16h-3a12 12 0 0 1-9-4l-8-11a4 4 0 0 1 6-5z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  wait:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 18v15l10 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  enough:'<path d="M10 30h44a22 22 0 0 1-44 0z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8 30h48M22 14v10M42 14v10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  again:'<path d="M50 24a20 20 0 1 0 3 15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M54 10v14H40" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  help:'<circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 6v8M32 50v8M6 32h8M50 32h8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  water:'<path d="M18 12h28l-3 36a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 30h24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  food:'<circle cx="32" cy="34" r="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M20 26c3-6 9-8 12-8s9 2 12 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  juice:'<path d="M20 16h24l-3 32a5 5 0 0 1-5 4H28a5 5 0 0 1-5-4z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 28h20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M34 16l8-12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  tea:'<path d="M12 22h28v10a14 14 0 0 1-28 0z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 26h6a7 7 0 0 1 0 14h-6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 12c0 4 4 4 4 8M30 12c0 4 4 4 4 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sweet:'<path d="M32 14l16 26H16z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="10" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M24 30h16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  rice:'<path d="M10 32h44a22 22 0 0 1-44 0z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M18 30c2-8 7-12 14-12s12 4 14 12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  chicken:'<ellipse cx="26" cy="38" rx="15" ry="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M38 30l12-12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="14" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  fruit:'<circle cx="26" cy="36" r="15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="40" cy="38" r="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 22v-9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M32 16c5-6 12-5 12-5s-2 8-8 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  tired:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 26h8M34 26h8M26 42q6 4 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  pain:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 26h8M34 26h8M26 44q6-5 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M44 10l8 8M52 10l-8 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  toilet:'<rect x="14" y="10" width="24" height="16" rx="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 26h30c0 14-7 22-15 22S12 40 12 26z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M44 22v20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sleep:'<path d="M40 8a22 22 0 1 0 14 34A24 24 0 0 1 40 8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M44 14h10l-10 12h10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  hot:'<circle cx="26" cy="24" r="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M26 6v4M26 38v4M8 24h4M40 24h4M13 11l3 3M36 35l3 3M39 11l-3 3M16 35l-3 3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="42" y="20" width="12" height="34" rx="6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  cold:'<path d="M32 6v52M10 19l44 26M54 19L10 45" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  happy:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 26h6M36 26h6M22 38q10 10 20 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sad:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 26h6M36 26h6M22 44q10-10 20 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  scared:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 24l6 4M42 24l-6 4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="42" r="5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  upset:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 24l6 4M42 24l-6 4M24 42h16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  love:'<path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  hug:'<circle cx="20" cy="26" r="9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="44" cy="26" r="9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M6 52a14 14 0 0 1 28 0M30 52a14 14 0 0 1 28 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  dontknow:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M22 26h6M36 26h6M26 44h12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M42 14q8 0 8 7t-8 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  handup:'<path d="M20 54V28a5 5 0 0 1 10 0v-8a5 5 0 0 1 10 0v10a5 5 0 0 1 10 0v4a5 5 0 0 1 8 0v6a16 16 0 0 1-16 16h-8a14 14 0 0 1-12-6z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  done:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M20 33l9 9 17-19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  draw:'<path d="M8 56l4-14 26-26a8 8 0 0 1 12 12L24 52z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M34 20l10 10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  door:'<rect x="14" y="6" width="34" height="52" rx="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 34h2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  book:'<rect x="12" y="10" width="42" height="44" rx="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 10h11v44H12z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M30 22h16M30 32h16M30 42h10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  flask:'<path d="M26 8h12v16l12 24a6 6 0 0 1-5 9H19a6 6 0 0 1-5-9l12-24z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 36h24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  clock:'<circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 18v15l10 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  walk:'<circle cx="34" cy="12" r="6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 20l-6 14 8 6 4 16M26 34l-8 10M36 40l10 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  pin:'<path d="M32 56s20-18 20-32a20 20 0 1 0-40 0c0 14 20 32 20 32z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="25" r="7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  search:'<circle cx="27" cy="27" r="15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M38 38l16 16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  house:'<path d="M32 8L6 30h8v26h12V40h12v16h12V30h8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  car:'<path d="M8 44h48v8a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16 44l6-16h20l6 16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="19" cy="52" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="45" cy="52" r="4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  bag:'<path d="M12 22h40l-4 32H16z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 22v-4a10 10 0 0 1 20 0v4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sun:'<circle cx="32" cy="32" r="13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  moon:'<path d="M40 6a24 24 0 1 0 16 40A26 26 0 0 1 40 6z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  alarm:'<circle cx="32" cy="34" r="18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M32 24v11l8 5M12 12l8 8M52 12l-8 8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  shower:'<path d="M14 10h16v14M14 24h22a12 12 0 0 1 0 24H14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30c0 6 4 8 4 14M50 26c0 6 4 8 4 14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  shirt:'<path d="M20 10l12 6 12-6 12 10-6 10-6-4v28H20V26l-6 4-6-10z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  egg:'<path d="M32 6c10 0 18 16 18 28a18 18 0 0 1-36 0C14 22 22 6 32 6z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="34" r="8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />',
+  backpack:'<path d="M18 26a14 14 0 0 1 28 0v28H18z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24 26v-6a8 8 0 0 1 16 0v6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24 36h16v10H24z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  sofa:'<path d="M10 32a6 6 0 0 1 12 0v6h20v-6a6 6 0 0 1 12 0v18H10z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 38h20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  blocks:'<rect x="8" y="34" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="34" y="34" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="22" y="12" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  bath:'<path d="M8 34h48v8a14 14 0 0 1-14 14H22A14 14 0 0 1 8 42z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M18 28c0-8 6-10 6-16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  bed:'<path d="M8 26h30a10 10 0 0 1 10 10v6H8z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8 42h48v8M12 26V18h14v8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  party:'<path d="M14 50l10-28 18 18z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="46" cy="14" r="3" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="52" cy="30" r="2.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="34" cy="10" r="2.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M42 40l8-8M30 46l10-4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
 };
 function ic(name){
   var p = ICONS[name] || ICONS.dontknow;
-  return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + p + '</svg>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" style="color:var(--ink)">' + p + '</svg>';
 }
 $$("[data-icon]").forEach(function(el){ el.innerHTML = ic(el.getAttribute("data-icon")); });
 
@@ -1437,7 +1428,7 @@ function renderBoard(i){
   boardData[i].items.forEach(function(it){
     var b = document.createElement("button");
     b.className = "card";
-    b.innerHTML = '<span class="em" style="--tint:' + boardData[i].tone + '">' + ic(it.em) + '</span><span>' + it.w + '</span>';
+    b.innerHTML = '<span class="em">' + ic(it.em) + '</span><span>' + it.w + '</span>';
     b.addEventListener("click", function(){ speak(it.w); addToStrip(it.w); vib(20); });
     g.appendChild(b);
   });
@@ -1542,7 +1533,7 @@ function renderRoutines(){
   routines.forEach(function(r, i){
     var b = document.createElement("button");
     b.className = "card";
-    b.innerHTML = '<span class="em" style="--tint:' + r.tone + '">' + ic(r.em) + '</span><span>' + r.name + '</span>';
+    b.innerHTML = '<span class="em">' + ic(r.em) + '</span><span>' + r.name + '</span>';
     b.addEventListener("click", function(){ startRoutine(i); });
     g.appendChild(b);
   });
@@ -1550,7 +1541,7 @@ function renderRoutines(){
   feelings.forEach(function(x){
     var b = document.createElement("button");
     b.className = "feel";
-    b.innerHTML = '<span class="em" style="--tint:' + x.tone + '">' + ic(x.em) + '</span><span>' + x.t + '</span>';
+    b.innerHTML = '<span class="em">' + ic(x.em) + '</span><span>' + x.t + '</span>';
     b.addEventListener("click", function(){ speak(x.t); vib(20); });
     f.appendChild(b);
   });
@@ -1599,7 +1590,7 @@ function renderContacts(){
   contacts.forEach(function(c, i){
     var d = document.createElement("div");
     d.className = "item";
-    d.innerHTML = '<span class="em" style="--tint:#f6e9ec">' + ic("phone") + '</span>'
+    d.innerHTML = '<span class="em">' + ic("phone") + '</span>'
       + '<span class="body"><b>' + c.name + '</b><span>' + c.phone + '</span></span>';
     var x = document.createElement("button");
     x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "امسح الرقم");
@@ -1679,7 +1670,7 @@ function renderReminders(){
   reminders.forEach(function(r, i){
     var d = document.createElement("div");
     d.className = "item";
-    d.innerHTML = '<span class="em" style="--tint:#f7eede">' + ic("bell") + '</span>'
+    d.innerHTML = '<span class="em">' + ic("bell") + '</span>'
       + '<span class="body"><b>' + (r.text || "تذكير") + '</b><span>' + r.time + ' كل يوم</span></span>';
     var x = document.createElement("button");
     x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "امسح التذكير");
@@ -1710,7 +1701,7 @@ function renderMeds(){
     var d = document.createElement("div");
     d.className = "item";
     var times = (m.times || []).filter(Boolean).join(" · ");
-    d.innerHTML = '<span class="em" style="--tint:#eaf3ee">' + ic(m.icon || "pill") + '</span>'
+    d.innerHTML = '<span class="em">' + ic(m.icon || "pill") + '</span>'
       + '<span class="body"><b>' + m.name + (m.dose ? " — " + m.dose : "") + '</b><span>' + (MED_LABEL[m.icon] || "") + ' · ' + times + '</span></span>';
     var x = document.createElement("button");
     x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "امسح الدوا");
@@ -1801,7 +1792,7 @@ function renderGuide(){
   GUIDE.forEach(function(g){
     var d = document.createElement("div");
     d.className = "gmode";
-    d.innerHTML = '<span class="em" style="--tint:' + g.tone + '">' + ic(g.em) + '</span>'
+    d.innerHTML = '<span class="em">' + ic(g.em) + '</span>'
       + '<span class="body"><b>' + g.t + '</b><small>' + g.d + '</small></span>';
     var b = document.createElement("button");
     b.className = "btn";
