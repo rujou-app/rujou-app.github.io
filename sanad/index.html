@@ -45,6 +45,16 @@ html[data-theme="dark"]{
   --ok:#5cae86; --bad:#d98880; --danger:#c0554a;
   --deafbg:#0a141d; --deaftext:#ffffff; --deafcard:#0f1c27; --deafmuted:#9db0bf; --deafline:#2a3d4e;
 }
+html[data-theme="night"]{
+  --navy:#1d2430; --navy-2:#26303d; --navy-3:#33404f;
+  --copper:#c8a163; --copper-l:#dcc08a;
+  --paper:#1b1b19; --paper-2:#232320; --card:#232320; --line:#3a382f; --line-2:#4b483c;
+  --ink:#e9e3d5; --muted:#b0a894;
+  --bg:#1b1b19; --card-2:#26251f; --text:#e9e3d5; --accent:#d0a96a; --on-accent:#1b1b19;
+  --ok:#7fbf9a; --bad:#e09189; --danger:#b8523f;
+  --deafbg:#1b1b19; --deaftext:#f3eee2; --deafcard:#232320; --deafmuted:#b0a894; --deafline:#3a382f;
+  --shadow:none; --shadow-sm:none;
+}
 html[data-theme="contrast"]{
   --navy:#000; --navy-2:#000; --copper:#ffd400; --copper-l:#ffe866;
   --paper:#000; --paper-2:#000; --card:#000; --line:#fff; --line-2:#fff;
@@ -149,7 +159,7 @@ html[data-theme="contrast"] .emergency{border:2px solid #fff}
 /* ---------- footer links ---------- */
 .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
 .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 18px;padding:0;list-style:none}
-.links button{background:transparent;border:0;padding:0;color:var(--ink);font-weight:700;font-size:calc(.95rem * var(--fs));cursor:pointer;border-bottom:1px solid var(--line-2);padding-bottom:2px}
+.links button{background:transparent;border:0;padding:12px 2px;min-height:44px;color:var(--ink);font-weight:700;font-size:calc(.95rem * var(--fs));cursor:pointer;border-bottom:1px solid var(--line-2)}
 .credit{color:var(--muted);font-size:calc(.78rem * var(--fs));margin:0}
 .credit a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line-2)}
 
@@ -174,13 +184,13 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 
 /* ---------- settings ---------- */
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:10px}
-.setrow{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line)}
+.setrow{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line)}
 .setrow:last-child{border-bottom:0}
 .setrow .lbl{display:block;font-weight:700;font-size:calc(.96rem * var(--fs))}
 .setrow .sub{display:block;color:var(--muted);font-size:calc(.76rem * var(--fs));margin-top:2px;line-height:1.45}
 .setrow .grow{flex:1;min-width:0}
-.seg{display:flex;gap:2px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;flex:0 0 auto}
-.seg button{border:0;background:transparent;color:var(--ink);font-family:inherit;font-weight:700;font-size:calc(.8rem * var(--fs));padding:8px 11px;border-radius:2px;cursor:pointer;min-height:38px}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;flex:0 1 auto;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--ink);font-family:inherit;font-weight:700;font-size:calc(.78rem * var(--fs));padding:8px 10px;border-radius:2px;cursor:pointer;min-height:40px;white-space:nowrap}
 .seg button.on{background:var(--navy);color:#f6f0e3}
 html[data-theme="contrast"] .seg button.on{background:#ffd400;color:#000}
 .sw{position:relative;display:inline-block;width:54px;height:30px;flex:0 0 auto}
@@ -428,10 +438,15 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <textarea class="ta" id="d-input" placeholder="اكتب هنا اللي بيتقال..."></textarea>
     <button class="btn" id="d-add" style="margin-top:8px">ضيف على الشاشة</button>
   </div>
-  <div class="setrow" style="margin-top:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card)">
-    <div class="grow"><span class="lbl">فلاش واهتزاز لما الصوت يعلى</span><span class="sub">بيتنبّه لصوت الباب أو الجرس</span></div>
-    <label class="sw"><input type="checkbox" id="d-alert"><i></i></label>
+  <p class="sec-title">تنبيه الأصوات المهمة</p>
+  <div class="sheet">
+    <div class="setrow">
+      <div class="grow"><span class="lbl">شغّل تنبيه الأصوات</span><span class="sub">بيتنبّه لصوت الباب أو الجرس أو أي صوت عالي</span></div>
+      <label class="sw"><input type="checkbox" id="d-alert"><i></i></label>
+    </div>
+    <div class="setrow"><div class="grow"><span class="lbl" id="d-alert-state">التنبيه مقفول</span><span class="sub" id="d-alert-last">لسه مفيش تنبيهات</span></div></div>
   </div>
+  <div class="note">التنبيه بيستخدم ميكروفون الموبايل، والصوت مش بيتسجل ولا بيطلع من الجهاز. لازم تسيب التطبيق مفتوح أو في الخلفية — المتصفح بيوقف الميكروفون لما تقفل التطبيق خالص.</div>
   <p class="sec-title">ردّك أنت</p>
   <textarea class="ta" id="d-reply" placeholder="اكتب ردك..."></textarea>
   <div class="row" style="margin-top:10px">
@@ -509,6 +524,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
     <button class="btn big danger" id="sos-call"><span data-icon="phone"></span> اتصل دلوقتي</button>
     <button class="btn big primary" id="sos-msg"><span data-icon="wa"></span> ابعت رسالة فيها مكاني</button>
     <button class="btn big" id="sos-siren"><span data-icon="sos"></span> نغمة إنذار بصوت عالي</button>
+    <button class="btn big" id="sos-card"><span data-icon="text"></span> كارت المساعدة للطباعة</button>
   </div>
   <p class="sec-title">ضيف رقم</p>
   <label class="field"><span>الاسم</span><input type="text" id="ct-name" placeholder="مثلاً: ماما"></label>
@@ -519,6 +535,9 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
 
 <!-- ============ MEDS ============ -->
 <section class="screen" id="s-meds" data-title="تذكير الدوا" data-speak="تذكير الدوا. ضيف اسم الدوا والمواعيد، والتطبيق ينبهك بصورة وصوت.">
+  <p class="sec-title" style="margin-top:4px">سجل النهارده</p>
+  <div class="sheet" id="medlog"><div class="empty">مفيش جرعات لسه.</div></div>
+  <p class="sec-title">أدوية مسجّلة</p>
   <div class="sheet" id="med-list"><div class="empty">مفيش دوا متسجل لسه.</div></div>
   <p class="sec-title">ضيف دوا</p>
   <label class="field"><span>اسم الدوا</span><input type="text" id="med-name" placeholder="مثلاً: الضغط"></label>
@@ -568,6 +587,7 @@ html[data-theme="contrast"] .toast{background:#fff;color:#000}
       <div class="grow"><span class="lbl">الوضع</span><span class="sub">فاتح، غامق، أو تباين عالي</span></div>
       <div class="seg" id="set-theme">
         <button data-theme-set="light">فاتح</button>
+        <button data-theme-set="night">ليلي</button>
         <button data-theme-set="dark">غامق</button>
         <button data-theme-set="contrast">تباين</button>
       </div>
@@ -1017,7 +1037,8 @@ function applyTheme(t){
   document.documentElement.setAttribute("data-theme", t);
   lsSet("sanad.state", state);
   var mt = document.querySelector('meta[name=theme-color]');
-  if(mt) mt.setAttribute("content", t === "light" ? "#0d1f33" : (t === "dark" ? "#0a1725" : "#000000"));
+  var tc = {light:"#12283f", night:"#1b1b19", dark:"#0a1725", contrast:"#000000"};
+  if(mt) mt.setAttribute("content", tc[t] || "#12283f");
   $$("#set-theme button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-theme-set") === t); });
 }
 $$("#set-theme button").forEach(function(b){
@@ -1050,6 +1071,17 @@ function show(name, opts){
   opts = opts || {};
   if(!$("#s-" + name)) name = "home";
   if(name === cur && !opts.force) return;
+  /* leaving a screen: stop anything that keeps the mic, camera or voice running */
+  if(cur === "deaf"){
+    try{ stopRec(); }catch(e){}
+    try{ stopLevels(); }catch(e){}
+    var al = $("#d-alert"); if(al) al.checked = false;
+  }
+  if(cur === "blind"){
+    try{ if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; } }catch(e){}
+    var cp = $("#b-cam-panel"); if(cp) cp.classList.add("hide");
+  }
+  if(!(name === "blind")){ try{ stopSpeech(); }catch(e){} }
   if(!opts.noHist && name !== "home") hist.push(cur);
   cur = name;
   $$(".screen").forEach(function(s){ s.classList.remove("on"); });
@@ -1060,6 +1092,7 @@ function show(name, opts){
   $("#nav-back").style.visibility = (name === "home") ? "hidden" : "visible";
   window.scrollTo(0, 0);
   if(name === "speak" && !$("#sp-grid").children.length) renderBoard(0);
+  if(name === "motor" && !$("#m-list").children.length) renderMotor();
   if(name === "autism") renderRoutines();
   if(name === "meds") renderMeds();
   if(name === "reminders") renderReminders();
@@ -1342,7 +1375,15 @@ replyList.forEach(function(t){
 var levelStream = null, levelCtx = null, levelRaf = null;
 $("#d-alert").addEventListener("change", function(){
   var on = this.checked;
-  if(on){ startLevels(); } else { stopLevels(); }
+  var st = $("#d-alert-state");
+  if(on){
+    if(st) st.textContent = "التنبيه شغال";
+    startLevels();
+  } else {
+    if(st) st.textContent = "التنبيه مقفول";
+    stopLevels();
+    toast("تنبيه الأصوات اتقفل");
+  }
 });
 function startLevels(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast("التنبيه بالصوت مش متاح"); return; }
@@ -1363,13 +1404,18 @@ function startLevels(){
       var now = Date.now();
       if(peak > 0.35 && now - last > 1400){
         last = now;
-        flashNow(260);
-        vib([160, 90, 160]);
+        flashNow(320);
+        vib([200, 100, 200]);
+        var ls = $("#d-alert-last");
+        var tm = new Date();
+        if(ls) ls.textContent = "آخر تنبيه: " + ("0" + tm.getHours()).slice(-2) + ":" + ("0" + tm.getMinutes()).slice(-2);
+        notify("سند — صوت عالي", "في صوت عالي حواليك");
       }
       levelRaf = requestAnimationFrame(loop);
     }
     loop();
-    toast("التنبيه بالفلاش والاهتزاز شغال");
+    toast("تنبيه الأصوات شغال — سيب التطبيق مفتوح");
+    var st2 = $("#d-alert-state"); if(st2) st2.textContent = "التنبيه شغال";
   }).catch(function(){ toast("لازم تسمح للميكروفون"); });
 }
 function stopLevels(){
@@ -1573,6 +1619,7 @@ function renderStep(){
   speak(st.t);
 }
 $("#au-done").addEventListener("click", function(){
+  if(!auRoutine) return;
   if(auStep < auRoutine.steps.length - 1){ auStep++; renderStep(); vib(40); }
   else {
     $("#au-txt").textContent = "خلصت روتين " + auRoutine.name + " كله";
@@ -1583,6 +1630,7 @@ $("#au-done").addEventListener("click", function(){
   }
 });
 $("#au-back").addEventListener("click", function(){
+  auRoutine = null;
   $("#au-run").classList.add("hide");
   $("#au-picker").classList.remove("hide");
   stopSpeech();
@@ -1713,6 +1761,12 @@ $("#sos-siren").addEventListener("click", function(){
   if(SIREN.isPlaying()){ SIREN.stop("دوس"); return; }
   SIREN.start();
 });
+var cardBtn = $("#sos-card");
+if(cardBtn) cardBtn.addEventListener("click", function(){
+  var c = contacts[0];
+  var q = "?name=" + encodeURIComponent(c ? c.name : "") + "&phone=" + encodeURIComponent(c ? c.phone : "");
+  window.open("help-card.html" + q, "_blank");
+});
 var sirenStopBtn = $("#sirenStop");
 if(sirenStopBtn) sirenStopBtn.addEventListener("click", function(e){ e.stopPropagation(); SIREN.stop("دوس"); });
 /* any tap anywhere stops it */
@@ -1764,7 +1818,57 @@ $("#rem-add").addEventListener("click", function(){
 var meds = lsGet("sanad.meds", []);
 function saveMeds(){ lsSet("sanad.meds", meds); }
 var MED_LABEL = { pill: "قرص أو كبسولة", syrup: "شراب", drops: "قطرة", injection: "حقنة", inhaler: "بخّاخة" };
+var medLog = lsGet("sanad.medlog", { date: "", done: {} });
+function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function ensureMedLog(){
+  var t = todayKey();
+  if(medLog.date !== t){ medLog = { date: t, done: {} }; lsSet("sanad.medlog", medLog); }
+  return medLog;
+}
+function renderMedLog(){
+  var box = $("#medlog");
+  if(!box) return;
+  var log = ensureMedLog();
+  if(!meds.length){ box.innerHTML = '<div class="empty">مفيش جرعات لسه. ضيف دوا تحت.</div>'; return; }
+  var rows = [];
+  meds.forEach(function(m){
+    (m.times || []).forEach(function(t){
+      rows.push({ name: m.name, icon: m.icon || "pill", dose: m.dose || "", time: t, key: m.name + "|" + t });
+    });
+  });
+  rows.sort(function(a, b){ return a.time < b.time ? -1 : 1; });
+  box.innerHTML = "";
+  var doneCount = 0;
+  rows.forEach(function(r){
+    var taken = !!log.done[r.key];
+    if(taken) doneCount++;
+    var d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML = '<span class="em">' + ic(taken ? "done" : r.icon) + '</span>'
+      + '<span class="body"><b>' + r.name + (r.dose ? " — " + r.dose : "") + '</b><span>' + r.time + (taken ? " · اتاخد" : " · لسه") + '</span></span>';
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.style.cssText = "width:auto;padding:10px 14px;flex:0 0 auto;min-height:44px";
+    b.textContent = taken ? "تراجع" : "اتاخد";
+    b.addEventListener("click", function(){
+      var lg = ensureMedLog();
+      if(lg.done[r.key]) delete lg.done[r.key]; else lg.done[r.key] = true;
+      lsSet("sanad.medlog", lg);
+      vib(30);
+      if(!taken) speak("تمام، سجلت " + r.name);
+      renderMedLog();
+    });
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+  var sum = document.createElement("div");
+  sum.className = "item";
+  sum.style.background = "transparent";
+  sum.innerHTML = '<span class="body"><b>' + doneCount + " من " + rows.length + ' اتاخدوا النهارده</b><span>بيتصفّر لوحده كل يوم</span></span>';
+  box.appendChild(sum);
+}
 function renderMeds(){
+  renderMedLog();
   var l = $("#med-list");
   if(!l) return;
   if(!meds.length){ l.innerHTML = '<div class="empty">مفيش دوا متسجل لسه.</div>'; return; }

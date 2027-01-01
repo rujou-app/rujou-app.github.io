@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كارت المساعدة — سند</title>
+<style>
+@font-face{font-family:'Cairo';src:url('fonts/cairo.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#efe9dc;color:#13263a;font-family:'Cairo',system-ui,sans-serif;padding:22px}
+.bar{max-width:620px;margin:0 auto 14px;display:flex;gap:10px}
+.bar button{flex:1;padding:14px;border-radius:4px;border:1px solid #c9bda3;background:#fffdf7;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;min-height:52px}
+.bar button.primary{background:#12283f;color:#f6f0e3;border-color:#12283f}
+.card{max-width:620px;margin:0 auto;background:#fffdf7;border:2px solid #12283f;border-radius:6px;padding:34px 28px;text-align:center}
+.noya{display:flex;align-items:center;justify-content:center;gap:8px;color:#a9762f;font-weight:800;letter-spacing:.28em;font-size:12px}
+.seed{display:flex;gap:4px}.seed i{width:10px;height:20px;display:block}
+.seed i.l{background:#c99a52;border-radius:10px 2px 2px 10px}
+.seed i.r{background:#a9762f;border-radius:2px 10px 10px 2px}
+h1{margin:14px 0 6px;font-size:34px;line-height:1.2;font-weight:900}
+.name{font-size:44px;font-weight:900;margin:16px 0 4px;letter-spacing:-.01em}
+.line{height:1px;background:#ddd2bb;margin:18px 0}
+p{margin:0;font-size:22px;line-height:1.7;font-weight:600}
+.small{font-size:16px;color:#5d6b78;font-weight:600;margin-top:14px}
+.phones{margin-top:18px;display:grid;gap:10px}
+.phone{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ddd2bb;border-radius:4px;padding:14px 16px;font-size:22px;font-weight:800}
+.phone span{color:#5d6b78;font-size:15px;font-weight:700}
+.foot{margin-top:22px;font-size:13px;color:#5d6b78}
+@media print{
+  body{background:#fff;padding:0}
+  .bar{display:none}
+  .card{border:2px solid #000;max-width:none;margin:0;padding:40px 30px;page-break-inside:avoid}
+  h1{font-size:30px}.name{font-size:40px}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="primary" id="print">اطبع الكارت</button>
+  <button id="back">رجوع للتطبيق</button>
+</div>
+<div class="card">
+  <div class="noya"><span class="seed"><i class="l"></i><i class="r"></i></span> نويا</div>
+  <h1>أنا محتاج مساعدة</h1>
+  <div class="name" id="cname">الاسم</div>
+  <div class="line"></div>
+  <p>أنا من ذوي الهمم، وممكن أحتاج مساعدة في الكلام أو الحركة.<br>لو لقيتني محتاج مساعدة، كلّم أهلي على الأرقام دي.</p>
+  <div class="phones" id="phones"></div>
+  <div class="small">التطبيق اللي بحمله اسمه «سند»، وفيه أوضاع للمكفوف والأصم وغيرهم.</div>
+  <div class="foot">سند — من نويا · تصميم وتطوير: هيام أيمن الطوخي</div>
+</div>
+<script>
+(function(){
+  function qs(k){ var m = new RegExp("[?&]" + k + "=([^&]*)").exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g," ")) : ""; }
+  var name = qs("name"), phone = qs("phone");
+  if(!phone){
+    try{
+      var c = JSON.parse(localStorage.getItem("sanad.contacts") || "[]");
+      if(c.length){ if(!name) name = c[0].name; phone = c[0].phone; }
+    }catch(e){}
+  }
+  document.getElementById("cname").textContent = name || "اسم صاحب الكارت";
+  var box = document.getElementById("phones");
+  if(phone){
+    var d = document.createElement("div");
+    d.className = "phone";
+    d.innerHTML = '<span>رقم أهلي</span><b dir="ltr">+' + phone.replace(/^\+/, "") + '</b>';
+    box.appendChild(d);
+  } else {
+    var e = document.createElement("div");
+    e.className = "phone";
+    e.innerHTML = '<span>رقم أهلي</span><b dir="ltr">اكتب الرقم هنا</b>';
+    box.appendChild(e);
+  }
+  document.getElementById("print").addEventListener("click", function(){ window.print(); });
+  document.getElementById("back").addEventListener("click", function(){ history.length > 1 ? history.back() : location.href = "./"; });
+})();
+</script>
+</body>
+</html>
