@@ -35,14 +35,19 @@ jobs:
 
       - name: Hosting config
         run: |
-          cat > site/firebase.json <<'JSON'
-          {
-            "hosting": {
-              "public": ".",
-              "ignore": ["firebase.json", ".git/**", "**/.*"]
+          if [ -f site/firebase.json ]; then
+            echo "الزيب فيه firebase.json — هستخدمه زي ما هو"
+            cat site/firebase.json
+          else
+            cat > site/firebase.json <<'JSON'
+            {
+              "hosting": {
+                "public": ".",
+                "ignore": ["firebase.json", ".git/**", "**/.*", "*.zip"]
+              }
             }
-          }
-          JSON
+            JSON
+          fi
 
       - name: Deploy hosting only
         working-directory: site
