@@ -61,6 +61,25 @@ jobs:
 
       - name: Deploy hosting only
         working-directory: site
-        run: npx --yes firebase-tools@16 deploy --only hosting --project "${{ inputs.project }}" --token "$FIREBASE_TOKEN" --non-interactive
+        run: |
+          set +e
+          PROJ="${{ inputs.project }}"
+          if [ -z "$PROJ" ]; then PROJ='assr-3c74b'; fi
+          npx --yes firebase-tools@16 deploy --only hosting --project "$PROJ" --token "$FIREBASE_TOKEN" --non-interactive > /tmp/deploy.log 2>&1
+          EXIT=$?
+          cat /tmp/deploy.log
+          cd "$GITHUB_WORKSPACE"
+          {
+            echo "project: $PROJ"
+            echo "exit: $EXIT"
+            echo "--- log ---"
+            cat /tmp/deploy.log
+          } > deploy-log.txt
+          git config user.name "rujoo-bot"; git config user.email "bot@users.noreply.github.com"
+          git add deploy-log.txt
+          git commit -m "سجل نشر أثر" || echo "no change"
+          git pull --rebase origin main || true
+          git push || true
+          exit $EXIT
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
