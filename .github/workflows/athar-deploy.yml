@@ -1,12 +1,15 @@
 name: Deploy Athar
 
 on:
+  push:
+    paths:
+      - '.athar-trigger'
   workflow_dispatch:
     inputs:
       zip_url:
         description: 'رابط مباشر لملف الموقع المضغوط'
         required: true
-        default: 'https://drive.google.com/uc?export=download&id=1GFaIXf3cf6FiUB3J4CaqW74FhF47fx8a'
+        default: 'https://drive.google.com/uc?export=download&id=1CTXRa4cSF6hGNW8JFHk-05SCymaPpEiW'
       project:
         description: 'معرّف مشروع فايربيز'
         required: true
@@ -35,19 +38,14 @@ jobs:
 
       - name: Hosting config
         run: |
-          if [ -f site/firebase.json ]; then
-            echo "الزيب فيه firebase.json — هستخدمه زي ما هو"
-            cat site/firebase.json
-          else
-            cat > site/firebase.json <<'JSON'
-            {
-              "hosting": {
-                "public": ".",
-                "ignore": ["firebase.json", ".git/**", "**/.*", "*.zip"]
-              }
+          cat > site/firebase.json <<'JSON'
+          {
+            "hosting": {
+              "public": ".",
+              "ignore": ["firebase.json", ".git/**", "**/.*"]
             }
-            JSON
-          fi
+          }
+          JSON
 
       - name: Deploy hosting only
         working-directory: site
