@@ -1,12 +1,15 @@
 name: Deploy Athar
 
 on:
+  push:
+    paths:
+      - '.athar-trigger'
   workflow_dispatch:
     inputs:
       zip_url:
         description: 'رابط مباشر لملف الموقع المضغوط'
         required: true
-        default: 'https://drive.google.com/uc?export=download&id=1GFaIXf3cf6FiUB3J4CaqW74FhF47fx8a'
+        default: 'https://drive.google.com/uc?export=download&id=1CTXRa4cSF6hGNW8JFHk-05SCymaPpEiW'
       project:
         description: 'معرّف مشروع فايربيز'
         required: true
@@ -23,15 +26,27 @@ jobs:
 
       - name: Download and extract
         run: |
-          set -e
+          set +e
           rm -rf site && mkdir -p site
-          curl -sSL --retry 3 -o /tmp/athar.zip "${{ inputs.zip_url }}"
-          file /tmp/athar.zip || true
-          ls -l /tmp/athar.zip
+          URL="${{ inputs.zip_url }}"
+          if [ -z "$URL" ]; then URL='https://drive.google.com/uc?export=download&id=1CTXRa4cSF6hGNW8JFHk-05SCymaPpEiW'; fi
+          CODE=$(curl -sSL -A "Mozilla/5.0" --retry 2 -o /tmp/athar.zip -w "%{http_code}" "$URL")
+          {
+            echo "url: $URL"
+            echo "http_code: $CODE"
+            ls -l /tmp/athar.zip
+            file /tmp/athar.zip
+            echo "--- head ---"
+            head -c 300 /tmp/athar.zip | tr -d '\000'
+          } > dl-log.txt 2>&1
           unzip -o -q /tmp/athar.zip -d site
-          echo "--- عدد الملفات ---"
-          find site -type f | wc -l
-          ls site | head -20
+          echo "unzip_exit: $?" >> dl-log.txt
+          find site -type f | wc -l >> dl-log.txt 2>&1
+          git config user.name "rujoo-bot"; git config user.email "bot@users.noreply.github.com"
+          git add dl-log.txt
+          git commit -m "سجل تنزيل نسخة أثر" || echo "no change"
+          git push || true
+          test -f site/index.html
 
       - name: Hosting config
         run: |
