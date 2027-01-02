@@ -11,7 +11,7 @@ npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and con
 
 [36m[1mi [22m[39m deploying [1mhosting[22m
 [36m[1mi  hosting[assr-3c74b]:[22m[39m beginning deploy...
-[36m[1mi  hosting[assr-3c74b]:[22m[39m found 116 files in [1m.[22m
+[36m[1mi  hosting[assr-3c74b]:[22m[39m found 123 files in [1m.[22m
 [36m[1mi  hosting:[22m[39m upload complete
 [32m[1m✔  hosting[assr-3c74b]:[22m[39m file upload complete
 [36m[1mi  hosting[assr-3c74b]:[22m[39m finalizing version...
