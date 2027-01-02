@@ -1,0 +1,37 @@
+== projects:list ==
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated json-ptr@3.1.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[33m[1m⚠ [22m[39m Authenticating with `--token` is deprecated and will be removed in a future major version of `firebase-tools`. Instead, use a service account key with `GOOGLE_APPLICATION_CREDENTIALS`: https://cloud.google.com/docs/authentication/getting-started
+- Preparing the list of your Firebase projects
+✔ Preparing the list of your Firebase projects
+┌──────────────────────┬────────────────────┬────────────────┬──────────────────────┐
+│ Project Display Name │ Project ID         │ Project Number │ Resource Location ID │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ Assr                 │ assr-3c74b         │ 434803900958   │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ Fashion backstage    │ fashion-backstage  │ 270755938126   │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ habka                │ habka-rights-app   │ 450303534505   │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ mas7oul-university   │ mas7oul-university │ 696157425355   │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ Noya Academy         │ noya-academy       │ 1087411006588  │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ Qessatna             │ qessatna           │ 644741172226   │ [33m[Not specified][39m      │
+├──────────────────────┼────────────────────┼────────────────┼──────────────────────┤
+│ rujou-app            │ [36m[1mrujouapp (current)[22m[39m │ 1082482195135  │ [33m[Not specified][39m      │
+└──────────────────────┴────────────────────┴────────────────┴──────────────────────┘
+
+7 project(s) total.
+exit_projects_list: 0
+== access token ==
+token_len: 260
+== rules releases (noya-academy) ==
+HTTP:200
+ruleset: 5fb28d02-dd8c-4845-b88d-bf1fafb6eddd
+HTTP:200
+rules_bytes: 3580
+match_count: 20
+has_assistant_leads: 0
