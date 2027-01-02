@@ -1,0 +1,74 @@
+name: Deploy academy Firestore rules
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch current rules, add assistant_leads only, deploy
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -e
+          LOG=probe-log.txt
+          : > $LOG
+          AT=$(curl -s -X POST https://oauth2.googleapis.com/token -d "grant_type=refresh_token" -d "refresh_token=$FIREBASE_TOKEN" -d "client_id=563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com" -d "client_secret=j9iVZfS8kkCEFUPaAeJV0sAi" | jq -r .access_token)
+          echo "token_len: ${#AT}" >> $LOG
+          NAME=$(curl -s -H "Authorization: Bearer $AT" "https://firebaserules.googleapis.com/v1/projects/noya-academy/releases" | jq -r '.releases[0].rulesetName')
+          echo "ruleset_before: ${NAME##*/}" >> $LOG
+          curl -s -H "Authorization: Bearer $AT" "https://firebaserules.googleapis.com/v1/$NAME" | jq -r '.source.files[0].content' > /tmp/current.rules
+          echo "current_bytes: $(wc -c < /tmp/current.rules)" >> $LOG
+          echo "current_matches: $(grep -c 'match ' /tmp/current.rules)" >> $LOG
+          cat > /tmp/merge.py <<'PY'
+          orig = open('/tmp/current.rules', encoding='utf-8').read()
+          block = "\n    match /assistant_leads/{leadId} {\n      allow create: if request.resource.data.keys().hasAll(['name', 'contact', 'createdAt'])\n                    && request.resource.data.keys().hasOnly(['name', 'contact', 'note', 'createdAt', 'page'])\n                    && request.resource.data.name is string\n                    && request.resource.data.contact is string\n                    && request.resource.data.name.size() > 0\n                    && request.resource.data.name.size() < 200\n                    && request.resource.data.contact.size() > 0\n                    && request.resource.data.contact.size() < 200;\n      allow read, update, delete: if false;\n    }\n"
+          pos = orig.rstrip().rfind('}')
+          assert pos > 0
+          new = orig[:pos] + block + orig[pos:]
+          assert new.replace(block, '', 1) == orig
+          assert new.count('match ') == orig.count('match ') + 1
+          open('/tmp/new.rules', 'w', encoding='utf-8').write(new)
+          print('new_bytes:', len(new))
+          print('new_matches:', new.count('match '))
+          print('purely_additive: yes')
+          PY
+          python3 /tmp/merge.py >> $LOG 2>&1
+          mkdir -p rules
+          cp /tmp/new.rules rules/firestore.rules
+          printf '{"firestore":{"rules":"firestore.rules"}}' > rules/firebase.json
+          set +e
+          cd rules
+          npx -y firebase-tools@16 deploy --only firestore:rules --project noya-academy --token "$FIREBASE_TOKEN" > /tmp/deploy.txt 2>&1
+          echo "deploy_exit: $?" >> ../$LOG
+          grep -iE "rules|deploy complete|error" /tmp/deploy.txt | head -15 >> ../$LOG
+          cd ..
+          NAME2=$(curl -s -H "Authorization: Bearer $AT" "https://firebaserules.googleapis.com/v1/projects/noya-academy/releases" | jq -r '.releases[0].rulesetName')
+          echo "ruleset_after: ${NAME2##*/}" >> $LOG
+          curl -s -H "Authorization: Bearer $AT" "https://firebaserules.googleapis.com/v1/$NAME2" | jq -r '.source.files[0].content' > /tmp/after.rules
+          echo "after_matches: $(grep -c 'match ' /tmp/after.rules)" >> $LOG
+          echo "after_has_assistant_leads: $(grep -c 'assistant_leads' /tmp/after.rules)" >> $LOG
+          cat > /tmp/check.py <<'PY'
+          o = open('/tmp/current.rules', encoding='utf-8').read()
+          a = open('/tmp/after.rules', encoding='utf-8').read()
+          i = a.find('    match /assistant_leads')
+          j = a.find('}', a.find('allow read, update, delete: if false;', i))
+          stripped = a[:i] + a[j+2:] if i >= 0 and j >= 0 else a
+          print('additive_only:', 'yes' if stripped == o else 'no')
+          PY
+          python3 /tmp/check.py >> $LOG 2>&1
+
+      - name: Commit log
+        if: always()
+        run: |
+          git config user.name rujou-app
+          git config user.email yyo21880@gmail.com
+          git add probe-log.txt
+          git commit -m "سجل نشر قواعد فايرستور" || true
+          git push || true
